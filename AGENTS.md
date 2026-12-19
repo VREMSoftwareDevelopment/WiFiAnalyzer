@@ -22,13 +22,14 @@ WiFiAnalyzer is an Android application for analyzing WiFi networks. It helps use
 | Code Style | ktlint |
 | License | GNU General Public License v3.0 (GPLv3) |
 
-Additional repository-specific versions and toolchain (source-of-truth files shown):
+Versions and toolchain (source-of-truth files):
 
-The build uses the Gradle Kotlin DSL (`*.gradle.kts`) with a **version catalog**. Every dependency, plugin,
-and tool version lives in `gradle/libs.versions.toml` — the build scripts only reference it via
-`libs.*` accessors and `alias(libs.plugins.*)`, so they contain no version literals.
+The build uses the Gradle Kotlin DSL (`*.gradle.kts`) with a **version catalog**. Dependency, plugin, and tool
+versions live in `gradle/libs.versions.toml` — the build scripts reference them via `libs.*` accessors and
+`alias(libs.plugins.*)`. The only exceptions are `buildToolsVersion` in `app/build.gradle.kts` and the Foojay
+toolchain resolver plugin version in `settings.gradle.kts`.
 
-- All library, plugin, and tool versions (Kotlin, AGP, ktlint, Robolectric, ...): `gradle/libs.versions.toml`
+- Library, plugin, and tool versions (Kotlin, AGP, ktlint, Robolectric, ...): `gradle/libs.versions.toml`
 - Gradle wrapper: `gradle/wrapper/gradle-wrapper.properties` (check `distributionUrl`)
 - JDK used in CI: `.github/actions/common-setup/action.yml` and `.github/workflows/*` (search for `java-version` or `setup-java` usage)
 - compileSdk, minSdk, targetSdk, Java source/target compatibility: `app/build.gradle.kts`
@@ -36,28 +37,6 @@ and tool version lives in `gradle/libs.versions.toml` — the build scripts only
 - Android lint rules: `app/lint.xml`; formatting rules: `.editorconfig`
 
 Do not use apply(from = ...). Prefer precompiled (convention) plugins or a `build-logic` module; this repository does not use Gradle `extra` properties.
-
-To extract these values quickly from a bash shell you can run (from the repository root):
-
-```bash
-# All versions at a glance
-cat gradle/libs.versions.toml
-
-# A specific version (Kotlin, AGP, ktlint, Robolectric, ...)
-grep -nE "^(agp|kotlin|ktlint|robolectric) = " gradle/libs.versions.toml
-
-# Which plugins are applied, and where
-grep -nE "alias\(libs\.plugins" build.gradle.kts app/build.gradle.kts
-
-# Gradle wrapper distribution
-grep -n "distributionUrl" gradle/wrapper/gradle-wrapper.properties
-
-# JDK in CI workflows
-grep -Rn "java-version" .github
-
-# compileSdk / minSdk / targetSdk / Java compatibility
-grep -nE "compileSdk|minSdk|targetSdk|JavaVersion" app/build.gradle.kts
-```
 
 ## Project Structure
 
@@ -105,9 +84,7 @@ Use ktlint for code formatting:
 - Check: `./gradlew ktlintCheck`
 - Format: `./gradlew ktlintFormat`
 
-Repository-specific ktlint note:
-- Plugin applied in `app/build.gradle.kts` as `alias(libs.plugins.ktlint)`; the version is the `ktlint` entry in `gradle/libs.versions.toml`.
-- Formatting rules: project `.editorconfig`. There is no ktlint baseline file — the codebase is expected to be clean.
+Rules are in `.editorconfig`. There is no ktlint baseline file — the codebase is expected to be clean.
 
 ## Communication Philosophy
 
@@ -128,7 +105,7 @@ Test files use several patterns, including but not limited to:
 - `[ClassName]ParameterizedTest.kt`
 - `[ClassName]TestUtil.kt`
 
-Use the pattern that best describes the test's purpose. Document any deviations from these patterns in your code or pull request to maintain clarity.
+Use the pattern that best describes the test's purpose; document deviations in the code or PR.
 
 ### Test Structure (AAA Pattern)
 
@@ -181,21 +158,9 @@ RobolectricUtil.INSTANCE.startFragment(fragment)
 
 - Instrumentation test files are located in `app/src/androidTest/kotlin/`.
 - File names typically follow the pattern `[ClassName]InstrumentedTest.kt`.
-- Use the `@RunWith(AndroidJUnit4::class)` annotation for instrumentation tests.
-- Access UI components using Espresso or Robolectric as appropriate.
-- Example instrumentation test structure:
-
-```kotlin
-@RunWith(AndroidJUnit4::class)
-class MainActivityInstrumentedTest {
-    @Test
-    fun shouldDisplayMainScreen() {
-        // Arrange: Launch activity
-        // Act: Interact with UI
-        // Assert: Verify UI state
-    }
-}
-```
+- Use `@RunWith(AndroidJUnit4::class)` where the test needs it (see `MainInstrumentedTest`).
+- Access UI components using Espresso and UI Automator. Robolectric is used only by unit tests in `app/src/test/kotlin/`.
+- Follow the same AAA structure as unit tests.
 
 ## Build Commands
 
@@ -209,21 +174,21 @@ class MainActivityInstrumentedTest {
 | Run tests with coverage | `./gradlew jacocoTestCoverageVerification` |
 | Run instrumented tests | `./gradlew connectedDebugAndroidTest` |
 
+**Side effect:** naming `testDebugUnitTest` (or `testReleaseUnitTest`) on the command line increments `version_build` in the tracked `app/build.properties` (see `updateVersion()` in
+`app/build.gradle.kts`). Tasks that only depend on it, such as `jacocoTestCoverageVerification`, do not. The bump is expected and is normally committed with the change; do not revert it.
+
 ### CI / GitHub Actions (what the repo runs)
 
-- Workflows:
-  - `.github/workflows/android-ci.yml` — main Android CI pipeline (jobs: license-header, ktlint, lint, test, coverage, build-apk, emulator-test). Runners use `ubuntu-26.04` / `ubuntu-latest` and a composite action `.github/actions/common-setup` to install JDK 21 and Gradle.
-  - `.github/workflows/codeql-analysis.yml` — CodeQL analysis (language: `java-kotlin`, uses JDK 21).
-
-- Important CI details and artifact/report locations (useful for reproducing or debugging locally):
-  - ktlint report: `app/build/reports/ktlint` (CI uploads as `ktlint-report`).
-  - lint report: `app/build/reports/lint-results*.*` (CI uploads as `lint-report`).
-  - unit test reports: `app/build/reports/tests` (CI uploads as `test-results`). The unit test task invoked is `:app:testDebugUnitTest` / `./gradlew testDebugUnitTest`.
-  - JaCoCo report (CI expects the XML): `app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml` (uploaded to Codecov using `secrets.CODECOV_TOKEN`).
-  - APK artifact: `app/build/outputs/apk/debug` (uploaded as `artifact-apk`).
-  - Instrumentation / emulator test outputs: `app/build/reports/androidTests` and `app/build/outputs/androidTest-results/connected/**/*.xml` for JUnit XMLs.
-
-- Emulator job notes: the GitHub Action enables KVM, caches AVD (`~/.android/avd/*`) and runs `./gradlew connectedDebugAndroidTest`. Emulator caching and KVM are required for the `emulator-test` job in `android-ci.yml`, which currently runs API levels 31, 33, 35 and 37.0.
+- `.github/workflows/android-ci.yml` — jobs: license-header, ktlint, lint, test, coverage, build-apk, emulator-test. Uses composite action `.github/actions/common-setup` (JDK 21 + Gradle).
+- `.github/workflows/codeql-analysis.yml` — CodeQL (`java-kotlin`, JDK 21).
+- Report locations (all under `app/build/`):
+  - ktlint: `reports/ktlint`
+  - lint: `reports/lint-results*.*`
+  - unit tests: `reports/tests`
+  - JaCoCo XML (uploaded to Codecov): `reports/jacoco/jacocoTestReport/jacocoTestReport.xml`
+  - debug APK: `outputs/apk/debug`
+  - emulator tests: `reports/androidTests`, `outputs/androidTest-results/connected/**/*.xml`
+- `emulator-test` runs `connectedDebugAndroidTest` in `.github/actions/emulator-step` (headless `google_apis` x86_64, KVM required) on API levels 31, 33, 35 and 37.0. AVDs are not cached.
 
 ## Privacy and Security Guidelines
 
@@ -231,3 +196,7 @@ class MainActivityInstrumentedTest {
 2. **No Internet**: The app does not require internet access
 3. **Minimal Permissions**: Use only necessary Android permissions
 4. **No Secrets**: Never commit API keys, passwords, or other secrets
+
+## Guidance for agents
+- Keep summaries concise: short bullets, no repeated context.
+- Run the smallest relevant check (e.g. one test class) before the full suite.

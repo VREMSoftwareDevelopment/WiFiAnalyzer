@@ -28,6 +28,8 @@ This is the official repository of WiFiAnalyzer.
 
 ## Features
 
+Optimize your Wi-Fi network, by checking Wi-Fi network status, signal strength and identifying crowded channels using an open-source WiFiAnalyzer for Android
+
 * Identify nearby Access Points
 * Graph channels signal strength
 * Graph Access Point signal strength over time
