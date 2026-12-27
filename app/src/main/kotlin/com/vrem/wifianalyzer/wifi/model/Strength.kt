@@ -17,39 +17,42 @@
  */
 package com.vrem.wifianalyzer.wifi.model
 
-import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.ui.SemanticColor
+
+private const val RSSI_EXCELLENT = -67
+private const val RSSI_GOOD = -70
 
 enum class Strength(
     @get:DrawableRes @param:DrawableRes val imageResource: Int,
-    @get:ColorRes @param:ColorRes val colorResource: Int,
+    val color: SemanticColor,
 ) {
-    ZERO(R.drawable.ic_signal_wifi_0_bar, R.color.error),
-    ONE(R.drawable.ic_signal_wifi_1_bar, R.color.warning),
-    TWO(R.drawable.ic_signal_wifi_2_bar, R.color.warning),
-    THREE(R.drawable.ic_signal_wifi_3_bar, R.color.success),
-    FOUR(R.drawable.ic_signal_wifi_4_bar, R.color.success),
+    ZERO(R.drawable.ic_signal_wifi_0_bar, SemanticColor.ERROR),
+    ONE(R.drawable.ic_signal_wifi_1_bar, SemanticColor.WARNING),
+    TWO(R.drawable.ic_signal_wifi_2_bar, SemanticColor.WARNING),
+    THREE(R.drawable.ic_signal_wifi_3_bar, SemanticColor.SUCCESS),
+    FOUR(R.drawable.ic_signal_wifi_4_bar, SemanticColor.SUCCESS),
     ;
 
     fun weak(): Boolean = ZERO == this
 
+    fun reverse(): Strength = entries[entries.lastIndex - ordinal]
+
     companion object {
         fun fromRssi(rssi: Int): Strength = entries[calculateSignalLevel(rssi, entries.size)]
 
-        fun reverse(strength: Strength): Strength = entries[entries.size - strength.ordinal - 1]
-
         /**
          * RSSI thresholds are based on common Wi-Fi signal quality guidelines:
-         * - -67 dBm or higher: Excellent signal (mapped to [R.color.success])
-         * - -70 dBm to -68 dBm: Good signal (mapped to [R.color.warning])
-         * - Below -70 dBm: Weak or poor signal (mapped to [R.color.error])
+         * - -67 dBm or higher: Excellent signal (mapped to [SemanticColor.SUCCESS])
+         * - -70 dBm to -68 dBm: Good signal (mapped to [SemanticColor.WARNING])
+         * - Below -70 dBm: Weak or poor signal (mapped to [SemanticColor.ERROR])
          */
-        fun colorForRssi(rssi: Int): Int =
+        fun colorForRssi(rssi: Int): SemanticColor =
             when {
-                rssi >= -67 -> R.color.success
-                rssi >= -70 -> R.color.warning
-                else -> R.color.error
+                rssi >= RSSI_EXCELLENT -> SemanticColor.SUCCESS
+                rssi >= RSSI_GOOD -> SemanticColor.WARNING
+                else -> SemanticColor.ERROR
             }
     }
 }

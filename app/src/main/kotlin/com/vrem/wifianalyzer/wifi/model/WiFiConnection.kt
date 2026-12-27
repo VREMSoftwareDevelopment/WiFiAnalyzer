@@ -15,15 +15,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
 package com.vrem.wifianalyzer.wifi.model
 
+import android.annotation.SuppressLint
+import android.net.wifi.WifiInfo
 import com.vrem.util.EMPTY
 
+@SuppressLint("InlinedApi")
 data class WiFiConnection(
     val wiFiIdentifier: WiFiIdentifier = WiFiIdentifier.EMPTY,
     val ipAddress: String = String.EMPTY,
-    val linkSpeed: Int = LINK_SPEED_INVALID,
+    val linkSpeed: Int = WifiInfo.LINK_SPEED_UNKNOWN,
 ) : Comparable<WiFiConnection> {
     val connected: Boolean get() = EMPTY != this
 
@@ -39,7 +41,6 @@ data class WiFiConnection(
     override fun compareTo(other: WiFiConnection): Int = wiFiIdentifier.compareTo(other.wiFiIdentifier)
 
     companion object {
-        const val LINK_SPEED_INVALID = -1
         val EMPTY = WiFiConnection()
     }
 }

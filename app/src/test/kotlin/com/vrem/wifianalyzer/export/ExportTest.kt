@@ -19,8 +19,8 @@ package com.vrem.wifianalyzer.export
 
 import android.content.Context
 import android.content.Intent
-import com.vrem.wifianalyzer.MainActivity
 import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.FastRoaming
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
@@ -28,7 +28,6 @@ import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
 import com.vrem.wifianalyzer.wifi.model.WiFiSignalExtra
 import com.vrem.wifianalyzer.wifi.model.WiFiStandard
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
@@ -46,18 +45,15 @@ class ExportTest {
     private val name = "name"
     private val date = Date()
 
-    private val mainActivity: MainActivity = mock()
     private val context: Context = mock()
+    private val applicationContext: Context = mock()
     private val exportIntent: ExportIntent = mock()
     private val intent: Intent = mock()
     private val fixture = Export(exportIntent)
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(mainActivity)
-        verifyNoMoreInteractions(exportIntent)
-        verifyNoMoreInteractions(intent)
-        verifyNoMoreInteractions(context)
+        verifyNoMoreInteractions(context, exportIntent, intent, applicationContext)
     }
 
     @Test
@@ -68,19 +64,19 @@ class ExportTest {
         val timestamp = timestamp(date)
         val title = title(timestamp)
         val data = data(timestamp)
-        doReturn(context).whenever(mainActivity).applicationContext
-        doReturn(name).whenever(context).getString(R.string.action_access_points)
-        doReturn("802.11AC").whenever(context).getString(WiFiStandard.AC.fullResource)
-        doReturn("802.11R").whenever(context).getString(FastRoaming.FR_802_11R.textResource)
-        whenever(exportIntent.intent(title, data)).thenReturn(intent)
+        doReturn(applicationContext).whenever(context).applicationContext
+        doReturn(name).whenever(applicationContext).getString(R.string.action_access_points)
+        doReturn("802.11AC").whenever(applicationContext).getString(WiFiStandard.AC.fullResource)
+        doReturn("802.11R").whenever(applicationContext).getString(FastRoaming.FR_802_11R.textResource)
+        doReturn(intent).whenever(exportIntent).intent(title, data)
         // Act
-        val actual = fixture.export(mainActivity, wiFiDetails, date)
+        val actual = fixture.export(context, wiFiDetails, date)
         // Assert
         assertThat(actual).isEqualTo(intent)
-        verify(mainActivity).applicationContext
-        verify(context).getString(R.string.action_access_points)
-        verify(context, times(count)).getString(WiFiStandard.AC.fullResource)
-        verify(context, times(count)).getString(FastRoaming.FR_802_11R.textResource)
+        verify(context).applicationContext
+        verify(applicationContext).getString(R.string.action_access_points)
+        verify(applicationContext, times(count)).getString(WiFiStandard.AC.fullResource)
+        verify(applicationContext, times(count)).getString(FastRoaming.FR_802_11R.textResource)
         verify(exportIntent).intent(title, data)
     }
 
@@ -101,14 +97,14 @@ class ExportTest {
         val count = wiFiDetails.size
         val timestamp = timestamp(date)
         val expected = data(timestamp)
-        doReturn("802.11AC").whenever(context).getString(WiFiStandard.AC.fullResource)
-        doReturn("802.11R").whenever(context).getString(FastRoaming.FR_802_11R.textResource)
+        doReturn("802.11AC").whenever(applicationContext).getString(WiFiStandard.AC.fullResource)
+        doReturn("802.11R").whenever(applicationContext).getString(FastRoaming.FR_802_11R.textResource)
         // Act
-        val actual = fixture.data(context, wiFiDetails, timestamp)
+        val actual = fixture.data(applicationContext, wiFiDetails, timestamp)
         // Assert
         assertThat(actual).isEqualTo(expected)
-        verify(context, times(count)).getString(WiFiStandard.AC.fullResource)
-        verify(context, times(count)).getString(FastRoaming.FR_802_11R.textResource)
+        verify(applicationContext, times(count)).getString(WiFiStandard.AC.fullResource)
+        verify(applicationContext, times(count)).getString(FastRoaming.FR_802_11R.textResource)
     }
 
     @Test
@@ -116,12 +112,12 @@ class ExportTest {
         // Arrange
         val timestamp = timestamp(date)
         val expected = "$name-$timestamp"
-        doReturn(name).whenever(context).getString(R.string.action_access_points)
+        doReturn(name).whenever(applicationContext).getString(R.string.action_access_points)
         // Act
-        val actual = fixture.title(context, timestamp)
+        val actual = fixture.title(applicationContext, timestamp)
         // Assert
         assertThat(actual).isEqualTo(expected)
-        verify(context).getString(R.string.action_access_points)
+        verify(applicationContext).getString(R.string.action_access_points)
     }
 
     private fun title(timestamp: String): String = "$name-$timestamp"

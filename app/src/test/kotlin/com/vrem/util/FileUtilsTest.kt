@@ -22,6 +22,8 @@ import android.content.res.Resources.NotFoundException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
@@ -41,7 +43,7 @@ class FileUtilsTest {
         val id = 11
         val input = "Line-1\r\nLine-2\r\n"
         val expected = "Line-1\nLine-2\n"
-        whenever(resources.openRawResource(id)).thenReturn(input.byteInputStream())
+        doReturn(input.byteInputStream()).whenever(resources).openRawResource(id)
         // Act
         val actual = readFile(resources, id)
         // Assert
@@ -53,7 +55,7 @@ class FileUtilsTest {
     fun readFileHandleException() {
         // Arrange
         val id = 11
-        whenever(resources.openRawResource(id)).thenThrow(NotFoundException::class.java)
+        doThrow(NotFoundException()).whenever(resources).openRawResource(id)
         // Act
         val actual = readFile(resources, id)
         // Assert

@@ -17,50 +17,27 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import com.patrykandpatrick.vico.views.cartesian.CartesianChart
-import com.patrykandpatrick.vico.views.cartesian.CartesianChartView
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianLayerRangeProvider
-import com.patrykandpatrick.vico.views.cartesian.layer.LineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
 import com.vrem.annotation.OpenClass
 
 @OpenClass
 class ChartUpdater(
-    private val chartView: CartesianChartView,
     private val seriesLabel: SeriesLabel,
-    seriesCache: SeriesCache,
     private val lineStyleTracker: LineStyleTracker = LineStyleTracker(),
     private val lineLayerFactory: LineLayerFactory = LineLayerFactory(),
-    private val markerInteraction: MarkerInteraction = MarkerInteraction(chartView, seriesCache),
 ) {
     fun sync(
-        entries: List<SeriesEntry>,
-        existingChart: CartesianChart,
+        populatedData: List<SeriesData>,
         rangeProvider: CartesianLayerRangeProvider,
-    ): List<SeriesData> {
-        val populatedData = entries.map { it.value }
+    ): LineCartesianLayer? {
         seriesLabel.seriesSnapshot = populatedData
-        if (lineStyleTracker.changed(populatedData)) {
-            swap(lineLayerFactory.create(populatedData, rangeProvider), existingChart)
-        }
-        markerInteraction.updatePointMap(entries)
-        return populatedData
+        if (!lineStyleTracker.changed(populatedData)) return null
+        seriesLabel.restyle(populatedData)
+        return lineLayerFactory.create(populatedData, rangeProvider)
     }
 
     fun resetStyles() {
         lineStyleTracker.reset()
-    }
-
-    fun syncPointMap(entries: List<SeriesEntry>) {
-        markerInteraction.updatePointMap(entries)
-    }
-
-    private fun swap(
-        lineLayer: LineCartesianLayer,
-        existingChart: CartesianChart,
-    ) {
-        chartView.chart =
-            markerInteraction.applyTo(
-                existingChart.copy(lineLayer, decorations = listOf(seriesLabel)),
-            )
     }
 }

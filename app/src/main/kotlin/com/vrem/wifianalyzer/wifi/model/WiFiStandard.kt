@@ -17,6 +17,7 @@
  */
 package com.vrem.wifianalyzer.wifi.model
 
+import android.annotation.SuppressLint
 import android.net.wifi.ScanResult
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -26,18 +27,19 @@ import com.vrem.wifianalyzer.R
 
 typealias WiFiStandardId = Int
 
+@SuppressLint("InlinedApi")
 enum class WiFiStandard(
     val wiFiStandardId: WiFiStandardId,
     @get:StringRes @param:StringRes val fullResource: Int,
     @get:StringRes @param:StringRes val valueResource: Int,
 ) {
-    UNKNOWN(0, R.string.wifi_standard_unknown, R.string.wifi_standard_unknown),
-    LEGACY(1, R.string.wifi_standard_legacy, R.string.wifi_standard_unknown),
-    N(4, R.string.wifi_standard_n, R.string.wifi_standard_value_n),
-    AC(5, R.string.wifi_standard_ac, R.string.wifi_standard_value_ac),
-    AX(6, R.string.wifi_standard_ax, R.string.wifi_standard_value_ax),
-    AD(7, R.string.wifi_standard_ad, R.string.wifi_standard_unknown),
-    BE(8, R.string.wifi_standard_be, R.string.wifi_standard_value_be),
+    UNKNOWN(ScanResult.WIFI_STANDARD_UNKNOWN, R.string.wifi_standard_unknown, R.string.wifi_standard_unknown),
+    LEGACY(ScanResult.WIFI_STANDARD_LEGACY, R.string.wifi_standard_legacy, R.string.wifi_standard_unknown),
+    N(ScanResult.WIFI_STANDARD_11N, R.string.wifi_standard_n, R.string.wifi_standard_value_n),
+    AC(ScanResult.WIFI_STANDARD_11AC, R.string.wifi_standard_ac, R.string.wifi_standard_value_ac),
+    AX(ScanResult.WIFI_STANDARD_11AX, R.string.wifi_standard_ax, R.string.wifi_standard_value_ax),
+    AD(ScanResult.WIFI_STANDARD_11AD, R.string.wifi_standard_ad, R.string.wifi_standard_unknown),
+    BE(ScanResult.WIFI_STANDARD_11BE, R.string.wifi_standard_be, R.string.wifi_standard_value_be),
     ;
 
     companion object {

@@ -32,8 +32,6 @@ class BuildUtilsTest {
         assertThat(buildMinVersionT()).isTrue()
         assertThat(buildMinVersionR()).isTrue()
         assertThat(buildMinVersionQ()).isTrue()
-        assertThat(buildMinVersionP()).isTrue()
-        assertThat(buildVersionP()).isFalse()
     }
 
     @Test
@@ -66,14 +64,5 @@ class BuildUtilsTest {
     @Config(sdk = [Build.VERSION_CODES.P])
     fun minVersionQFalseBelowQ() {
         assertThat(buildMinVersionQ()).isFalse()
-        assertThat(buildMinVersionP()).isTrue()
-        assertThat(buildVersionP()).isTrue()
-    }
-
-    @Test
-    @Config(sdk = [Build.VERSION_CODES.O])
-    fun versionPFalseBelowP() {
-        assertThat(buildMinVersionP()).isFalse()
-        assertThat(buildVersionP()).isFalse()
     }
 }

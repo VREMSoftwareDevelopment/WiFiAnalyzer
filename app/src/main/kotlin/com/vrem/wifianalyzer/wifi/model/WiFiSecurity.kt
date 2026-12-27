@@ -17,54 +17,69 @@
  */
 package com.vrem.wifianalyzer.wifi.model
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.wifi.ScanResult
+import android.net.wifi.WifiInfo
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import com.vrem.util.EMPTY
+import com.vrem.util.SPACE_SEPARATOR
 import com.vrem.util.buildMinVersionT
 import com.vrem.wifianalyzer.R
 import java.util.Locale
 
-private val extras = listOf("SAE", "EAP_SUITE_B_192", "OWE")
-private val regex = Regex("[^A-Z0-9_]")
+private val EXTRAS_WPA3 = listOf("SAE", "EAP_SUITE_B_192", "OWE")
+private val CAPABILITY_SEPARATOR = Regex("[^A-Z0-9_]")
+
+private fun List<Any>.bracketed(): String = joinToString(String.SPACE_SEPARATOR, "[", "]")
 
 enum class Security(
     @get:DrawableRes @param:DrawableRes val imageResource: Int,
+    @get:StringRes @param:StringRes val textResource: Int,
     val extras: List<String> = listOf(),
 ) {
-    NONE(R.drawable.ic_lock_open),
-    WPS(R.drawable.ic_lock_outline),
-    WEP(R.drawable.ic_lock_outline),
-    WPA(R.drawable.ic_lock),
-    WPA2(R.drawable.ic_lock),
-    WPA3(R.drawable.ic_lock, extras),
+    NONE(R.drawable.ic_lock_open, R.string.security_none),
+    WPS(R.drawable.ic_lock_outline, R.string.security_wps),
+    WEP(R.drawable.ic_lock_outline, R.string.security_wep),
+    WPA(R.drawable.ic_lock, R.string.security_wpa),
+    WPA2(R.drawable.ic_lock, R.string.security_wpa2),
+    WPA3(R.drawable.ic_lock, R.string.security_wpa3, EXTRAS_WPA3),
 }
 
 typealias SecurityTypeId = Int
 
+@SuppressLint("InlinedApi")
 enum class WiFiSecurityType(
     val securityTypeId: SecurityTypeId,
     @get:StringRes @param:StringRes val textResource: Int,
     val security: Security = Security.NONE,
 ) {
-    UNKNOWN(-1, R.string.security_type_unknown),
-    OPEN(0, R.string.security_type_open),
-    WEP(1, R.string.security_type_wep, Security.WEP),
-    PSK(2, R.string.security_type_psk),
-    EAP(3, R.string.security_type_eap),
-    SAE(4, R.string.security_type_sae, Security.WPA3),
-    EAP_WPA3_ENTERPRISE_192_BIT(5, R.string.security_type_eap_wpa3_enterprise_192_bit, Security.WPA3),
-    OWE(6, R.string.security_type_owe, Security.WPA3),
-    WAPI_PSK(7, R.string.security_type_wapi_psk),
-    WAPI_CERT(8, R.string.security_type_wapi_cert),
-    EAP_WPA3_ENTERPRISE(9, R.string.security_type_eap_wpa3_enterprise, Security.WPA3),
-    OSEN(10, R.string.security_type_osen),
-    PASSPOINT_R1_R2(11, R.string.security_type_passpoint_r1_r2),
-    PASSPOINT_R3(12, R.string.security_type_passpoint_r3),
-    SECURITY_TYPE_DPP(13, R.string.security_type_dpp),
+    UNKNOWN(WifiInfo.SECURITY_TYPE_UNKNOWN, R.string.security_type_unknown),
+    OPEN(WifiInfo.SECURITY_TYPE_OPEN, R.string.security_type_open),
+    WEP(WifiInfo.SECURITY_TYPE_WEP, R.string.security_type_wep, Security.WEP),
+    PSK(WifiInfo.SECURITY_TYPE_PSK, R.string.security_type_psk),
+    EAP(WifiInfo.SECURITY_TYPE_EAP, R.string.security_type_eap),
+    SAE(WifiInfo.SECURITY_TYPE_SAE, R.string.security_type_sae, Security.WPA3),
+    EAP_WPA3_ENTERPRISE_192_BIT(
+        WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE_192_BIT,
+        R.string.security_type_eap_wpa3_enterprise_192_bit,
+        Security.WPA3,
+    ),
+    OWE(WifiInfo.SECURITY_TYPE_OWE, R.string.security_type_owe, Security.WPA3),
+    WAPI_PSK(WifiInfo.SECURITY_TYPE_WAPI_PSK, R.string.security_type_wapi_psk),
+    WAPI_CERT(WifiInfo.SECURITY_TYPE_WAPI_CERT, R.string.security_type_wapi_cert),
+    EAP_WPA3_ENTERPRISE(
+        WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE,
+        R.string.security_type_eap_wpa3_enterprise,
+        Security.WPA3,
+    ),
+    OSEN(WifiInfo.SECURITY_TYPE_OSEN, R.string.security_type_osen),
+    PASSPOINT_R1_R2(WifiInfo.SECURITY_TYPE_PASSPOINT_R1_R2, R.string.security_type_passpoint_r1_r2),
+    PASSPOINT_R3(WifiInfo.SECURITY_TYPE_PASSPOINT_R3, R.string.security_type_passpoint_r3),
+    SECURITY_TYPE_DPP(WifiInfo.SECURITY_TYPE_DPP, R.string.security_type_dpp),
     ;
 
     companion object {
@@ -96,17 +111,19 @@ data class WiFiSecurity(
 
     val wiFiSecurityTypes: Set<WiFiSecurityType> get() = WiFiSecurityType.findAll(securityTypes)
 
+    fun securitiesDisplay(): String = securities.toList().bracketed()
+
     fun wiFiSecurityTypesDisplay(context: Context): String =
         wiFiSecurityTypes
             .map { securityType -> context.getString(securityType.textResource) }
             .filter { text -> text.isNotBlank() }
             .toList()
-            .joinToString(" ", "[", "]")
+            .bracketed()
 
     private fun transformCapabilities(): Set<Security> =
-        regex
-            .replace(capabilities.uppercase(Locale.getDefault()), "-")
-            .split("-")
+        capabilities
+            .uppercase(Locale.getDefault())
+            .split(CAPABILITY_SEPARATOR)
             .filter { it.isNotBlank() && it != Security.NONE.name }
             .mapNotNull { transformCapability(it) }
             .toSet()

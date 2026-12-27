@@ -17,20 +17,25 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.graphics.Paint
-import android.graphics.Typeface
-import androidx.core.graphics.withClip
-import com.patrykandpatrick.vico.views.cartesian.CartesianDrawingContext
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianChartRanges
-import com.patrykandpatrick.vico.views.cartesian.decoration.Decoration
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.withSave
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.patrykandpatrick.vico.compose.cartesian.CartesianDrawingContext
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartRanges
+import com.patrykandpatrick.vico.compose.cartesian.decoration.Decoration
+import com.patrykandpatrick.vico.compose.common.Position
+import com.patrykandpatrick.vico.compose.common.component.TextComponent
+
+private val SERIES_LABEL_TEXT_SIZE = 10.sp
 
 typealias CalculateLabelPosition = (CartesianDrawingContext, SeriesData) -> LabelPosition?
-typealias ConfigureLabel = (CartesianDrawingContext, LabelPosition, SeriesData, Paint) -> Unit
+typealias ConfigureLabel = (SeriesData) -> TextComponent
 
 data class LabelPosition(
     val x: Float,
     val y: Float,
-    val textAlign: Paint.Align = Paint.Align.CENTER,
+    val horizontalPosition: Position.Horizontal = Position.Horizontal.Center,
 )
 
 private fun CartesianChartRanges.yRangeOrNull(): CartesianChartRanges.YRange? =
@@ -40,35 +45,49 @@ private fun CartesianChartRanges.yRangeOrNull(): CartesianChartRanges.YRange? =
         null
     }
 
-internal fun CartesianDrawingContext.canvasY(point: DataPoint): Float? {
+fun CartesianDrawingContext.canvasY(point: DataPoint): Float? {
     val yRange = ranges.yRangeOrNull()?.takeIf { it.length != 0.0 } ?: return null
     val ratio = (point.y - yRange.minY) / yRange.length
-    return layerBounds.bottom - ratio.toFloat() * layerBounds.height()
+    return layerBounds.bottom - ratio.toFloat() * layerBounds.height
 }
 
-internal val configureLabel: ConfigureLabel = { context, position, seriesData, paint ->
-    paint.textAlign = position.textAlign
-    paint.color = seriesData.graphColor.primary
-    paint.textSize = context.spToPx(10f)
-    paint.typeface = if (seriesData.connected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+val configureLabel: ConfigureLabel = { seriesData ->
+    TextComponent(
+        graphTextStyle(
+            Color(seriesData.graphColor.primary),
+            SERIES_LABEL_TEXT_SIZE,
+            if (seriesData.connected) FontWeight.Bold else FontWeight.Normal,
+        ),
+    )
 }
 
 class SeriesLabel(
     val calculateLabelPosition: CalculateLabelPosition,
-    val configure: ConfigureLabel = configureLabel,
+    private val configure: ConfigureLabel = configureLabel,
     var seriesSnapshot: List<SeriesData> = emptyList(),
 ) : Decoration {
-    internal val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    var textComponents: List<TextComponent> = emptyList()
+        private set
+
+    fun restyle(seriesData: List<SeriesData>) {
+        textComponents = seriesData.map(configure)
+    }
 
     override fun drawOverLayers(context: CartesianDrawingContext) {
         if (seriesSnapshot.isEmpty()) return
         with(context) {
-            canvas.withClip(layerBounds) {
-                val verticalOffset = spToPx(4f)
-                seriesSnapshot.forEach { seriesData ->
+            canvas.withSave {
+                canvas.clipRect(layerBounds)
+                seriesSnapshot.zip(textComponents).forEach { (seriesData, textComponent) ->
                     calculateLabelPosition(context, seriesData)?.let { position ->
-                        configure(context, position, seriesData, paint)
-                        drawText(seriesData.title, position.x, position.y - verticalOffset, paint)
+                        textComponent.draw(
+                            context,
+                            seriesData.title,
+                            position.x,
+                            position.y,
+                            position.horizontalPosition,
+                            Position.Vertical.Top,
+                        )
                     }
                 }
             }

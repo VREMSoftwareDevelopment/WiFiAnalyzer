@@ -45,12 +45,12 @@
     <string name="channel_rating_best_alternative">"%1$s, tratar Banda Wi-Fi alternativa %2$s"</string>
     <string name="channel_rating_best_none">"Ninguno"</string>
     <string name="channel_rating_heading_count">"Cantidad de Puntos de Acceso"</string>
-    <string name="channel_rating_heading_number">"Número de Canal"</string>
-    <string name="channel_rating_heading_rating">"Clasificación de Canal"</string>
+    <string name="channel_rating_heading_number">"Canal"</string>
+    <string name="channel_rating_heading_rating">"Clasificación"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Compacto"</string>
     <string name="connection_view_complete">"Completo"</string>
-    <string name="connection_view_hide">"Esconder"</string>
+    <string name="connection_view_hide">"Ocultar"</string>
     <string name="connection_view_title">"Pantalla de conexión"</string>
     <string name="country_code_title">"País"</string>
     <string name="current_connection">"Conexión actual"</string>
@@ -73,19 +73,21 @@
     <string name="group_by_virtual">"Virtual"</string>
     <string name="keep_screen_on_title">"Mantener pantalla encendida"</string>
     <string name="language_system_default">"Predeterminado del sistema"</string>
-    <string name="language_title">"Lenguaje"</string>
+    <string name="language_title">"Idioma"</string>
     <string name="location_msg">"Mientras la utilizas, esta aplicación puede obtener tu ubicación exacta mediante servicios de ubicación, siempre que el dispositivo los tenga activados. Es posible que esto aumente el consumo de batería."</string>
-    <string name="navigation_drawer_close">"Cerrar el panel de navegación"</string>
+    <string name="location_turn_on">"Activar ubicación"</string>
     <string name="navigation_drawer_open">"Abrir panel de navegación"</string>
     <string name="no_data">"Sin datos"</string>
-    <string name="no_data_msg">"Por favor, visite frecuentemente preguntas sección en nuestro sitio web."</string>
+    <string name="no_data_msg">"Por favor, visite la sección de preguntas frecuentes en nuestro sitio web."</string>
     <string name="permission_msg">"A partir de Android Marshmallow, se requieren permisos de ubicación para realizar un escaneo Wi-Fi. Se le pedirá que habilite los servicios / permisos de ubicación. Como esta aplicación no requiere acceso a Internet, puede estar seguro de que esta aplicación no puede transmitir su ubicación!"</string>
+    <string name="reset_confirmation_title">"¿Restablecer todos los ajustes?"</string>
     <string name="reset_title">"Restablecer"</string>
     <string name="scan_speed_summary">"%s segundos entre exploraciones"</string>
     <string name="scan_speed_title">"Intervalo de exploración"</string>
     <string name="scanner_message">"Analizando &#8230;"</string>
     <string name="scanner_pause">"Pausar"</string>
     <string name="scanner_play">"Reproducir"</string>
+    <string name="search_clear">"Borrar consulta"</string>
     <string name="security_none">"Ninguna"</string>
     <string name="sort_by_channel">"Canal"</string>
     <string name="sort_by_signal_strength">"Intensidad de señal"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"Apagar Wi-Fi al salir"</string>
     <string name="wifi_throttling_off">"La aceleración del escaneo de Wi-Fi está deshabilitada"</string>
     <string name="wifi_throttling_on">"La aceleración del escaneo de Wi-Fi está habilitada"</string>
+    <string name="wifi_turn_on">"Activar Wi-Fi"</string>
 </resources>

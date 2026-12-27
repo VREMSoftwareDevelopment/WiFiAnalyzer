@@ -17,37 +17,35 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.view.View
-import com.vrem.wifianalyzer.MainContextHelper
-import com.vrem.wifianalyzer.wifi.model.WiFiData
+import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 
 class GraphAdapterTest {
-    private val graphNotifier: GraphNotifier = mock()
-    private val view: View = mock()
-    private val wiFiData: WiFiData = mock()
-    private val fixture = GraphAdapter(listOf(graphNotifier))
+    private val graphNotifierGhz2: GraphNotifier = mock()
+    private val graphNotifierGhz5: GraphNotifier = mock()
+    private val graphWrapper: GraphWrapper = mock()
+    private val uiState = GraphUiState()
+    private val fixture = GraphAdapter(mapOf(WiFiBand.GHZ2 to graphNotifierGhz2, WiFiBand.GHZ5 to graphNotifierGhz5))
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(graphNotifier)
-        verifyNoMoreInteractions(view)
-        verifyNoMoreInteractions(wiFiData)
-        MainContextHelper.INSTANCE.restore()
+        verifyNoMoreInteractions(graphNotifierGhz2, graphNotifierGhz5, graphWrapper)
     }
 
     @Test
     fun update() {
         // Act
-        fixture.update(wiFiData)
+        fixture.update(uiState)
         // Assert
-        verify(graphNotifier).update(wiFiData)
+        verify(graphNotifierGhz2).update(uiState)
+        verify(graphNotifierGhz5).update(uiState)
     }
 
     @Test
@@ -55,18 +53,18 @@ class GraphAdapterTest {
         // Act
         fixture.destroy()
         // Assert
-        verify(graphNotifier).destroy()
+        verify(graphNotifierGhz2).destroy()
+        verify(graphNotifierGhz5).destroy()
     }
 
     @Test
-    fun graphs() {
+    fun graphWrapper() {
         // Arrange
-        whenever(graphNotifier.graph()).thenReturn(view)
+        doReturn(graphWrapper).whenever(graphNotifierGhz5).graphWrapper()
         // Act
-        val actual = fixture.graphs()
+        val actual = fixture.graphWrapper(WiFiBand.GHZ5)
         // Assert
-        assertThat(actual).hasSize(1)
-        assertThat(actual[0]).isEqualTo(view)
-        verify(graphNotifier).graph()
+        assertThat(actual).isSameAs(graphWrapper)
+        verify(graphNotifierGhz5).graphWrapper()
     }
 }

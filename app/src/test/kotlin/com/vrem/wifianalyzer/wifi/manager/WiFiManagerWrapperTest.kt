@@ -17,38 +17,49 @@
  */
 package com.vrem.wifianalyzer.wifi.manager
 
+import android.content.ContentResolver
+import android.content.Context
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
+import android.os.Build
+import android.provider.Settings
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vrem.util.buildMinVersionQ
 import com.vrem.util.buildMinVersionR
-import com.vrem.util.buildVersionP
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.spy
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
+import org.robolectric.annotation.Config
 
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class WiFiManagerWrapperTest {
+    private val contentResolver: ContentResolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
     private val wifiManager: WifiManager = mock()
     private val wiFiSwitch: WiFiSwitch = mock()
     private val wifiInfo: WifiInfo = mock()
-    private val fixture = spy(WiFiManagerWrapper(wifiManager, wiFiSwitch))
+    private val fixture = spy(WiFiManagerWrapper(wifiManager, contentResolver, wiFiSwitch))
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(wifiManager)
-        verifyNoMoreInteractions(wiFiSwitch)
+        verifyNoMoreInteractions(wifiManager, wiFiSwitch)
     }
 
     @Test
     fun wiFiEnabled() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(true)
+        doReturn(true).whenever(wifiManager).isWifiEnabled
         // Act
         val actual = fixture.wiFiEnabled()
         // Assert
@@ -59,7 +70,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun wiFiEnabledWithException() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenThrow(RuntimeException())
+        doThrow(RuntimeException()).whenever(wifiManager).isWifiEnabled
         // Act
         val actual = fixture.wiFiEnabled()
         // Assert
@@ -70,7 +81,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun enableWiFi() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(true)
+        doReturn(true).whenever(wifiManager).isWifiEnabled
         // Act
         val actual = fixture.enableWiFi()
         // Assert
@@ -81,8 +92,8 @@ class WiFiManagerWrapperTest {
     @Test
     fun enableWiFiWhenDisabled() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(false)
-        whenever(wiFiSwitch.on()).thenReturn(true)
+        doReturn(false).whenever(wifiManager).isWifiEnabled
+        doReturn(true).whenever(wiFiSwitch).on()
         // Act
         val actual = fixture.enableWiFi()
         // Assert
@@ -94,8 +105,8 @@ class WiFiManagerWrapperTest {
     @Test
     fun enableWiFiWhenDisabledAndSwitchFails() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(false)
-        whenever(wiFiSwitch.on()).thenReturn(false)
+        doReturn(false).whenever(wifiManager).isWifiEnabled
+        doReturn(false).whenever(wiFiSwitch).on()
         // Act
         val actual = fixture.enableWiFi()
         // Assert
@@ -107,8 +118,8 @@ class WiFiManagerWrapperTest {
     @Test
     fun enableWiFiWithException() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(false)
-        whenever(wiFiSwitch.on()).thenThrow(RuntimeException())
+        doReturn(false).whenever(wifiManager).isWifiEnabled
+        doThrow(RuntimeException()).whenever(wiFiSwitch).on()
         // Act
         val actual = fixture.enableWiFi()
         // Assert
@@ -120,8 +131,8 @@ class WiFiManagerWrapperTest {
     @Test
     fun disableWiFi() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(true)
-        whenever(wiFiSwitch.off()).thenReturn(true)
+        doReturn(true).whenever(wifiManager).isWifiEnabled
+        doReturn(true).whenever(wiFiSwitch).off()
         // Act
         val actual = fixture.disableWiFi()
         // Assert
@@ -133,8 +144,8 @@ class WiFiManagerWrapperTest {
     @Test
     fun disableWiFiWhenEnabledAndSwitchFails() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(true)
-        whenever(wiFiSwitch.off()).thenReturn(false)
+        doReturn(true).whenever(wifiManager).isWifiEnabled
+        doReturn(false).whenever(wiFiSwitch).off()
         // Act
         val actual = fixture.disableWiFi()
         // Assert
@@ -146,7 +157,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun disableWiFiWhenDisabled() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(false)
+        doReturn(false).whenever(wifiManager).isWifiEnabled
         // Act
         val actual = fixture.disableWiFi()
         // Assert
@@ -158,8 +169,8 @@ class WiFiManagerWrapperTest {
     @Test
     fun disableWiFiWithException() {
         // Arrange
-        whenever(wifiManager.isWifiEnabled).thenReturn(true)
-        whenever(wiFiSwitch.off()).thenThrow(RuntimeException())
+        doReturn(true).whenever(wifiManager).isWifiEnabled
+        doThrow(RuntimeException()).whenever(wiFiSwitch).off()
         // Act
         val actual = fixture.disableWiFi()
         // Assert
@@ -171,7 +182,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun startScan() {
         // Arrange
-        whenever(wifiManager.startScan()).thenReturn(true)
+        doReturn(true).whenever(wifiManager).startScan()
         // Act
         val actual = fixture.startScan()
         // Assert
@@ -182,7 +193,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun startScanWithException() {
         // Arrange
-        whenever(wifiManager.startScan()).thenThrow(RuntimeException())
+        doThrow(RuntimeException()).whenever(wifiManager).startScan()
         // Act
         val actual = fixture.startScan()
         // Assert
@@ -194,7 +205,7 @@ class WiFiManagerWrapperTest {
     fun scanResults() {
         // Arrange
         val expected = listOf<ScanResult>()
-        whenever(wifiManager.scanResults).thenReturn(expected)
+        doReturn(expected).whenever(wifiManager).scanResults
         // Act
         val actual = fixture.scanResults()
         // Assert
@@ -205,7 +216,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun scanResultsWhenWiFiManagerReturnsNullScanResults() {
         // Arrange
-        whenever(wifiManager.scanResults).thenReturn(null)
+        doReturn(null).whenever(wifiManager).scanResults
         // Act
         val actual = fixture.scanResults()
         // Assert
@@ -217,7 +228,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun scanResultsWithException() {
         // Arrange
-        whenever(wifiManager.scanResults).thenThrow(RuntimeException())
+        doThrow(RuntimeException()).whenever(wifiManager).scanResults
         // Act
         val actual = fixture.scanResults()
         // Assert
@@ -229,7 +240,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun wiFiInfo() {
         // Arrange
-        whenever(wifiManager.connectionInfo).thenReturn(wifiInfo)
+        doReturn(wifiInfo).whenever(wifiManager).connectionInfo
         // Act
         val actual = fixture.wiFiInfo()
         // Assert
@@ -240,7 +251,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun wiFiInfoWithException() {
         // Arrange
-        whenever(wifiManager.connectionInfo).thenThrow(RuntimeException())
+        doThrow(RuntimeException()).whenever(wifiManager).connectionInfo
         // Act
         val actual = fixture.wiFiInfo()
         // Assert
@@ -251,7 +262,7 @@ class WiFiManagerWrapperTest {
     @Test
     fun is5GHzBandSupported() {
         // Arrange
-        whenever(wifiManager.is5GHzBandSupported).thenReturn(true)
+        doReturn(true).whenever(wifiManager).is5GHzBandSupported
         // Act
         val actual = fixture.is5GHzBandSupported()
         // Assert
@@ -275,7 +286,7 @@ class WiFiManagerWrapperTest {
     fun is6GHzBandSupportedWithAndroidR() {
         // Arrange
         doReturn(true).whenever(fixture).minVersionR()
-        whenever(wifiManager.is6GHzBandSupported).thenReturn(true)
+        doReturn(true).whenever(wifiManager).is6GHzBandSupported
         // Act
         val actual = fixture.is6GHzBandSupported()
         // Assert
@@ -285,53 +296,75 @@ class WiFiManagerWrapperTest {
     }
 
     @Test
-    fun isScanThrottleEnabledSupported() {
+    fun isScanThrottleEnabledWithAndroidQ() {
         // Arrange
         doReturn(false).whenever(fixture).minVersionR()
-        doReturn(false).whenever(fixture).versionP()
+        doReturn(true).whenever(fixture).minVersionQ()
+        // Act
+        val actual = fixture.isScanThrottleEnabled()
+        // Assert
+        assertThat(actual).isTrue
+        verify(wifiManager, never()).isScanThrottleEnabled
+        verify(fixture).minVersionR()
+        verify(fixture).minVersionQ()
+    }
+
+    @Test
+    fun isScanThrottleEnabledWithAndroidQWhenSwitchedOff() {
+        // Arrange
+        switchScanThrottle(0)
+        doReturn(false).whenever(fixture).minVersionR()
+        doReturn(true).whenever(fixture).minVersionQ()
         // Act
         val actual = fixture.isScanThrottleEnabled()
         // Assert
         assertThat(actual).isFalse
         verify(wifiManager, never()).isScanThrottleEnabled
         verify(fixture).minVersionR()
-        verify(fixture).versionP()
+        verify(fixture).minVersionQ()
     }
 
     @Test
-    fun isScanThrottleEnabledSupportedWithAndroidR() {
+    fun isScanThrottleEnabledWithAndroidQWhenSwitchedOn() {
         // Arrange
-        doReturn(true).whenever(fixture).minVersionR()
-        whenever(wifiManager.isScanThrottleEnabled).thenReturn(true)
-        // Act
-        val actual = fixture.isScanThrottleEnabled()
-        // Assert
-        assertThat(actual).isTrue
-        verify(wifiManager).isScanThrottleEnabled
-        verify(fixture).minVersionR()
-        verify(fixture, never()).versionP()
-    }
-
-    @Test
-    fun isScanThrottleEnabledSupportedWithAndroidP() {
-        // Arrange
+        switchScanThrottle(1)
         doReturn(false).whenever(fixture).minVersionR()
-        doReturn(true).whenever(fixture).versionP()
+        doReturn(true).whenever(fixture).minVersionQ()
         // Act
         val actual = fixture.isScanThrottleEnabled()
         // Assert
         assertThat(actual).isTrue
         verify(wifiManager, never()).isScanThrottleEnabled
         verify(fixture).minVersionR()
-        verify(fixture).versionP()
+        verify(fixture).minVersionQ()
     }
 
     @Test
-    fun versionP() {
+    fun isScanThrottleEnabledWithAndroidP() {
+        // Arrange
+        doReturn(false).whenever(fixture).minVersionR()
+        doReturn(false).whenever(fixture).minVersionQ()
         // Act
-        val actual = fixture.versionP()
+        val actual = fixture.isScanThrottleEnabled()
         // Assert
-        assertThat(actual).isEqualTo(buildVersionP())
+        assertThat(actual).isTrue
+        verify(wifiManager, never()).isScanThrottleEnabled
+        verify(fixture).minVersionR()
+        verify(fixture).minVersionQ()
+    }
+
+    @Test
+    fun isScanThrottleEnabledWithAndroidR() {
+        // Arrange
+        doReturn(true).whenever(fixture).minVersionR()
+        doReturn(true).whenever(wifiManager).isScanThrottleEnabled
+        // Act
+        val actual = fixture.isScanThrottleEnabled()
+        // Assert
+        assertThat(actual).isTrue
+        verify(wifiManager).isScanThrottleEnabled
+        verify(fixture).minVersionR()
+        verify(fixture, never()).minVersionQ()
     }
 
     @Test
@@ -340,5 +373,17 @@ class WiFiManagerWrapperTest {
         val actual = fixture.minVersionR()
         // Assert
         assertThat(actual).isEqualTo(buildMinVersionR())
+    }
+
+    @Test
+    fun minVersionQ() {
+        // Act
+        val actual = fixture.minVersionQ()
+        // Assert
+        assertThat(actual).isEqualTo(buildMinVersionQ())
+    }
+
+    private fun switchScanThrottle(value: Int) {
+        Settings.Global.putInt(contentResolver, "wifi_scan_throttle_enabled", value)
     }
 }

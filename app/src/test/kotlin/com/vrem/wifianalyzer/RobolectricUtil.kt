@@ -18,7 +18,8 @@
 package com.vrem.wifianalyzer
 
 import android.os.Looper
-import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.cancelChildren
 import org.robolectric.Robolectric
 import org.robolectric.Shadows
 
@@ -26,28 +27,17 @@ enum class RobolectricUtil {
     INSTANCE,
     ;
 
-    val mainActivity: MainActivity =
+    val mainActivity: MainActivity = createMainActivity()
+
+    fun clearLooper() {
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun createMainActivity(): MainActivity =
         Robolectric
             .buildActivity(MainActivity::class.java)
             .create()
             .resume()
             .get()
-
-    fun startFragment(fragment: Fragment) {
-        val fragmentManager = mainActivity.supportFragmentManager
-        val fragmentTransaction = fragmentManager.beginTransaction()
-        fragmentTransaction.add(fragment, null)
-        fragmentTransaction.commit()
-        clearLooper()
-    }
-
-    fun removeFragment(fragment: Fragment) {
-        val fragmentManager = mainActivity.supportFragmentManager
-        fragmentManager.beginTransaction().remove(fragment).commit()
-        clearLooper()
-    }
-
-    fun clearLooper() {
-        Shadows.shadowOf(Looper.getMainLooper()).idle()
-    }
+            .apply { lifecycleScope.coroutineContext.cancelChildren() }
 }

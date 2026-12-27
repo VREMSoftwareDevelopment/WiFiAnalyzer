@@ -17,23 +17,27 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.graphics.Color
-import com.patrykandpatrick.vico.views.cartesian.marker.CartesianMarker
-import com.patrykandpatrick.vico.views.cartesian.marker.CartesianMarkerController
-import com.patrykandpatrick.vico.views.cartesian.marker.CartesianMarkerVisibilityListener
-import com.patrykandpatrick.vico.views.cartesian.marker.DefaultCartesianMarker
-import com.patrykandpatrick.vico.views.cartesian.marker.Interaction
-import com.patrykandpatrick.vico.views.cartesian.marker.LineCartesianLayerMarkerTarget
-import com.patrykandpatrick.vico.views.common.Fill
-import com.patrykandpatrick.vico.views.common.Point
-import com.patrykandpatrick.vico.views.common.component.ShapeComponent
-import com.patrykandpatrick.vico.views.common.component.TextComponent
-import com.patrykandpatrick.vico.views.common.shape.CorneredShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarkerController
+import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarkerVisibilityListener
+import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.marker.Interaction
+import com.patrykandpatrick.vico.compose.cartesian.marker.LineCartesianLayerMarkerTarget
+import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.Point
+import com.patrykandpatrick.vico.compose.common.component.ShapeComponent
+import com.patrykandpatrick.vico.compose.common.component.TextComponent
 
-internal fun createMarker(): DefaultCartesianMarker =
+val markerIndicator: (Color) -> ShapeComponent = { ShapeComponent(fill = Fill(it), shape = CircleShape) }
+
+fun createMarker(): DefaultCartesianMarker =
     DefaultCartesianMarker(
-        label = TextComponent(color = Color.TRANSPARENT, textSizeSp = 0f),
-        indicator = { color -> ShapeComponent(fill = Fill(color), shape = CorneredShape.Pill) },
+        label = TextComponent(TextStyle(color = Color.Transparent, fontSize = 0.sp)),
+        indicator = markerIndicator,
     )
 
 class MarkerVisibilityListenerWrapper(

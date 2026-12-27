@@ -17,30 +17,49 @@
  */
 package com.vrem.wifianalyzer.navigation
 
+import android.app.Activity
 import android.os.Build
+import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vrem.wifianalyzer.MainContextHelper
 import com.vrem.wifianalyzer.R
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionAp
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionOff
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionOther
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionRating
-import com.vrem.wifianalyzer.navigation.items.navigationItemAbout
-import com.vrem.wifianalyzer.navigation.items.navigationItemAccessPoints
-import com.vrem.wifianalyzer.navigation.items.navigationItemChannelAvailable
-import com.vrem.wifianalyzer.navigation.items.navigationItemChannelGraph
-import com.vrem.wifianalyzer.navigation.items.navigationItemChannelRating
-import com.vrem.wifianalyzer.navigation.items.navigationItemExport
-import com.vrem.wifianalyzer.navigation.items.navigationItemSettings
-import com.vrem.wifianalyzer.navigation.items.navigationItemTimeGraph
-import com.vrem.wifianalyzer.navigation.items.navigationItemVendors
+import com.vrem.wifianalyzer.about.AboutRoute
+import com.vrem.wifianalyzer.settings.SettingsRoute
+import com.vrem.wifianalyzer.vendor.VendorRoute
+import com.vrem.wifianalyzer.wifi.accesspoint.AccessPointsRoute
+import com.vrem.wifianalyzer.wifi.channelavailable.ChannelAvailableRoute
+import com.vrem.wifianalyzer.wifi.channelgraph.ChannelGraphRoute
+import com.vrem.wifianalyzer.wifi.channelrating.ChannelRatingRoute
+import com.vrem.wifianalyzer.wifi.model.WiFiData
+import com.vrem.wifianalyzer.wifi.timegraph.TimeGraphRoute
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoMoreInteractions
+import org.mockito.kotlin.whenever
 import org.robolectric.annotation.Config
+
+private const val NO_DATA = "No Data"
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class NavigationMenuTest {
+    private val activity: Activity = mock()
+    private val navigationMenuController = MainContextHelper.INSTANCE.navigationMenuController
+    private val scannerService = MainContextHelper.INSTANCE.scannerService
+    private val messageRequest = MainContextHelper.INSTANCE.messageRequest
+
+    @After
+    fun tearDown() {
+        verifyNoMoreInteractions(navigationMenuController, scannerService, messageRequest)
+        MainContextHelper.INSTANCE.restore()
+    }
+
     @Test
     fun groupFeature() {
         assertThat(MAIN_NAVIGATION).containsExactly(
@@ -57,20 +76,41 @@ class NavigationMenuTest {
     }
 
     @Test
-    fun navigationItem() {
-        assertThat(NavigationMenu.ACCESS_POINTS.navigationItem).isEqualTo(navigationItemAccessPoints)
-        assertThat(NavigationMenu.CHANNEL_RATING.navigationItem).isEqualTo(navigationItemChannelRating)
-        assertThat(NavigationMenu.CHANNEL_GRAPH.navigationItem).isEqualTo(navigationItemChannelGraph)
-        assertThat(NavigationMenu.TIME_GRAPH.navigationItem).isEqualTo(navigationItemTimeGraph)
-        assertThat(NavigationMenu.CHANNEL_AVAILABLE.navigationItem).isEqualTo(navigationItemChannelAvailable)
-        assertThat(NavigationMenu.VENDORS.navigationItem).isEqualTo(navigationItemVendors)
-        assertThat(NavigationMenu.EXPORT.navigationItem).isEqualTo(navigationItemExport)
-        assertThat(NavigationMenu.SETTINGS.navigationItem).isEqualTo(navigationItemSettings)
-        assertThat(NavigationMenu.ABOUT.navigationItem).isEqualTo(navigationItemAbout)
+    fun route() {
+        // Act & Assert
+        assertRoute(NavigationMenu.ACCESS_POINTS, ::AccessPointsRoute)
+        assertRoute(NavigationMenu.CHANNEL_RATING, ::ChannelRatingRoute)
+        assertRoute(NavigationMenu.CHANNEL_GRAPH, ::ChannelGraphRoute)
+        assertRoute(NavigationMenu.TIME_GRAPH, ::TimeGraphRoute)
+        assertRoute(NavigationMenu.CHANNEL_AVAILABLE, ::ChannelAvailableRoute)
+        assertRoute(NavigationMenu.VENDORS, ::VendorRoute)
+        assertRoute(NavigationMenu.SETTINGS, ::SettingsRoute)
+        assertRoute(NavigationMenu.ABOUT, ::AboutRoute)
+    }
+
+    @Test
+    fun activateNavigationMenuExportRunsExportAndSelectsNothing() {
+        // Arrange
+        doReturn(MutableStateFlow(WiFiData.EMPTY)).whenever(scannerService).wiFiData()
+        doReturn(NO_DATA).whenever(activity).getString(R.string.no_data)
+        // Act
+        NavigationMenu.EXPORT.activateNavigationMenu(activity)
+        // Assert
+        verify(scannerService).wiFiData()
+        verify(messageRequest).show(NO_DATA)
+    }
+
+    @Test
+    fun activateNavigationMenuSelectsNavigationMenuInMainContextController() {
+        // Act
+        NavigationMenu.VENDORS.activateNavigationMenu(activity)
+        // Assert
+        verify(navigationMenuController).selectNavigationMenu(activity, NavigationMenu.VENDORS)
     }
 
     @Test
     fun title() {
+        // Act & Assert
         assertThat(NavigationMenu.ACCESS_POINTS.title).isEqualTo(R.string.action_access_points)
         assertThat(NavigationMenu.CHANNEL_RATING.title).isEqualTo(R.string.action_channel_rating)
         assertThat(NavigationMenu.CHANNEL_GRAPH.title).isEqualTo(R.string.action_channel_graph)
@@ -83,101 +123,94 @@ class NavigationMenuTest {
     }
 
     @Test
-    fun wiFiBandSwitchableTrue() {
-        assertThat(NavigationMenu.CHANNEL_RATING.wiFiBandSwitchable()).isTrue
-        assertThat(NavigationMenu.CHANNEL_GRAPH.wiFiBandSwitchable()).isTrue
-        assertThat(NavigationMenu.TIME_GRAPH.wiFiBandSwitchable()).isTrue
+    fun wiFiBandVisible() {
+        // Act & Assert
+        assertThat(NavigationMenu.ACCESS_POINTS.wiFiBandVisible).isFalse
+        assertThat(NavigationMenu.CHANNEL_RATING.wiFiBandVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_GRAPH.wiFiBandVisible).isTrue
+        assertThat(NavigationMenu.TIME_GRAPH.wiFiBandVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_AVAILABLE.wiFiBandVisible).isFalse
+        assertThat(NavigationMenu.VENDORS.wiFiBandVisible).isFalse
+        assertThat(NavigationMenu.EXPORT.wiFiBandVisible).isFalse
+        assertThat(NavigationMenu.SETTINGS.wiFiBandVisible).isFalse
+        assertThat(NavigationMenu.ABOUT.wiFiBandVisible).isFalse
     }
 
     @Test
-    fun wiFiBandSwitchableFalse() {
-        assertThat(NavigationMenu.ACCESS_POINTS.wiFiBandSwitchable()).isFalse
-        assertThat(NavigationMenu.CHANNEL_AVAILABLE.wiFiBandSwitchable()).isFalse
-        assertThat(NavigationMenu.EXPORT.wiFiBandSwitchable()).isFalse
-        assertThat(NavigationMenu.VENDORS.wiFiBandSwitchable()).isFalse
-        assertThat(NavigationMenu.SETTINGS.wiFiBandSwitchable()).isFalse
-        assertThat(NavigationMenu.ABOUT.wiFiBandSwitchable()).isFalse
+    fun icon() {
+        // Assert
+        assertThat(NavigationMenu.ACCESS_POINTS.icon).isEqualTo(R.drawable.ic_network_wifi)
+        assertThat(NavigationMenu.CHANNEL_RATING.icon).isEqualTo(R.drawable.ic_wifi_tethering)
+        assertThat(NavigationMenu.CHANNEL_GRAPH.icon).isEqualTo(R.drawable.ic_insert_chart)
+        assertThat(NavigationMenu.TIME_GRAPH.icon).isEqualTo(R.drawable.ic_show_chart)
+        assertThat(NavigationMenu.EXPORT.icon).isEqualTo(R.drawable.ic_import_export)
+        assertThat(NavigationMenu.CHANNEL_AVAILABLE.icon).isEqualTo(R.drawable.ic_location_on)
+        assertThat(NavigationMenu.VENDORS.icon).isEqualTo(R.drawable.ic_list)
+        assertThat(NavigationMenu.SETTINGS.icon).isEqualTo(R.drawable.ic_settings)
+        assertThat(NavigationMenu.ABOUT.icon).isEqualTo(R.drawable.ic_info_outline)
     }
 
     @Test
-    fun registeredTrue() {
-        assertThat(NavigationMenu.ACCESS_POINTS.registered()).isTrue
-        assertThat(NavigationMenu.CHANNEL_RATING.registered()).isTrue
-        assertThat(NavigationMenu.CHANNEL_GRAPH.registered()).isTrue
-        assertThat(NavigationMenu.TIME_GRAPH.registered()).isTrue
+    fun mainNavigation() {
+        // Act
+        val actual = NavigationMenu.entries.filter { it.mainNavigation() }
+        // Assert
+        assertThat(actual).containsExactly(
+            NavigationMenu.ACCESS_POINTS,
+            NavigationMenu.CHANNEL_RATING,
+            NavigationMenu.CHANNEL_GRAPH,
+            NavigationMenu.TIME_GRAPH,
+        )
     }
 
     @Test
-    fun registeredFalse() {
-        assertThat(NavigationMenu.CHANNEL_AVAILABLE.registered()).isFalse
-        assertThat(NavigationMenu.EXPORT.registered()).isFalse
-        assertThat(NavigationMenu.VENDORS.registered()).isFalse
-        assertThat(NavigationMenu.SETTINGS.registered()).isFalse
-        assertThat(NavigationMenu.ABOUT.registered()).isFalse
+    fun filterVisible() {
+        // Act & Assert
+        assertThat(NavigationMenu.ACCESS_POINTS.filterVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_RATING.filterVisible).isFalse
+        assertThat(NavigationMenu.CHANNEL_GRAPH.filterVisible).isTrue
+        assertThat(NavigationMenu.TIME_GRAPH.filterVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_AVAILABLE.filterVisible).isFalse
+        assertThat(NavigationMenu.VENDORS.filterVisible).isFalse
+        assertThat(NavigationMenu.EXPORT.filterVisible).isFalse
+        assertThat(NavigationMenu.SETTINGS.filterVisible).isFalse
+        assertThat(NavigationMenu.ABOUT.filterVisible).isFalse
     }
 
     @Test
-    fun idDrawer() {
-        assertThat(NavigationMenu.ACCESS_POINTS.idDrawer).isEqualTo(R.id.nav_drawer_access_points)
-        assertThat(NavigationMenu.CHANNEL_RATING.idDrawer).isEqualTo(R.id.nav_drawer_channel_rating)
-        assertThat(NavigationMenu.CHANNEL_GRAPH.idDrawer).isEqualTo(R.id.nav_drawer_channel_graph)
-        assertThat(NavigationMenu.TIME_GRAPH.idDrawer).isEqualTo(R.id.nav_drawer_time_graph)
-        assertThat(NavigationMenu.EXPORT.idDrawer).isEqualTo(R.id.nav_drawer_export)
-        assertThat(NavigationMenu.CHANNEL_AVAILABLE.idDrawer).isEqualTo(R.id.nav_drawer_channel_available)
-        assertThat(NavigationMenu.VENDORS.idDrawer).isEqualTo(R.id.nav_drawer_vendors)
-        assertThat(NavigationMenu.SETTINGS.idDrawer).isEqualTo(R.id.nav_drawer_settings)
-        assertThat(NavigationMenu.ABOUT.idDrawer).isEqualTo(R.id.nav_drawer_about)
+    fun navigationGroups() {
+        // Act & Assert
+        assertThat(NAVIGATION_GROUPS).containsExactly(
+            MAIN_NAVIGATION,
+            listOf(NavigationMenu.EXPORT, NavigationMenu.CHANNEL_AVAILABLE, NavigationMenu.VENDORS),
+            listOf(NavigationMenu.SETTINGS, NavigationMenu.ABOUT),
+        )
     }
 
     @Test
-    fun idBottom() {
-        assertThat(NavigationMenu.ACCESS_POINTS.idBottom).isEqualTo(R.id.nav_bottom_access_points)
-        assertThat(NavigationMenu.CHANNEL_RATING.idBottom).isEqualTo(R.id.nav_bottom_channel_rating)
-        assertThat(NavigationMenu.CHANNEL_GRAPH.idBottom).isEqualTo(R.id.nav_bottom_channel_graph)
-        assertThat(NavigationMenu.TIME_GRAPH.idBottom).isEqualTo(R.id.nav_bottom_time_graph)
-        assertThat(NavigationMenu.EXPORT.idBottom).isEqualTo(-1)
-        assertThat(NavigationMenu.CHANNEL_AVAILABLE.idBottom).isEqualTo(-1)
-        assertThat(NavigationMenu.VENDORS.idBottom).isEqualTo(-1)
-        assertThat(NavigationMenu.SETTINGS.idBottom).isEqualTo(-1)
-        assertThat(NavigationMenu.ABOUT.idBottom).isEqualTo(-1)
+    fun navigationGroupsHoldEveryMenuOnce() {
+        // Act & Assert
+        assertThat(NAVIGATION_GROUPS.flatten()).containsExactlyInAnyOrder(*NavigationMenu.entries.toTypedArray())
     }
 
     @Test
-    fun navigationOptions() {
-        assertThat(NavigationMenu.ACCESS_POINTS.navigationOptions).isEqualTo(navigationOptionAp)
-        assertThat(NavigationMenu.CHANNEL_RATING.navigationOptions).isEqualTo(navigationOptionRating)
-        assertThat(NavigationMenu.CHANNEL_GRAPH.navigationOptions).isEqualTo(navigationOptionOther)
-        assertThat(NavigationMenu.TIME_GRAPH.navigationOptions).isEqualTo(navigationOptionOther)
-        assertThat(NavigationMenu.CHANNEL_AVAILABLE.navigationOptions).isEqualTo(navigationOptionOff)
-        assertThat(NavigationMenu.VENDORS.navigationOptions).isEqualTo(navigationOptionOff)
-        assertThat(NavigationMenu.EXPORT.navigationOptions).isEqualTo(navigationOptionOff)
-        assertThat(NavigationMenu.SETTINGS.navigationOptions).isEqualTo(navigationOptionOff)
-        assertThat(NavigationMenu.ABOUT.navigationOptions).isEqualTo(navigationOptionOff)
+    fun wiFiStatusVisible() {
+        // Act & Assert
+        assertThat(NavigationMenu.ACCESS_POINTS.wiFiStatusVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_RATING.wiFiStatusVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_GRAPH.wiFiStatusVisible).isTrue
+        assertThat(NavigationMenu.TIME_GRAPH.wiFiStatusVisible).isTrue
+        assertThat(NavigationMenu.CHANNEL_AVAILABLE.wiFiStatusVisible).isTrue
+        assertThat(NavigationMenu.VENDORS.wiFiStatusVisible).isFalse
+        assertThat(NavigationMenu.EXPORT.wiFiStatusVisible).isFalse
+        assertThat(NavigationMenu.SETTINGS.wiFiStatusVisible).isFalse
+        assertThat(NavigationMenu.ABOUT.wiFiStatusVisible).isFalse
     }
 
-    @Test
-    fun findByDrawerId() {
-        assertThat(NavigationMenu.find(R.id.nav_drawer_access_points)).isEqualTo(NavigationMenu.ACCESS_POINTS)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_channel_rating)).isEqualTo(NavigationMenu.CHANNEL_RATING)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_channel_graph)).isEqualTo(NavigationMenu.CHANNEL_GRAPH)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_time_graph)).isEqualTo(NavigationMenu.TIME_GRAPH)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_export)).isEqualTo(NavigationMenu.EXPORT)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_channel_available)).isEqualTo(NavigationMenu.CHANNEL_AVAILABLE)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_vendors)).isEqualTo(NavigationMenu.VENDORS)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_settings)).isEqualTo(NavigationMenu.SETTINGS)
-        assertThat(NavigationMenu.find(R.id.nav_drawer_about)).isEqualTo(NavigationMenu.ABOUT)
-    }
-
-    @Test
-    fun findByBottomId() {
-        assertThat(NavigationMenu.find(R.id.nav_bottom_access_points)).isEqualTo(NavigationMenu.ACCESS_POINTS)
-        assertThat(NavigationMenu.find(R.id.nav_bottom_channel_rating)).isEqualTo(NavigationMenu.CHANNEL_RATING)
-        assertThat(NavigationMenu.find(R.id.nav_bottom_channel_graph)).isEqualTo(NavigationMenu.CHANNEL_GRAPH)
-        assertThat(NavigationMenu.find(R.id.nav_bottom_time_graph)).isEqualTo(NavigationMenu.TIME_GRAPH)
-    }
-
-    @Test
-    fun findDefault() {
-        assertThat(NavigationMenu.find(0)).isEqualTo(NavigationMenu.ACCESS_POINTS)
+    private fun assertRoute(
+        navigationMenu: NavigationMenu,
+        expected: @Composable () -> Unit,
+    ) {
+        assertThat(navigationMenu.route).isEqualTo(expected)
     }
 }

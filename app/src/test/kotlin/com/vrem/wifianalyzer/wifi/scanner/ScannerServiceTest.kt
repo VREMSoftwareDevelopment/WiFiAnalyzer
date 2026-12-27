@@ -17,8 +17,7 @@
  */
 package com.vrem.wifianalyzer.wifi.scanner
 
-import com.vrem.wifianalyzer.Configuration
-import com.vrem.wifianalyzer.MainActivity
+import android.app.Activity
 import com.vrem.wifianalyzer.permission.PermissionService
 import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
@@ -31,20 +30,14 @@ import org.mockito.kotlin.verifyNoMoreInteractions
 
 class ScannerServiceTest {
     private val wiFiManagerWrapper: WiFiManagerWrapper = mock()
-    private val mainActivity: MainActivity = mock()
+    private val activity: Activity = mock()
     private val permissionService: PermissionService = mock()
     private val coroutineScope: CoroutineScope = mock()
     private val settings: Settings = mock()
-    private val configuration: Configuration = mock()
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(wiFiManagerWrapper)
-        verifyNoMoreInteractions(mainActivity)
-        verifyNoMoreInteractions(permissionService)
-        verifyNoMoreInteractions(coroutineScope)
-        verifyNoMoreInteractions(settings)
-        verifyNoMoreInteractions(configuration)
+        verifyNoMoreInteractions(wiFiManagerWrapper, activity, permissionService, coroutineScope, settings)
     }
 
     @Test
@@ -52,12 +45,11 @@ class ScannerServiceTest {
         // Act
         val actual =
             makeScannerService(
-                mainActivity,
+                activity,
                 wiFiManagerWrapper,
                 permissionService,
                 coroutineScope,
                 settings,
-                configuration,
             ) as Scanner
         // Assert
         assertThat(actual.wiFiManagerWrapper).isEqualTo(wiFiManagerWrapper)
@@ -67,6 +59,6 @@ class ScannerServiceTest {
         assertThat(actual.periodicScan).isNotNull()
         assertThat(actual.scannerCallback).isNotNull()
         assertThat(actual.scanResultsReceiver).isNotNull()
-        assertThat(actual.running()).isFalse
+        assertThat(actual.running().value).isFalse
     }
 }

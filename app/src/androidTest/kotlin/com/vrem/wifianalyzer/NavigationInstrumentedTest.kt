@@ -17,28 +17,28 @@
  */
 package com.vrem.wifianalyzer
 
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.test.espresso.Espresso.pressBack
 
-internal class NavigationInstrumentedTest : Runnable {
+class NavigationInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
         listOf(
-            R.id.nav_drawer_channel_rating to "Channel Rating",
-            R.id.nav_drawer_channel_graph to "Channel Graph",
-            R.id.nav_drawer_time_graph to "Time Graph",
-            R.id.nav_drawer_access_points to "Access Points",
-            R.id.nav_drawer_channel_available to "Available Channels",
-            R.id.nav_drawer_vendors to "Vendors",
-        ).forEach { (menuItemId, title) ->
-            selectMenuItem(menuItemId, title)
-            pauseShort()
-        }
+            "Channel Rating",
+            "Channel Graph",
+            "Time Graph",
+            "Access Points",
+            "Available Channels",
+            "Vendors",
+        ).forEach { composeTestRule.selectMenuItem(it) }
         listOf(
-            R.id.nav_drawer_settings to "Settings",
-            R.id.nav_drawer_about to "About",
-        ).forEach { (menuItemId, title) ->
-            selectMenuItem(menuItemId, title)
+            "Settings",
+            "About",
+        ).forEach {
+            composeTestRule.selectMenuItem(it)
             pressBack()
-            pauseShort()
+            composeTestRule.waitForIdle()
         }
     }
 }

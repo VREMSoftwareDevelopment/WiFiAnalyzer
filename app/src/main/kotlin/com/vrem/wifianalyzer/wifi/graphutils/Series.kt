@@ -19,11 +19,16 @@ package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.graphics.Color
 import com.vrem.annotation.OpenClass
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
+
+const val MIN_Y = -100
+private const val OFF_CHART_Y = MIN_Y - 10
+private const val PLACEHOLDER_NAME = "__placeholder__"
+private const val LOW_INT_MASK = 0xFFFFFFFFL
 
 private val TRANSPARENT_COLOR =
     GraphColor(
@@ -37,16 +42,18 @@ typealias SeriesEntry = Map.Entry<WiFiDetail, SeriesData>
 
 val PLACEHOLDER_DETAIL: WiFiDetail =
     WiFiDetail(
-        wiFiIdentifier = WiFiIdentifier("__placeholder__", "__placeholder__"),
+        wiFiIdentifier = WiFiIdentifier(PLACEHOLDER_NAME, PLACEHOLDER_NAME),
         wiFiSecurity = WiFiSecurity.EMPTY,
-        wiFiSignal = WiFiSignal(0, 0, WiFiWidth.MHZ_20, MIN_Y),
+        wiFiSignal = WiFiSignal(0, 0, WiFiWidth.MHZ_20, OFF_CHART_Y),
     )
+
+fun offChartPoint(x: Int): DataPoint = DataPoint(x, OFF_CHART_Y)
 
 data class DataPoint(
     val x: Int,
     val y: Int,
 ) {
-    val key: Long get() = x.toLong() shl 32 or (y.toLong() and 0xFFFFFFFFL)
+    val key: Long get() = x.toLong() shl Int.SIZE_BITS or (y.toLong() and LOW_INT_MASK)
 }
 
 class SeriesData(

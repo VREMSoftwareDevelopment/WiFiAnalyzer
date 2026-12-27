@@ -18,11 +18,11 @@
 package com.vrem.wifianalyzer.wifi.predicate
 
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -30,7 +30,7 @@ class WiFiBandPredicateTest {
     @Test
     fun wiFiBandPredicateWith2GHzFrequency() {
         // Arrange
-        val wiFiDetail = makeWiFiDetail(2455)
+        val wiFiDetail = withWiFiDetail(2455)
         // Act & Assert
         assertThat(WiFiBand.GHZ2.predicate()(wiFiDetail)).isTrue
         assertThat(WiFiBand.GHZ5.predicate()(wiFiDetail)).isFalse
@@ -39,13 +39,13 @@ class WiFiBandPredicateTest {
     @Test
     fun wiFiBandPredicateWith5GHzFrequency() {
         // Arrange
-        val wiFiDetail = makeWiFiDetail(5455)
+        val wiFiDetail = withWiFiDetail(5455)
         // Act & Assert
         assertThat(WiFiBand.GHZ2.predicate()(wiFiDetail)).isFalse
         assertThat(WiFiBand.GHZ5.predicate()(wiFiDetail)).isTrue
     }
 
-    private fun makeWiFiDetail(frequency: Int): WiFiDetail =
+    private fun withWiFiDetail(frequency: Int): WiFiDetail =
         WiFiDetail(
             WiFiIdentifier("ssid", "bssid"),
             WiFiSecurity("wpa"),

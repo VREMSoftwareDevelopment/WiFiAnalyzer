@@ -19,6 +19,9 @@ package com.vrem.wifianalyzer.wifi.timegraph
 
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModel
+import com.patrykandpatrick.vico.compose.cartesian.data.LineCartesianLayerModel
+import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.RobolectricUtil
 import com.vrem.wifianalyzer.settings.ThemeStyle
 import org.assertj.core.api.Assertions.assertThat
@@ -32,11 +35,11 @@ class TimeGraphFactoryTest {
     private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
 
     @Test
-    fun makeGraphShouldNotBeNull() {
+    fun makeGraphTitlesTheHorizontalAxis() {
         // Act
-        val actual = makeGraph(mainActivity, 10, ThemeStyle.DARK)
+        val actual = makeGraph(ThemeStyle.DARK)
         // Assert
-        assertThat(actual).isNotNull()
+        assertThat(actual.horizontalTitleResource).isEqualTo(R.string.graph_time_axis_x)
     }
 
     @Test
@@ -46,4 +49,21 @@ class TimeGraphFactoryTest {
         // Assert
         assertThat(actual).isNotNull()
     }
+
+    @Test
+    fun makeGraphWrapperScrollsToANewScanWhenTheScanWindowIsFull() {
+        // Arrange
+        val oldModel = withModel(0, 200)
+        val newModel = withModel(1, 201)
+        // Act
+        val actual = makeGraphWrapper().graphViewport.autoScrollCondition.shouldScroll(oldModel, newModel)
+        // Assert
+        assertThat(actual).isTrue
+    }
+
+    private fun withModel(
+        minX: Int,
+        maxX: Int,
+    ): CartesianChartModel =
+        CartesianChartModel(LineCartesianLayerModel.build { series(x = listOf(minX, maxX), y = listOf(-110, -110)) })
 }

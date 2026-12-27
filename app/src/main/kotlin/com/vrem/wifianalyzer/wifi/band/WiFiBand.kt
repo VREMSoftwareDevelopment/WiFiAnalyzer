@@ -24,17 +24,17 @@ import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
 
 typealias Available = () -> Boolean
 
-internal fun bandSupportGHZ5(
+fun bandSupportGHZ5(
     wiFiManagerWrapper: () -> WiFiManagerWrapper = MainContext.INSTANCE::wiFiManagerWrapper,
 ): Available = { wiFiManagerWrapper().is5GHzBandSupported() }
 
-internal fun bandSupportGHZ6(
+fun bandSupportGHZ6(
     wiFiManagerWrapper: () -> WiFiManagerWrapper = MainContext.INSTANCE::wiFiManagerWrapper,
 ): Available = { wiFiManagerWrapper().is6GHzBandSupported() }
 
-internal val availableGHZ2: Available = { true }
-internal val availableGHZ5: Available = bandSupportGHZ5()
-internal val availableGHZ6: Available = bandSupportGHZ6()
+val availableGHZ2: Available = { true }
+val availableGHZ5: Available = bandSupportGHZ5()
+val availableGHZ6: Available = bandSupportGHZ6()
 
 enum class WiFiBand(
     @get:StringRes @param:StringRes val textResource: Int,

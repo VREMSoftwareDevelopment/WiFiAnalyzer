@@ -44,8 +44,8 @@
     <string name="channel_rating_best_alternative">"%1$s, спробуйте альтернативний діапазон Wi-Fi %2$s"</string>
     <string name="channel_rating_best_none">"Немає"</string>
     <string name="channel_rating_heading_count">"Число точок доступу"</string>
-    <string name="channel_rating_heading_number">"Номер каналу"</string>
-    <string name="channel_rating_heading_rating">"Оцінка каналів"</string>
+    <string name="channel_rating_heading_number">"Канал"</string>
+    <string name="channel_rating_heading_rating">"Оцінка"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Компактний"</string>
     <string name="connection_view_complete">"Повний"</string>
@@ -73,18 +73,20 @@
     <string name="keep_screen_on_title">"Екран завжди увімкнено"</string>
     <string name="language_system_default">"Налаштування системи за умовчанням"</string>
     <string name="language_title">"Мова"</string>
-    <string name="location_msg">"Цей додаток може отримувати дані про ваше точне місцезнаходження лише в активному режимі. Щоб додаток користувався службами локації, вони мають бути наявні й увімкнені на вашому телефоні. Через це може швидше розряджатись акумулятор."</string>
-    <string name="navigation_drawer_close">"Закрити панель навігації"</string>
+    <string name="location_msg">"Цей додаток може отримувати дані про ваше точне місцезнаходження від Служб локації, коли ви його використовуєте. Для цього на вашому пристрої має бути ввімкнено Служби локації. Це може підвищити використання заряду акумулятора."</string>
+    <string name="location_turn_on">"Увімкнути геодані"</string>
     <string name="navigation_drawer_open">"Відкрити панель навігації"</string>
     <string name="no_data">"Немає даних"</string>
     <string name="no_data_msg">"Будь ласка, відвідайте поширені запитання на нашому сайті."</string>
     <string name="permission_msg">"Починаючи з Android Marshmallow, дозволи на розміщення необхідні для виконання сканування Wi-Fi. Вам буде запропоновано увімкнути служби визначення місця розташування / дозволу. Оскільки ця програма не вимагає доступу в Інтернет, ви можете бути впевнені, що цей додаток не зможе передати ваше місце розташування!"</string>
+    <string name="reset_confirmation_title">"Скинути всі налаштування?"</string>
     <string name="reset_title">"Скидання"</string>
     <string name="scan_speed_summary">"%s секунд між кожним скануванням"</string>
     <string name="scan_speed_title">"Інтервал сканування"</string>
     <string name="scanner_message">"Сканування &#8230;"</string>
     <string name="scanner_pause">"Призупинити"</string>
     <string name="scanner_play">"Відтворити"</string>
+    <string name="search_clear">"Очистити запит"</string>
     <string name="security_none">"Немає"</string>
     <string name="sort_by_channel">"Канал"</string>
     <string name="sort_by_signal_strength">"Рівень сигналу"</string>
@@ -98,4 +100,5 @@
     <string name="wifi_off_on_exit_title">"Wi-Fi вимкнений при виході"</string>
     <string name="wifi_throttling_off">"Регулювання сканування Wi-Fi вимкнено"</string>
     <string name="wifi_throttling_on">"Регулювання сканування Wi-Fi увімкнено"</string>
+    <string name="wifi_turn_on">"Увімкнути Wi-Fi"</string>
 </resources>

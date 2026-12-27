@@ -18,12 +18,12 @@
 package com.vrem.wifianalyzer.wifi.scanner
 
 import android.net.wifi.ScanResult
-import com.vrem.wifianalyzer.Configuration
 import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.wifi.band.WiFiRange
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -38,14 +38,13 @@ class CacheTest {
     private val scanResult5: ScanResult = mock()
     private val scanResult6: ScanResult = mock()
     private val settings: Settings = mock()
-    private val configuration: Configuration = mock()
-    private val fixture = Cache(settings, configuration)
+    private val fixture = Cache(settings)
 
     @Before
     fun setUp() {
-        whenever(settings.scanSpeed()).thenReturn(5)
-        whenever(settings.cacheOff()).thenReturn(false)
-        whenever(configuration.sizeAvailable).thenReturn(true)
+        doReturn(5).whenever(settings).scanSpeed()
+        doReturn(false).whenever(settings).cacheOff()
+        doReturn(true).whenever(settings).cacheAvailable()
     }
 
     @Test
@@ -103,7 +102,7 @@ class CacheTest {
             )
         // Act & Assert
         values.forEach {
-            whenever(settings.scanSpeed()).thenReturn(it.first)
+            doReturn(it.first).whenever(settings).scanSpeed()
             assertThat(fixture.size()).isEqualTo(it.second)
         }
         verify(settings, times(values.size)).scanSpeed()
@@ -112,7 +111,7 @@ class CacheTest {
     @Test
     fun addWithCacheOff() {
         // Arrange
-        whenever(settings.cacheOff()).thenReturn(true)
+        doReturn(true).whenever(settings).cacheOff()
         val scanResults = listOf<ScanResult>()
         // Act
         fixture.add(scanResults)
@@ -125,7 +124,7 @@ class CacheTest {
     fun addCompliesToMaxCacheSizeWhenCacheOff() {
         // Arrange
         val count = 2
-        whenever(settings.cacheOff()).thenReturn(true)
+        doReturn(true).whenever(settings).cacheOff()
         val expected: MutableList<List<ScanResult>> = mutableListOf()
         // Act
         repeat(count) {
@@ -143,7 +142,7 @@ class CacheTest {
     @Test
     fun scanResultsWhenSingleAndCacheOff() {
         // Arrange
-        whenever(settings.cacheOff()).thenReturn(true)
+        doReturn(true).whenever(settings).cacheOff()
         val count = withScanResults()
         // Act
         val actual = fixture.scanResults()
@@ -157,7 +156,7 @@ class CacheTest {
     @Test
     fun scanResultsWhenMultipleAndCacheOff() {
         // Arrange
-        whenever(settings.cacheOff()).thenReturn(true)
+        doReturn(true).whenever(settings).cacheOff()
         val count = withScanResults() + withScanResults()
         // Act
         val actual = fixture.scanResults()
@@ -172,7 +171,7 @@ class CacheTest {
     fun sizeWhenCacheOff() {
         // Arrange
         val expected = 1
-        whenever(settings.cacheOff()).thenReturn(true)
+        doReturn(true).whenever(settings).cacheOff()
         // Act
         val actual = fixture.size()
         // Assert
@@ -183,7 +182,7 @@ class CacheTest {
     @Test
     fun add() {
         // Arrange
-        whenever(configuration.sizeAvailable).thenReturn(false)
+        doReturn(false).whenever(settings).cacheAvailable()
         val scanResults = listOf<ScanResult>()
         // Act
         fixture.add(scanResults)
@@ -195,7 +194,7 @@ class CacheTest {
     fun addCompliesToMaxCacheSize() {
         // Arrange
         val cacheSize = 2
-        whenever(configuration.sizeAvailable).thenReturn(false)
+        doReturn(false).whenever(settings).cacheAvailable()
         val expected: MutableList<List<ScanResult>> = mutableListOf()
         // Act
         repeat(cacheSize) {
@@ -212,7 +211,7 @@ class CacheTest {
     @Test
     fun scanResultsWhenSingle() {
         // Arrange
-        whenever(configuration.sizeAvailable).thenReturn(false)
+        doReturn(false).whenever(settings).cacheAvailable()
         withScanResults()
         // Act
         val actual = fixture.scanResults()
@@ -225,7 +224,7 @@ class CacheTest {
     @Test
     fun scanResultsWhenMultiple() {
         // Arrange
-        whenever(configuration.sizeAvailable).thenReturn(false)
+        doReturn(false).whenever(settings).cacheAvailable()
         withScanResults()
         withScanResults()
         // Act
@@ -240,7 +239,7 @@ class CacheTest {
     fun size() {
         // Arrange
         val expected = 1
-        whenever(configuration.sizeAvailable).thenReturn(false)
+        doReturn(false).whenever(settings).cacheAvailable()
         // Act
         val actual = fixture.size()
         // Assert
@@ -263,9 +262,9 @@ class CacheTest {
     @Test
     fun addResetsCountWhenMaximumIsReached() {
         // Arrange
-        whenever(configuration.sizeAvailable).thenReturn(false)
+        doReturn(false).whenever(settings).cacheAvailable()
         val scanResults = listOf(scanResult1)
-        whenSsid(scanResult1, "SSID1")
+        withSsid(scanResult1, "SSID1")
         scanResult1.BSSID = "BSSID1"
         scanResult1.level = -50
         // Act & Assert
@@ -293,27 +292,27 @@ class CacheTest {
     }
 
     private fun withScanResults(): Int {
-        whenSsid(scanResult1, "SSID1")
+        withSsid(scanResult1, "SSID1")
         scanResult1.BSSID = "BSSID1"
         scanResult1.level = -10
 
-        whenSsid(scanResult2, "SSID1")
+        withSsid(scanResult2, "SSID1")
         scanResult2.BSSID = "BSSID1"
         scanResult2.level = -20
 
-        whenSsid(scanResult3, "SSID1")
+        withSsid(scanResult3, "SSID1")
         scanResult3.BSSID = "BSSID1"
         scanResult3.level = -30
 
-        whenSsid(scanResult4, "SSID2")
+        withSsid(scanResult4, "SSID2")
         scanResult4.BSSID = "BSSID2"
         scanResult4.level = -60
 
-        whenSsid(scanResult5, "SSID2")
+        withSsid(scanResult5, "SSID2")
         scanResult5.BSSID = "BSSID2"
         scanResult5.level = -40
 
-        whenSsid(scanResult6, "SSID3")
+        withSsid(scanResult6, "SSID3")
         scanResult6.BSSID = "BSSID3"
         scanResult6.level = -10
 

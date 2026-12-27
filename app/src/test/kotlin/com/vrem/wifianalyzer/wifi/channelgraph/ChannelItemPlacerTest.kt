@@ -17,10 +17,10 @@
  */
 package com.vrem.wifianalyzer.wifi.channelgraph
 
-import com.patrykandpatrick.vico.views.cartesian.CartesianDrawingContext
-import com.patrykandpatrick.vico.views.cartesian.CartesianMeasuringContext
-import com.patrykandpatrick.vico.views.cartesian.data.MutableCartesianChartRanges
-import com.patrykandpatrick.vico.views.cartesian.layer.MutableCartesianLayerDimensions
+import com.patrykandpatrick.vico.compose.cartesian.CartesianDrawingContext
+import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
+import com.patrykandpatrick.vico.compose.cartesian.data.MutableCartesianChartRanges
+import com.patrykandpatrick.vico.compose.cartesian.layer.MutableCartesianLayerDimensions
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
@@ -107,7 +107,7 @@ class ChannelItemPlacerTest {
     fun getLineValuesForGhz2UsesShortSpacing() {
         // Arrange
         val fixture = channelItemPlacer(WiFiBand.GHZ2)
-        stubRanges(minX = 2400.0, maxX = 2500.0, xStep = 1.0)
+        withRanges(minX = 2400.0, maxX = 2500.0, xStep = 1.0)
         // Act
         val actual = fixture.getLineValues(drawingContext, fullXRange, fullXRange, 10f)
         // Assert
@@ -121,7 +121,7 @@ class ChannelItemPlacerTest {
     fun getLineValuesForGhz5UsesLongSpacing() {
         // Arrange
         val fixture = channelItemPlacer(WiFiBand.GHZ5)
-        stubRanges(minX = 5000.0, maxX = 5100.0, xStep = 1.0)
+        withRanges(minX = 5000.0, maxX = 5100.0, xStep = 1.0)
         // Act
         val actual = fixture.getLineValues(drawingContext, 5000.0..5100.0, 5000.0..5100.0, 10f)
         // Assert
@@ -135,7 +135,7 @@ class ChannelItemPlacerTest {
     fun getLineValuesClampsSpacingToAtLeastOne() {
         // Arrange
         val fixture = channelItemPlacer(WiFiBand.GHZ2)
-        stubRanges(minX = 2400.0, maxX = 2410.0, xStep = 100.0)
+        withRanges(minX = 2400.0, maxX = 2410.0, xStep = 100.0)
         // Act
         val actual = fixture.getLineValues(drawingContext, fullXRange, fullXRange, 10f)
         // Assert
@@ -147,7 +147,7 @@ class ChannelItemPlacerTest {
     fun getLineValuesFiltersOutsideRange() {
         // Arrange
         val fixture = channelItemPlacer(WiFiBand.GHZ2)
-        stubRanges(minX = 2400.0, maxX = 2500.0, xStep = 1.0)
+        withRanges(minX = 2400.0, maxX = 2500.0, xStep = 1.0)
         // Act
         val actual = fixture.getLineValues(drawingContext, fullXRange, 2440.0..2460.0, 10f)
         // Assert
@@ -165,7 +165,7 @@ class ChannelItemPlacerTest {
         assertThat(actual).isFalse()
     }
 
-    private fun stubRanges(
+    private fun withRanges(
         minX: Double,
         maxX: Double,
         xStep: Double,

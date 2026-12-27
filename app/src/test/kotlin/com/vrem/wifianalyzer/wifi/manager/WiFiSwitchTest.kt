@@ -47,15 +47,14 @@ class WiFiSwitchTest {
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(wifiManager)
-        verifyNoMoreInteractions(activity)
+        verifyNoMoreInteractions(wifiManager, activity)
     }
 
     @Test
     fun on() {
         // Arrange
         doReturn(false).whenever(fixture).minVersionQ()
-        whenever(wifiManager.setWifiEnabled(true)).thenReturn(true)
+        doReturn(true).whenever(wifiManager).setWifiEnabled(true)
         // Act
         val actual = fixture.on()
         // Assert
@@ -68,7 +67,7 @@ class WiFiSwitchTest {
     fun off() {
         // Arrange
         doReturn(false).whenever(fixture).minVersionQ()
-        whenever(wifiManager.setWifiEnabled(false)).thenReturn(true)
+        doReturn(true).whenever(wifiManager).setWifiEnabled(false)
         // Act
         val actual = fixture.off()
         // Assert

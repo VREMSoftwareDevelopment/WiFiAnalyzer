@@ -21,7 +21,7 @@ import com.vrem.annotation.OpenClass
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
 
 @OpenClass
-internal class ScannerCallback(
+class ScannerCallback(
     private val wiFiManagerWrapper: WiFiManagerWrapper,
     private val cache: Cache,
 ) : Callback {

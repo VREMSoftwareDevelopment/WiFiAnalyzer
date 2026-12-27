@@ -17,121 +17,90 @@
  */
 package com.vrem.wifianalyzer.wifi.filter
 
-import android.content.DialogInterface
-import android.view.LayoutInflater
-import android.view.View
-import androidx.appcompat.app.AlertDialog
-import com.vrem.wifianalyzer.MainActivity
-import com.vrem.wifianalyzer.MainContext
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.vrem.annotation.OpenClass
 import com.vrem.wifianalyzer.R
-import com.vrem.wifianalyzer.navigation.NavigationMenu
-import com.vrem.wifianalyzer.wifi.filter.adapter.FiltersAdapter
+import com.vrem.wifianalyzer.ui.DialogTitle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
+@OpenClass
 class Filter(
-    val alertDialog: AlertDialog?,
-    private val filtersAdapter: FiltersAdapter = MainContext.INSTANCE.filtersAdapter,
-    private val mainActivity: MainActivity = MainContext.INSTANCE.mainActivity,
+    private val filtersAdapter: FiltersAdapter,
 ) {
-    private var ssidFilter: SSIDFilter? = null
-    internal var wiFiBandFilter: WiFiBandFilter? = null
-        private set
-    internal var strengthFilter: StrengthFilter? = null
-        private set
-    internal var securityFilter: SecurityFilter? = null
-        private set
+    private val visibleState = MutableStateFlow(false)
+
+    fun filtersAdapter(): FiltersAdapter = filtersAdapter
+
+    fun visible(): StateFlow<Boolean> = visibleState
 
     fun show() {
-        if (alertDialog != null && !alertDialog.isShowing) {
-            alertDialog.show()
-            wiFiBandFilter = addWiFiBandFilter(alertDialog)
-            ssidFilter = addSSIDFilter(alertDialog)
-            strengthFilter = addStrengthFilter(alertDialog)
-            securityFilter = addSecurityFilter(alertDialog)
-        }
+        visibleState.value = true
     }
 
-    private fun addSSIDFilter(alertDialog: AlertDialog): SSIDFilter =
-        SSIDFilter(filtersAdapter.ssidAdapter(), alertDialog)
-
-    private fun addWiFiBandFilter(alertDialog: AlertDialog): WiFiBandFilter? =
-        if (NavigationMenu.ACCESS_POINTS == mainActivity.currentNavigationMenu()) {
-            WiFiBandFilter(filtersAdapter.wiFiBandAdapter(), alertDialog)
-        } else {
-            alertDialog.findViewById<View>(R.id.filterWiFiBand)?.visibility = View.GONE
-            null
-        }
-
-    private fun addStrengthFilter(alertDialog: AlertDialog): StrengthFilter =
-        StrengthFilter(filtersAdapter.strengthAdapter(), alertDialog)
-
-    private fun addSecurityFilter(alertDialog: AlertDialog): SecurityFilter =
-        SecurityFilter(filtersAdapter.securityAdapter(), alertDialog)
-
-    private class Close(
-        private val filtersAdapter: FiltersAdapter,
-    ) : DialogInterface.OnClickListener {
-        override fun onClick(
-            dialog: DialogInterface,
-            which: Int,
-        ) {
-            dialog.dismiss()
-            filtersAdapter.reload()
-        }
+    fun dismiss() {
+        visibleState.value = false
     }
 
-    private class Apply(
-        private val filtersAdapter: FiltersAdapter,
-        private val mainActivity: MainActivity,
-    ) : DialogInterface.OnClickListener {
-        override fun onClick(
-            dialog: DialogInterface,
-            which: Int,
-        ) {
-            dialog.dismiss()
-            filtersAdapter.save()
-            mainActivity.update()
-        }
+    fun close() {
+        dismiss()
+        filtersAdapter.reload()
     }
 
-    private class Reset(
-        private val filtersAdapter: FiltersAdapter,
-        private val mainActivity: MainActivity,
-    ) : DialogInterface.OnClickListener {
-        override fun onClick(
-            dialog: DialogInterface,
-            which: Int,
-        ) {
-            dialog.dismiss()
-            filtersAdapter.reset()
-            mainActivity.update()
-        }
+    fun apply() {
+        dismiss()
+        filtersAdapter.save()
     }
 
-    companion object {
-        fun build(
-            filtersAdapter: FiltersAdapter = MainContext.INSTANCE.filtersAdapter,
-            mainActivity: MainActivity = MainContext.INSTANCE.mainActivity,
-            layoutInflater: () -> LayoutInflater = MainContext.INSTANCE::layoutInflater,
-        ): Filter = Filter(buildAlertDialog(filtersAdapter, mainActivity, layoutInflater), filtersAdapter, mainActivity)
+    fun reset() {
+        dismiss()
+        filtersAdapter.reset()
+    }
+}
 
-        private fun buildAlertDialog(
-            filtersAdapter: FiltersAdapter,
-            mainActivity: MainActivity,
-            layoutInflater: () -> LayoutInflater,
-        ): AlertDialog? {
-            if (mainActivity.isFinishing) {
-                return null
-            }
-            val view = layoutInflater().inflate(R.layout.filter_popup, null)
-            return AlertDialog
-                .Builder(view.context)
-                .setView(view)
-                .setTitle(R.string.filter_title)
-                .setIcon(R.drawable.ic_filter_list)
-                .setNegativeButton(R.string.filter_reset, Reset(filtersAdapter, mainActivity))
-                .setNeutralButton(R.string.filter_close, Close(filtersAdapter))
-                .setPositiveButton(R.string.filter_apply, Apply(filtersAdapter, mainActivity))
-                .create()
-        }
+@Composable
+fun FilterDialog(
+    filtersAdapter: FiltersAdapter,
+    onReset: () -> Unit,
+    onClose: () -> Unit,
+    onApply: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismiss,
+        { TextButton(onApply) { Text(stringResource(R.string.filter_apply)) } },
+        dismissButton = { FilterDismissButtons(onReset, onClose) },
+        title = { DialogTitle(R.drawable.ic_filter_list, R.string.filter_title) },
+        text = { FilterContent(filtersAdapter) },
+    )
+}
+
+@Composable
+private fun FilterDismissButtons(
+    onReset: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Row {
+        TextButton(onClose) { Text(stringResource(R.string.filter_close)) }
+        TextButton(onReset) { Text(stringResource(R.string.filter_reset)) }
+    }
+}
+
+@Composable
+private fun FilterContent(filtersAdapter: FiltersAdapter) {
+    ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
+        FilterScreen(
+            filtersAdapter.ssidAdapter(),
+            filtersAdapter.wiFiBandAdapter(),
+            filtersAdapter.strengthAdapter(),
+            filtersAdapter.securityAdapter(),
+        )
     }
 }

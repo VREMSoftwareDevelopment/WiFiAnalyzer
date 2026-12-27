@@ -20,9 +20,11 @@ package com.vrem.wifianalyzer
 import android.os.Build
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vrem.wifianalyzer.navigation.NavigationMenu
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -34,6 +36,12 @@ class MainContextTest {
     private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
     private val fixture = MainContext.INSTANCE
 
+    @After
+    fun tearDown() {
+        fixture.navigationMenuController.selectNavigationMenu(mainActivity, NavigationMenu.ACCESS_POINTS)
+        MainContextHelper.INSTANCE.restore()
+    }
+
     @Test
     fun coroutineScopeAvoidsTheAsyncMainDispatcher() {
         // Act
@@ -44,9 +52,21 @@ class MainContextTest {
     }
 
     @Test
-    fun initializeWiresTheActivityIntoMainContext() {
+    fun initializeWiresTheApplicationContextIntoMainContext() {
+        // Act
+        fixture.initialize(mainActivity)
         // Assert
-        assertThat(fixture.mainActivity).isEqualTo(mainActivity)
+        assertThat(fixture.applicationContext).isSameAs(mainActivity.applicationContext)
+    }
+
+    @Test
+    fun filtersAdapterHasNoWiFiBandAdapterOffAccessPoints() {
+        // Arrange
+        fixture.navigationMenuController.selectNavigationMenu(mainActivity, NavigationMenu.ABOUT)
+        // Act
+        val actual = fixture.filtersAdapter.wiFiBandAdapter()
+        // Assert
+        assertThat(actual).isNull()
     }
 
     @Test

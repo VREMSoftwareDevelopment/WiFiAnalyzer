@@ -15,10 +15,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
 package com.vrem.wifianalyzer.wifi.model
 
 private const val BSSID_LENGTH = 17
+private const val VIRTUAL_BSSID_START = 2
+private const val VIRTUAL_BSSID_END = BSSID_LENGTH - 1
 
 data class WiFiVirtual(
     val bssid: String,
@@ -31,7 +32,7 @@ val WiFiDetail.wiFiVirtual: WiFiVirtual
     get() =
         if (BSSID_LENGTH == wiFiIdentifier.bssid.length) {
             WiFiVirtual(
-                this.wiFiIdentifier.bssid.substring(2, BSSID_LENGTH - 1),
+                this.wiFiIdentifier.bssid.substring(VIRTUAL_BSSID_START, VIRTUAL_BSSID_END),
                 this.wiFiSignal.primaryFrequency,
             )
         } else {

@@ -17,40 +17,29 @@
  */
 package com.vrem.wifianalyzer.wifi.channelgraph
 
-import com.patrykandpatrick.vico.views.cartesian.CartesianChartView
-import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.graphutils.GraphUiState
 import com.vrem.wifianalyzer.wifi.graphutils.GraphWrapper
-import com.vrem.wifianalyzer.wifi.graphutils.MAX_Y
-import com.vrem.wifianalyzer.wifi.model.Security
-import com.vrem.wifianalyzer.wifi.model.SortBy
-import com.vrem.wifianalyzer.wifi.model.Strength
-import com.vrem.wifianalyzer.wifi.model.WiFiConnection
-import com.vrem.wifianalyzer.wifi.model.WiFiData
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
-import com.vrem.wifianalyzer.wifi.predicate.Predicate
-import com.vrem.wifianalyzer.wifi.predicate.truePredicate
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.spy
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 
 class ChannelGraphTest {
-    private val settings: Settings = mock()
     private val graphWrapper: GraphWrapper = mock()
     private val dataManager: DataManager = mock()
-    private val fixture = spy(ChannelGraph(WiFiBand.GHZ2, dataManager, graphWrapper, settings))
+    private val fixture = ChannelGraph(WiFiBand.GHZ2, dataManager, graphWrapper)
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(settings)
-        verifyNoMoreInteractions(graphWrapper)
-        verifyNoMoreInteractions(dataManager)
+        verifyNoMoreInteractions(graphWrapper, dataManager)
     }
 
     @Test
@@ -58,49 +47,42 @@ class ChannelGraphTest {
         // Arrange
         val newSeries: Set<WiFiDetail> = setOf()
         val wiFiDetails: List<WiFiDetail> = listOf()
-        val wiFiData = WiFiData(wiFiDetails, WiFiConnection.EMPTY)
-        val predicate: Predicate = truePredicate
-        doReturn(predicate).whenever(fixture).predicate()
-        doReturn(true).whenever(fixture).selected()
         doReturn(newSeries).whenever(dataManager).newSeries(wiFiDetails)
-        doReturn(MAX_Y).whenever(settings).graphMaximumY()
-        doReturn(SortBy.CHANNEL).whenever(settings).sortBy()
         // Act
-        fixture.update(wiFiData)
+        fixture.update(GraphUiState(WiFiBand.GHZ2, wiFiDetails, -20))
         // Assert
-        verify(fixture).selected()
-        verify(fixture).predicate()
         verify(graphWrapper).reset()
         verify(dataManager).newSeries(wiFiDetails)
-        verify(dataManager).addSeriesData(graphWrapper, newSeries, MAX_Y)
-        verify(graphWrapper).removeSeries(newSeries)
-        verify(graphWrapper).show()
-        verify(settings).sortBy()
-        verify(settings).graphMaximumY()
+        inOrder(graphWrapper, dataManager) {
+            verify(graphWrapper).removeSeries(newSeries)
+            verify(dataManager).addSeriesData(graphWrapper, newSeries, -20)
+        }
     }
 
     @Test
-    fun updateWhenNotSelected() {
+    fun updateResetsWhenBandSwitchedBack() {
         // Arrange
-        val wiFiData = WiFiData(listOf(), WiFiConnection.EMPTY)
-        doReturn(false).whenever(fixture).selected()
+        val newSeries: Set<WiFiDetail> = setOf()
+        val wiFiDetails: List<WiFiDetail> = listOf()
+        val selectedUiState = GraphUiState(WiFiBand.GHZ2, wiFiDetails, -20)
+        doReturn(newSeries).whenever(dataManager).newSeries(wiFiDetails)
+        fixture.update(selectedUiState)
+        fixture.update(GraphUiState(WiFiBand.GHZ5, wiFiDetails, -20))
         // Act
-        fixture.update(wiFiData)
+        fixture.update(selectedUiState)
         // Assert
-        verify(fixture).selected()
-        verify(graphWrapper).gone()
+        verify(graphWrapper, times(2)).reset()
+        verify(dataManager, times(2)).newSeries(wiFiDetails)
+        verify(dataManager, times(2)).addSeriesData(graphWrapper, newSeries, -20)
+        verify(graphWrapper, times(2)).removeSeries(newSeries)
     }
 
     @Test
-    fun graph() {
-        // Arrange
-        val expected: CartesianChartView = mock()
-        doReturn(expected).whenever(graphWrapper).chartView
+    fun graphWrapper() {
         // Act
-        val actual = fixture.graph()
+        val actual = fixture.graphWrapper()
         // Assert
-        assertThat(actual).isEqualTo(expected)
-        verify(graphWrapper).chartView
+        assertThat(actual).isSameAs(graphWrapper)
     }
 
     @Test
@@ -109,44 +91,5 @@ class ChannelGraphTest {
         fixture.destroy()
         // Assert
         verify(graphWrapper).destroy()
-    }
-
-    @Test
-    fun selectedWhenBandMatches() {
-        // Arrange
-        doReturn(WiFiBand.GHZ2).whenever(settings).wiFiBand()
-        // Act
-        val actual = fixture.selected()
-        // Assert
-        assertThat(actual).isTrue()
-        verify(settings).wiFiBand()
-    }
-
-    @Test
-    fun selectedWhenBandDoesNotMatch() {
-        // Arrange
-        doReturn(WiFiBand.GHZ5).whenever(settings).wiFiBand()
-        // Act
-        val actual = fixture.selected()
-        // Assert
-        assertThat(actual).isFalse()
-        verify(settings).wiFiBand()
-    }
-
-    @Test
-    fun predicate() {
-        // Arrange
-        doReturn(WiFiBand.GHZ2).whenever(settings).wiFiBand()
-        doReturn(setOf<String>()).whenever(settings).findSSIDs()
-        doReturn(Strength.entries.toSet()).whenever(settings).findStrengths()
-        doReturn(Security.entries.toSet()).whenever(settings).findSecurities()
-        // Act
-        val actual = fixture.predicate()
-        // Assert
-        assertThat(actual).isNotNull()
-        verify(settings).wiFiBand()
-        verify(settings).findSSIDs()
-        verify(settings).findStrengths()
-        verify(settings).findSecurities()
     }
 }

@@ -18,19 +18,25 @@
 package com.vrem.wifianalyzer.wifi.manager
 
 import android.annotation.SuppressLint
+import android.content.ContentResolver
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.provider.Settings
 import androidx.annotation.RequiresApi
 import com.vrem.annotation.OpenClass
+import com.vrem.util.buildMinVersionQ
 import com.vrem.util.buildMinVersionR
-import com.vrem.util.buildVersionP
+
+private const val WIFI_SCAN_THROTTLE_ENABLED = "wifi_scan_throttle_enabled"
+private const val SCAN_THROTTLE_ON = 1
 
 @OpenClass
 class WiFiManagerWrapper(
     private val wifiManager: WifiManager,
-    private val wiFiSwitch: WiFiSwitch = WiFiSwitch(wifiManager),
+    private val contentResolver: ContentResolver,
+    private val wiFiSwitch: WiFiSwitch,
 ) {
     fun wiFiEnabled(): Boolean = runCatching { wifiManager.isWifiEnabled }.getOrDefault(false)
 
@@ -55,16 +61,20 @@ class WiFiManagerWrapper(
         }
 
     fun isScanThrottleEnabled(): Boolean =
-        if (minVersionR()) {
-            isScanThrottleEnabledR()
-        } else {
-            versionP()
+        when {
+            minVersionR() -> isScanThrottleEnabledR()
+            minVersionQ() -> isScanThrottleEnabledQ()
+            else -> true
         }
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun isScanThrottleEnabledR(): Boolean = wifiManager.isScanThrottleEnabled
 
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun isScanThrottleEnabledQ(): Boolean =
+        Settings.Global.getInt(contentResolver, WIFI_SCAN_THROTTLE_ENABLED, SCAN_THROTTLE_ON) == SCAN_THROTTLE_ON
+
     fun minVersionR(): Boolean = buildMinVersionR()
 
-    fun versionP(): Boolean = buildVersionP()
+    fun minVersionQ(): Boolean = buildMinVersionQ()
 }

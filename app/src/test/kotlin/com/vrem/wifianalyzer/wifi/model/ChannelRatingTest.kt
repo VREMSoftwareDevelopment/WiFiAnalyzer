@@ -20,6 +20,7 @@ package com.vrem.wifianalyzer.wifi.model
 import com.vrem.util.EMPTY
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import com.vrem.wifianalyzer.wifi.band.WiFiChannel
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.Locale
@@ -29,7 +30,7 @@ class ChannelRatingTest {
     private val wiFiConnection =
         WiFiConnection(
             WiFiIdentifier("ssid1", "20:CF:30:CE:1D:71"),
-            "192.168.1.15",
+            "192.0.2.15",
             11,
         )
     private val wiFiDetail1 =

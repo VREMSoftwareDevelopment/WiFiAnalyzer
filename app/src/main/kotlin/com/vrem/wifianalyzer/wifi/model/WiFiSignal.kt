@@ -18,9 +18,17 @@
 package com.vrem.wifianalyzer.wifi.model
 
 import android.content.Context
+import android.net.wifi.WifiInfo
+import com.vrem.util.SPACE_SEPARATOR
+import com.vrem.wifianalyzer.ui.SemanticColor
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import com.vrem.wifianalyzer.wifi.band.WiFiChannel
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import java.util.Locale
+
+private const val HASH_MULTIPLIER = 31
+private const val DISTANCE_FORMAT = "~%.1fm"
+private const val LEVEL_UNITS = "dBm"
 
 data class WiFiSignalExtra(
     val is80211mc: Boolean = false,
@@ -34,7 +42,7 @@ data class WiFiSignalExtra(
             .map { fastRoaming -> context.getString(fastRoaming.textResource) }
             .filter { text -> text.isNotBlank() }
             .toList()
-            .joinToString(" ")
+            .joinToString(String.SPACE_SEPARATOR)
 
     companion object {
         val EMPTY = WiFiSignalExtra()
@@ -66,12 +74,18 @@ data class WiFiSignal(
 
     val strength: Strength get() = Strength.fromRssi(level)
 
-    val strengthColor: Int get() = Strength.colorForRssi(level)
+    val strengthColor: SemanticColor get() = Strength.colorForRssi(level)
 
     val distance: String get() =
-        String.format(Locale.getDefault(), "~%.1fm", calculateDistance(primaryFrequency, level))
+        String.format(Locale.getDefault(), DISTANCE_FORMAT, calculateDistance(primaryFrequency, level))
 
     fun inRange(frequency: Int): Boolean = frequency in wiFiChannelStart.frequency..wiFiChannelEnd.frequency
+
+    fun levelDisplay(): String = "$level$LEVEL_UNITS"
+
+    fun primaryFrequencyDisplay(): String = "$primaryFrequency${WifiInfo.FREQUENCY_UNITS}"
+
+    fun frequencyRangeDisplay(): String = "${wiFiChannelStart.frequency} - ${wiFiChannelEnd.frequency}"
 
     fun channelDisplay(): String {
         val primaryChannel = primaryWiFiChannel.channel
@@ -88,11 +102,9 @@ data class WiFiSignal(
         return wiFiWidth == other.wiFiWidth
     }
 
-    override fun hashCode(): Int = 31 * primaryFrequency + wiFiWidth.hashCode()
+    override fun hashCode(): Int = HASH_MULTIPLIER * primaryFrequency + wiFiWidth.hashCode()
 
     companion object {
-        const val FREQUENCY_UNITS = "MHz"
-
         val EMPTY = WiFiSignal()
     }
 }

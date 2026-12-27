@@ -128,7 +128,7 @@ class WiFiBandTest {
     @Test
     fun bandSupportGHZ5() {
         // Arrange
-        whenever(wiFiManagerWrapper.is5GHzBandSupported()).thenReturn(true)
+        doReturn(true).whenever(wiFiManagerWrapper).is5GHzBandSupported()
         // Act
         val actual = bandSupportGHZ5 { wiFiManagerWrapper }()
         // Assert
@@ -139,7 +139,7 @@ class WiFiBandTest {
     @Test
     fun bandSupportGHZ6() {
         // Arrange
-        whenever(wiFiManagerWrapper.is6GHzBandSupported()).thenReturn(true)
+        doReturn(true).whenever(wiFiManagerWrapper).is6GHzBandSupported()
         // Act
         val actual = bandSupportGHZ6 { wiFiManagerWrapper }()
         // Assert

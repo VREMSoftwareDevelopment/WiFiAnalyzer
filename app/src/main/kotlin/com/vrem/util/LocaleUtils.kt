@@ -21,14 +21,14 @@ import java.util.Locale
 import java.util.SortedMap
 
 private object SyncAvoid {
-    val countryCodes: Set<String> = Locale.getISOCountries().toSet()
-    val availableLocales: List<Locale> = Locale.getAvailableLocales().filter { countryCodes.contains(it.country) }
+    val COUNTRY_CODES: Set<String> = Locale.getISOCountries().toSet()
+    val AVAILABLE_LOCALES: List<Locale> = Locale.getAvailableLocales().filter { COUNTRY_CODES.contains(it.country) }
 
     val countriesLocales: SortedMap<String, Locale> =
-        availableLocales
+        AVAILABLE_LOCALES
             .associateBy { it.country.toCapitalize(Locale.getDefault()) }
             .toSortedMap()
-    val supportedLocales: List<Locale> =
+    val SUPPORTED_LOCALES: List<Locale> =
         setOf(
             BULGARIAN,
             DUTCH,
@@ -69,7 +69,7 @@ private val CHINESE_SCRIPT_COUNTRIES: Map<String, String> =
     mapOf("Hans" to Locale.SIMPLIFIED_CHINESE.country, "Hant" to Locale.TRADITIONAL_CHINESE.country)
 
 fun findByCountryCode(countryCode: String): Locale =
-    SyncAvoid.availableLocales.firstOrNull { countryCode.toCapitalize(Locale.getDefault()) == it.country }
+    SyncAvoid.AVAILABLE_LOCALES.firstOrNull { countryCode.toCapitalize(Locale.getDefault()) == it.country }
         ?: Locale.ROOT
 
 fun allCountries(): List<Locale> = SyncAvoid.countriesLocales.values.toList()
@@ -77,13 +77,13 @@ fun allCountries(): List<Locale> = SyncAvoid.countriesLocales.values.toList()
 fun toLegacyLanguageTag(locale: Locale): String = locale.language + SEPARATOR + locale.country
 
 fun findByLegacyLanguageTag(legacyLanguageTag: String): Locale? =
-    SyncAvoid.supportedLocales.firstOrNull { toLegacyLanguageTag(it) == legacyLanguageTag }
+    SyncAvoid.SUPPORTED_LOCALES.firstOrNull { toLegacyLanguageTag(it) == legacyLanguageTag }
 
 fun findSupportedLanguage(locale: Locale): Locale? {
-    val candidates = SyncAvoid.supportedLocales.filter { it.language == locale.language }
+    val candidates = SyncAvoid.SUPPORTED_LOCALES.filter { it.language == locale.language }
     return CHINESE_SCRIPT_COUNTRIES[locale.script]?.let { country -> candidates.firstOrNull { it.country == country } }
         ?: candidates.firstOrNull { it.country == locale.country }
         ?: candidates.singleOrNull()
 }
 
-fun supportedLanguages(): List<Locale> = SyncAvoid.supportedLocales
+fun supportedLanguages(): List<Locale> = SyncAvoid.SUPPORTED_LOCALES

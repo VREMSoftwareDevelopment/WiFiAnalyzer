@@ -17,33 +17,32 @@
  */
 package com.vrem.wifianalyzer.permission
 
-import com.vrem.wifianalyzer.MainActivity
+import android.content.Context
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 
 class PermissionServiceTest {
-    private val mainActivity: MainActivity = mock()
+    private val context: Context = mock()
     private val locationPermission: LocationPermission = mock()
     private val applicationPermission: ApplicationPermission = mock()
-    private val fixture = PermissionService(mainActivity, locationPermission, applicationPermission)
+    private val fixture = PermissionService(context, locationPermission, applicationPermission)
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(mainActivity)
-        verifyNoMoreInteractions(applicationPermission)
-        verifyNoMoreInteractions(locationPermission)
+        verifyNoMoreInteractions(context, applicationPermission, locationPermission)
     }
 
     @Test
     fun enabled() {
         // Arrange
-        whenever(locationPermission.enabled()).thenReturn(true)
-        whenever(applicationPermission.granted()).thenReturn(true)
+        doReturn(true).whenever(locationPermission).enabled()
+        doReturn(true).whenever(applicationPermission).granted()
         // Act
         val actual = fixture.enabled()
         // Assert
@@ -55,7 +54,7 @@ class PermissionServiceTest {
     @Test
     fun enabledWhenLocationPermissionIsNotEnabled() {
         // Arrange
-        whenever(locationPermission.enabled()).thenReturn(false)
+        doReturn(false).whenever(locationPermission).enabled()
         // Act
         val actual = fixture.enabled()
         // Assert
@@ -66,8 +65,8 @@ class PermissionServiceTest {
     @Test
     fun enabledWhenApplicationPermissionAreNotGranted() {
         // Arrange
-        whenever(locationPermission.enabled()).thenReturn(true)
-        whenever(applicationPermission.granted()).thenReturn(false)
+        doReturn(true).whenever(locationPermission).enabled()
+        doReturn(false).whenever(applicationPermission).granted()
         // Act
         val actual = fixture.enabled()
         // Assert
@@ -79,7 +78,7 @@ class PermissionServiceTest {
     @Test
     fun systemEnabled() {
         // Arrange
-        whenever(locationPermission.enabled()).thenReturn(true)
+        doReturn(true).whenever(locationPermission).enabled()
         // Act
         val actual = fixture.locationEnabled()
         // Assert
@@ -90,19 +89,11 @@ class PermissionServiceTest {
     @Test
     fun permissionGranted() {
         // Arrange
-        whenever(applicationPermission.granted()).thenReturn(true)
+        doReturn(true).whenever(applicationPermission).granted()
         // Act
         val actual = fixture.permissionGranted()
         // Assert
         assertThat(actual).isTrue
         verify(applicationPermission).granted()
-    }
-
-    @Test
-    fun permissionCheck() {
-        // Act
-        fixture.check()
-        // Assert
-        verify(applicationPermission).check()
     }
 }

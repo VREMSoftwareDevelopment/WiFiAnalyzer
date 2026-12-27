@@ -37,12 +37,12 @@ import org.robolectric.annotation.Config
 class WiFiSecurityTypeTest {
     @Test
     fun size() {
-        assertThat(WiFiSecurityType.entries).hasSize(All.size)
+        assertThat(WiFiSecurityType.entries).hasSize(ALL.size)
     }
 
     @Test
     fun findOneWithSecurityTypes() {
-        All.forEach {
+        ALL.forEach {
             assertThat(WiFiSecurityType.findOne(it)).describedAs("$it").isNotNull()
         }
     }
@@ -145,7 +145,7 @@ class WiFiSecurityTypeTest {
     @Test
     fun findAll() {
         // Arrange
-        val securityTypes = All
+        val securityTypes = ALL
         val expected = WiFiSecurityType.entries.toSet()
         // Act
         val actual = WiFiSecurityType.findAll(securityTypes)
@@ -180,7 +180,7 @@ class WiFiSecurityTypeTest {
     }
 
     companion object {
-        internal val NONE =
+        val NONE =
             listOf(
                 WifiInfo.SECURITY_TYPE_DPP,
                 WifiInfo.SECURITY_TYPE_EAP,
@@ -194,7 +194,7 @@ class WiFiSecurityTypeTest {
                 WifiInfo.SECURITY_TYPE_WAPI_PSK,
             )
 
-        internal val WPA3 =
+        val WPA3 =
             listOf(
                 WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE,
                 WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE_192_BIT,
@@ -202,8 +202,8 @@ class WiFiSecurityTypeTest {
                 WifiInfo.SECURITY_TYPE_SAE,
             )
 
-        internal val WEP = listOf(WifiInfo.SECURITY_TYPE_WEP)
+        val WEP = listOf(WifiInfo.SECURITY_TYPE_WEP)
 
-        internal val All = NONE + WEP + WPA3
+        val ALL = NONE + WEP + WPA3
     }
 }

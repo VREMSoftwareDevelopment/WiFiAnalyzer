@@ -17,24 +17,21 @@
  */
 package com.vrem.wifianalyzer.navigation
 
-import com.vrem.wifianalyzer.MainActivity
+import android.app.Activity
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import com.vrem.wifianalyzer.MainContext
 import com.vrem.wifianalyzer.R
-import com.vrem.wifianalyzer.navigation.availability.NavigationOption
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionAp
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionOff
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionOther
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionRating
-import com.vrem.wifianalyzer.navigation.availability.navigationOptionWiFiSwitchOn
-import com.vrem.wifianalyzer.navigation.items.NavigationItem
-import com.vrem.wifianalyzer.navigation.items.navigationItemAbout
-import com.vrem.wifianalyzer.navigation.items.navigationItemAccessPoints
-import com.vrem.wifianalyzer.navigation.items.navigationItemChannelAvailable
-import com.vrem.wifianalyzer.navigation.items.navigationItemChannelGraph
-import com.vrem.wifianalyzer.navigation.items.navigationItemChannelRating
-import com.vrem.wifianalyzer.navigation.items.navigationItemExport
-import com.vrem.wifianalyzer.navigation.items.navigationItemSettings
-import com.vrem.wifianalyzer.navigation.items.navigationItemTimeGraph
-import com.vrem.wifianalyzer.navigation.items.navigationItemVendors
+import com.vrem.wifianalyzer.about.AboutRoute
+import com.vrem.wifianalyzer.export.Export
+import com.vrem.wifianalyzer.settings.SettingsRoute
+import com.vrem.wifianalyzer.vendor.VendorRoute
+import com.vrem.wifianalyzer.wifi.accesspoint.AccessPointsRoute
+import com.vrem.wifianalyzer.wifi.channelavailable.ChannelAvailableRoute
+import com.vrem.wifianalyzer.wifi.channelgraph.ChannelGraphRoute
+import com.vrem.wifianalyzer.wifi.channelrating.ChannelRatingRoute
+import com.vrem.wifianalyzer.wifi.timegraph.TimeGraphRoute
 
 val MAIN_NAVIGATION =
     listOf(
@@ -44,85 +41,90 @@ val MAIN_NAVIGATION =
         NavigationMenu.TIME_GRAPH,
     )
 
-private const val MENU_ITEM_INVALID_ID = -1
+val NAVIGATION_GROUPS =
+    listOf(
+        MAIN_NAVIGATION,
+        listOf(NavigationMenu.EXPORT, NavigationMenu.CHANNEL_AVAILABLE, NavigationMenu.VENDORS),
+        listOf(NavigationMenu.SETTINGS, NavigationMenu.ABOUT),
+    )
+
+private val exportAction = ExportAction(Export())
 
 enum class NavigationMenu(
-    val idDrawer: Int,
-    val idBottom: Int,
-    val title: Int,
-    val navigationItem: NavigationItem,
-    val navigationOptions: List<NavigationOption> = navigationOptionOff,
+    @get:DrawableRes @param:DrawableRes val icon: Int,
+    @get:StringRes @param:StringRes val title: Int,
+    val route: @Composable () -> Unit = {},
+    val wiFiStatusVisible: Boolean = false,
+    val wiFiBandVisible: Boolean = false,
+    val filterVisible: Boolean = false,
+    private val activate: (Activity, NavigationMenu) -> Unit = ::selectNavigationMenu,
 ) {
     ACCESS_POINTS(
-        R.id.nav_drawer_access_points,
-        R.id.nav_bottom_access_points,
-        R.string.action_access_points,
-        navigationItemAccessPoints,
-        navigationOptionAp,
+        icon = R.drawable.ic_network_wifi,
+        title = R.string.action_access_points,
+        route = ::AccessPointsRoute,
+        wiFiStatusVisible = true,
+        filterVisible = true,
     ),
     CHANNEL_RATING(
-        R.id.nav_drawer_channel_rating,
-        R.id.nav_bottom_channel_rating,
-        R.string.action_channel_rating,
-        navigationItemChannelRating,
-        navigationOptionRating,
+        icon = R.drawable.ic_wifi_tethering,
+        title = R.string.action_channel_rating,
+        route = ::ChannelRatingRoute,
+        wiFiStatusVisible = true,
+        wiFiBandVisible = true,
     ),
     CHANNEL_GRAPH(
-        R.id.nav_drawer_channel_graph,
-        R.id.nav_bottom_channel_graph,
-        R.string.action_channel_graph,
-        navigationItemChannelGraph,
-        navigationOptionOther,
+        icon = R.drawable.ic_insert_chart,
+        title = R.string.action_channel_graph,
+        route = ::ChannelGraphRoute,
+        wiFiStatusVisible = true,
+        wiFiBandVisible = true,
+        filterVisible = true,
     ),
     TIME_GRAPH(
-        R.id.nav_drawer_time_graph,
-        R.id.nav_bottom_time_graph,
-        R.string.action_time_graph,
-        navigationItemTimeGraph,
-        navigationOptionOther,
+        icon = R.drawable.ic_show_chart,
+        title = R.string.action_time_graph,
+        route = ::TimeGraphRoute,
+        wiFiStatusVisible = true,
+        wiFiBandVisible = true,
+        filterVisible = true,
     ),
     EXPORT(
-        R.id.nav_drawer_export,
-        MENU_ITEM_INVALID_ID,
+        icon = R.drawable.ic_import_export,
         title = R.string.action_export,
-        navigationItem = navigationItemExport,
+        activate = { activity, _ -> exportAction.activate(activity) },
     ),
     CHANNEL_AVAILABLE(
-        R.id.nav_drawer_channel_available,
-        MENU_ITEM_INVALID_ID,
+        icon = R.drawable.ic_location_on,
         title = R.string.action_channel_available,
-        navigationItem = navigationItemChannelAvailable,
+        route = ::ChannelAvailableRoute,
+        wiFiStatusVisible = true,
     ),
     VENDORS(
-        R.id.nav_drawer_vendors,
-        MENU_ITEM_INVALID_ID,
+        icon = R.drawable.ic_list,
         title = R.string.action_vendors,
-        navigationItem = navigationItemVendors,
+        route = ::VendorRoute,
     ),
     SETTINGS(
-        R.id.nav_drawer_settings,
-        MENU_ITEM_INVALID_ID,
+        icon = R.drawable.ic_settings,
         title = R.string.action_settings,
-        navigationItem = navigationItemSettings,
+        route = ::SettingsRoute,
     ),
     ABOUT(
-        R.id.nav_drawer_about,
-        MENU_ITEM_INVALID_ID,
+        icon = R.drawable.ic_info_outline,
         title = R.string.action_about,
-        navigationItem = navigationItemAbout,
+        route = ::AboutRoute,
     ),
     ;
 
-    fun activateNavigationMenu(mainActivity: MainActivity) = navigationItem.activate(mainActivity, this)
+    fun activateNavigationMenu(activity: Activity) = activate(activity, this)
 
-    fun activateOptions(mainActivity: MainActivity) = navigationOptions.forEach { it(mainActivity) }
+    fun mainNavigation(): Boolean = MAIN_NAVIGATION.contains(this)
+}
 
-    fun wiFiBandSwitchable(): Boolean = navigationOptions.contains(navigationOptionWiFiSwitchOn)
-
-    fun registered(): Boolean = navigationItem.registered
-
-    companion object {
-        fun find(id: Int): NavigationMenu =
-            entries.firstOrNull { it.idDrawer == id || it.idBottom == id } ?: ACCESS_POINTS
-    }
+private fun selectNavigationMenu(
+    activity: Activity,
+    navigationMenu: NavigationMenu,
+) {
+    MainContext.INSTANCE.navigationMenuController.selectNavigationMenu(activity, navigationMenu)
 }

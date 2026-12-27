@@ -15,13 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
 import java.math.BigDecimal
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.allopen)
+    alias(libs.plugins.kotlin.compose)
     id("jacoco")
     alias(libs.plugins.ktlint)
 }
@@ -29,36 +29,38 @@ plugins {
 // dependencies -------------------------------------------------
 dependencies {
     // Compile Build Dependencies
-    implementation(fileTree(mapOf("include" to listOf("*.jar"), "dir" to "libs")))
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.collection.ktx)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.media)
-    implementation(libs.androidx.preference.ktx)
-    implementation(libs.androidx.swiperefreshlayout)
-    implementation(libs.google.material)
-    implementation(libs.vico.views)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.vico.compose)
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.android)
+    debugImplementation(libs.androidx.compose.ui.tooling)
     // Unit Test Dependencies
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.espresso.core)
     testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit.toolbox)
+    testImplementation(libs.archunit)
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)
     testImplementation(libs.hamcrest)
-    testImplementation(libs.kotlin.test)
-    testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
-    testImplementation(libs.slf4j.simple)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     // Android Test Dependencies
-    androidTestImplementation(libs.androidx.test.espresso.contrib)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.test.ext.junit.ktx)
     androidTestImplementation(libs.androidx.test.rules)
@@ -71,7 +73,9 @@ dependencies {
 
 android {
     namespace = "com.vrem.wifianalyzer"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
     buildToolsVersion = "37.0.0"
 
     sourceSets.all {
@@ -80,14 +84,14 @@ android {
 
     defaultConfig {
         applicationId = "com.vrem.wifianalyzer"
-        minSdk = 24
+        minSdk = 28
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
     buildFeatures {
-        viewBinding = true
+        compose = true
     }
 
     buildTypes {
@@ -260,7 +264,6 @@ val fileFilter =
         "**/R.class",
         "**/R$*.class",
         "**/BuildConfig.*",
-        "**/databinding/*.*",
         "**/Manifest*.*",
         "**/*Test*.*",
         "android/**/*.*",
@@ -318,15 +321,15 @@ tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
             element = "BUNDLE"
             limit {
                 counter = "INSTRUCTION"
-                minimum = BigDecimal.valueOf(0.98)
+                minimum = BigDecimal.valueOf(0.99)
             }
             limit {
                 counter = "BRANCH"
-                minimum = BigDecimal.valueOf(0.95)
+                minimum = BigDecimal.valueOf(0.97)
             }
             limit {
                 counter = "COMPLEXITY"
-                minimum = BigDecimal.valueOf(0.96)
+                minimum = BigDecimal.valueOf(0.97)
             }
             limit {
                 counter = "LINE"

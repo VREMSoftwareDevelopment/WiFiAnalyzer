@@ -17,7 +17,7 @@
  */
 package com.vrem.wifianalyzer.permission
 
-import android.app.Activity
+import android.content.Context
 import android.location.LocationManager
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,9 +25,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
@@ -36,28 +36,27 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class LocationPermissionTest {
-    private val activity: Activity = mock()
+    private val context: Context = mock()
     private val locationManager: LocationManager = mock()
-    private val fixture = LocationPermission(activity)
+    private val fixture = LocationPermission(context)
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(activity)
-        verifyNoMoreInteractions(locationManager)
+        verifyNoMoreInteractions(context, locationManager)
     }
 
     @Test
     fun enabledWhenGPSProviderIsEnabled() {
         // Arrange
-        whenever(activity.getSystemService(LocationManager::class.java)).thenReturn(locationManager)
-        whenever(locationManager.isLocationEnabled).thenReturn(false)
-        whenever(locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)).thenReturn(false)
-        whenever(locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)).thenReturn(true)
+        doReturn(locationManager).whenever(context).getSystemService(LocationManager::class.java)
+        doReturn(false).whenever(locationManager).isLocationEnabled
+        doReturn(false).whenever(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        doReturn(true).whenever(locationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
         // Act
         val actual = fixture.enabled()
         // Assert
         assertThat(actual).isTrue
-        verify(activity).getSystemService(LocationManager::class.java)
+        verify(context).getSystemService(LocationManager::class.java)
         verify(locationManager).isLocationEnabled
         verify(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
         verify(locationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
@@ -66,27 +65,27 @@ class LocationPermissionTest {
     @Test
     fun enabledWhenLocationEnabled() {
         // Arrange
-        whenever(activity.getSystemService(LocationManager::class.java)).thenReturn(locationManager)
-        whenever(locationManager.isLocationEnabled).thenReturn(true)
+        doReturn(locationManager).whenever(context).getSystemService(LocationManager::class.java)
+        doReturn(true).whenever(locationManager).isLocationEnabled
         // Act
         val actual = fixture.enabled()
         // Assert
         assertThat(actual).isTrue
-        verify(activity).getSystemService(LocationManager::class.java)
+        verify(context).getSystemService(LocationManager::class.java)
         verify(locationManager).isLocationEnabled
     }
 
     @Test
     fun enabledWhenNetworkProviderEnabled() {
         // Arrange
-        whenever(activity.getSystemService(LocationManager::class.java)).thenReturn(locationManager)
-        whenever(locationManager.isLocationEnabled).thenReturn(false)
-        whenever(locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)).thenReturn(true)
+        doReturn(locationManager).whenever(context).getSystemService(LocationManager::class.java)
+        doReturn(false).whenever(locationManager).isLocationEnabled
+        doReturn(true).whenever(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
         // Act
         val actual = fixture.enabled()
         // Assert
         assertThat(actual).isTrue
-        verify(activity).getSystemService(LocationManager::class.java)
+        verify(context).getSystemService(LocationManager::class.java)
         verify(locationManager).isLocationEnabled
         verify(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
     }
@@ -94,15 +93,15 @@ class LocationPermissionTest {
     @Test
     fun enabledWhenAllProvidersAreDisabled() {
         // Arrange
-        whenever(activity.getSystemService(LocationManager::class.java)).thenReturn(locationManager)
-        whenever(locationManager.isLocationEnabled).thenReturn(false)
-        whenever(locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)).thenReturn(false)
-        whenever(locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)).thenReturn(false)
+        doReturn(locationManager).whenever(context).getSystemService(LocationManager::class.java)
+        doReturn(false).whenever(locationManager).isLocationEnabled
+        doReturn(false).whenever(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        doReturn(false).whenever(locationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
         // Act
         val actual = fixture.enabled()
         // Assert
         assertThat(actual).isFalse
-        verify(activity).getSystemService(LocationManager::class.java)
+        verify(context).getSystemService(LocationManager::class.java)
         verify(locationManager).isLocationEnabled
         verify(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
         verify(locationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
@@ -111,19 +110,15 @@ class LocationPermissionTest {
     @Test
     fun enabledWhenAllProvidersThrowException() {
         // Arrange
-        whenever(activity.getSystemService(LocationManager::class.java)).thenReturn(locationManager)
-        whenever(locationManager.isLocationEnabled).thenThrow(RuntimeException::class.java)
-        whenever(
-            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER),
-        ).thenThrow(RuntimeException::class.java)
-        whenever(
-            locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER),
-        ).thenThrow(RuntimeException::class.java)
+        doReturn(locationManager).whenever(context).getSystemService(LocationManager::class.java)
+        doThrow(RuntimeException()).whenever(locationManager).isLocationEnabled
+        doThrow(RuntimeException()).whenever(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        doThrow(RuntimeException()).whenever(locationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
         // Act
         val actual = fixture.enabled()
         // Assert
         assertThat(actual).isFalse
-        verify(activity).getSystemService(LocationManager::class.java)
+        verify(context).getSystemService(LocationManager::class.java)
         verify(locationManager).isLocationEnabled
         verify(locationManager).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
         verify(locationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
@@ -132,21 +127,11 @@ class LocationPermissionTest {
     @Test
     fun enabledWhenException() {
         // Arrange
-        whenever(activity.getSystemService(LocationManager::class.java)).thenThrow(RuntimeException::class.java)
+        doThrow(RuntimeException()).whenever(context).getSystemService(LocationManager::class.java)
         // Act
         val actual = fixture.enabled()
         // Assert
         assertThat(actual).isFalse
-        verify(activity).getSystemService(LocationManager::class.java)
-    }
-
-    @Config(sdk = [Build.VERSION_CODES.O_MR1])
-    @Test
-    fun enabledReturnsTrueLegacy() {
-        // Act
-        val actual = fixture.enabled()
-        // Assert
-        assertThat(actual).isTrue
-        verify(activity, never()).getSystemService(any())
+        verify(context).getSystemService(LocationManager::class.java)
     }
 }

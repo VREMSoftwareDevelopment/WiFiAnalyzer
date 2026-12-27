@@ -48,8 +48,7 @@ class AppLocalesTest {
     @After
     fun tearDown() {
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
-        verifyNoMoreInteractions(context)
-        verifyNoMoreInteractions(localeManager)
+        verifyNoMoreInteractions(context, localeManager)
     }
 
     @Test

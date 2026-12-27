@@ -19,6 +19,8 @@ package com.vrem.wifianalyzer.wifi.model
 
 import com.vrem.util.EMPTY
 
+private const val SSID_HIDDEN = "*hidden*"
+
 typealias SSID = String
 typealias BSSID = String
 
@@ -28,7 +30,7 @@ data class WiFiIdentifier(
 ) : Comparable<WiFiIdentifier> {
     val ssid =
         when {
-            ssidRaw.isEmpty() -> "*hidden*"
+            ssidRaw.isEmpty() -> SSID_HIDDEN
             else -> ssidRaw
         }
 

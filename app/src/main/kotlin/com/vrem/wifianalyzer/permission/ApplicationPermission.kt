@@ -18,24 +18,15 @@
 package com.vrem.wifianalyzer.permission
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import com.vrem.annotation.OpenClass
-import com.vrem.wifianalyzer.MainActivity
+
+const val LOCATION_PERMISSION = Manifest.permission.ACCESS_FINE_LOCATION
 
 @OpenClass
 class ApplicationPermission(
-    private val mainActivity: MainActivity,
-    private val permissionDialog: PermissionDialog = PermissionDialog(mainActivity),
+    private val context: Context,
 ) {
-    fun check() {
-        if (!granted() && !mainActivity.isFinishing) {
-            permissionDialog.show()
-        }
-    }
-
-    fun granted(): Boolean = mainActivity.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
-
-    companion object {
-        internal const val PERMISSION = Manifest.permission.ACCESS_FINE_LOCATION
-    }
+    fun granted(): Boolean = context.checkSelfPermission(LOCATION_PERMISSION) == PackageManager.PERMISSION_GRANTED
 }

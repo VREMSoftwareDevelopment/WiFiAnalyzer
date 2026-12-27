@@ -33,7 +33,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
@@ -53,31 +53,28 @@ class CompatUtilsTest {
     private val packageManager: PackageManager = mock()
     private val packageInfo: PackageInfo = mock()
     private val scanResult: ScanResult = mock()
-    private val wifiSsid: WifiSsid = mock()
+    private val packageInfoFlagsArgumentCaptor = argumentCaptor<PackageInfoFlags>()
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(context)
-        verifyNoMoreInteractions(displayMetrics)
-        verifyNoMoreInteractions(drawable)
-        verifyNoMoreInteractions(packageManager)
-        verifyNoMoreInteractions(packageInfo)
-        verifyNoMoreInteractions(scanResult)
-        verifyNoMoreInteractions(wifiSsid)
+        verifyNoMoreInteractions(context, displayMetrics, drawable, packageManager, packageInfo, scanResult)
     }
 
     @Test
     fun contextPackageInfo() {
         // Arrange
         val packageName = "Package Name"
-        whenever(context.packageManager).thenReturn(packageManager)
-        whenever(context.packageName).thenReturn(packageName)
-        whenever(packageManager.getPackageInfo(eq(packageName), any<PackageInfoFlags>())).thenReturn(packageInfo)
+        doReturn(packageManager).whenever(context).packageManager
+        doReturn(packageName).whenever(context).packageName
+        doReturn(packageInfo)
+            .whenever(packageManager)
+            .getPackageInfo(eq(packageName), packageInfoFlagsArgumentCaptor.capture())
         // Act
         val actual = context.packageInfo()
         // Assert
         assertThat(actual).isEqualTo(packageInfo)
-        verify(packageManager).getPackageInfo(eq(packageName), any<PackageInfoFlags>())
+        assertThat(packageInfoFlagsArgumentCaptor.firstValue.value).isEqualTo(0L)
+        verify(packageManager).getPackageInfo(packageName, packageInfoFlagsArgumentCaptor.firstValue)
         verify(context).packageName
         verify(context).packageManager
     }
@@ -87,9 +84,9 @@ class CompatUtilsTest {
     fun contextPackageInfoLegacy() {
         // Arrange
         val packageName = "Package Name"
-        whenever(context.packageManager).thenReturn(packageManager)
-        whenever(context.packageName).thenReturn(packageName)
-        whenever(packageManager.getPackageInfo(packageName, 0)).thenReturn(packageInfo)
+        doReturn(packageManager).whenever(context).packageManager
+        doReturn(packageName).whenever(context).packageName
+        doReturn(packageInfo).whenever(packageManager).getPackageInfo(packageName, 0)
         // Act
         val actual = context.packageInfo()
         // Assert
@@ -103,7 +100,7 @@ class CompatUtilsTest {
     fun contextSignature() {
         // Arrange
         val packageName = "Package Name"
-        packageInfo.signingInfo = signingInfo(Signature("0a0b0c"))
+        packageInfo.signingInfo = withSigningInfo(Signature("0a0b0c"))
         doReturn(packageManager).whenever(context).packageManager
         doReturn(packageName).whenever(context).packageName
         doReturn(packageInfo)
@@ -122,7 +119,7 @@ class CompatUtilsTest {
     fun contextSignatureWithMultipleSigners() {
         // Arrange
         val packageName = "Package Name"
-        packageInfo.signingInfo = signingInfo(Signature("0a0b0c"), Signature("ffffff"))
+        packageInfo.signingInfo = withSigningInfo(Signature("0a0b0c"), Signature("ffffff"))
         doReturn(packageManager).whenever(context).packageManager
         doReturn(packageName).whenever(context).packageName
         doReturn(packageInfo)
@@ -141,7 +138,7 @@ class CompatUtilsTest {
     fun contextSignatureWhenNoSignatures() {
         // Arrange
         val packageName = "Package Name"
-        packageInfo.signingInfo = signingInfo()
+        packageInfo.signingInfo = withSigningInfo()
         doReturn(packageManager).whenever(context).packageManager
         doReturn(packageName).whenever(context).packageName
         doReturn(packageInfo)
@@ -175,48 +172,10 @@ class CompatUtilsTest {
     }
 
     @Test
-    @Config(sdk = [Build.VERSION_CODES.O_MR1])
-    fun contextSignatureLegacy() {
-        // Arrange
-        val packageName = "Package Name"
-        packageInfo.signatures = arrayOf(Signature("0a0b0c"))
-        doReturn(packageManager).whenever(context).packageManager
-        doReturn(packageName).whenever(context).packageName
-        doReturn(packageInfo).whenever(packageManager).getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-        // Act
-        val actual = context.signature()
-        // Assert
-        assertThat(actual).isEqualTo("9909ec")
-        verify(packageManager).getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-        verify(context).packageName
-        verify(context).packageManager
-    }
-
-    @Test
-    @Config(sdk = [Build.VERSION_CODES.O_MR1])
-    fun contextSignatureLegacyWhenNoSignatures() {
-        // Arrange
-        val packageName = "Package Name"
-        packageInfo.signatures = arrayOf()
-        doReturn(packageManager).whenever(context).packageManager
-        doReturn(packageName).whenever(context).packageName
-        doReturn(packageInfo).whenever(packageManager).getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-        // Act
-        val actual = context.signature()
-        // Assert
-        assertThat(actual).isEqualTo(String.EMPTY)
-        verify(packageManager).getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-        verify(context).packageName
-        verify(context).packageManager
-    }
-
-    @Test
     fun scanResultSSID() {
         // Arrange
         val expected = "SSID"
-        val ssid = "\"$expected\""
-        whenever(scanResult.wifiSsid).thenReturn(wifiSsid)
-        whenever(wifiSsid.toString()).thenReturn(ssid)
+        doReturn(WifiSsid.fromBytes(expected.toByteArray())).whenever(scanResult).wifiSsid
         // Act
         val actual = scanResult.ssid()
         // Assert
@@ -227,19 +186,7 @@ class CompatUtilsTest {
     @Test
     fun scanResultSSIDWhenWifiSsidNull() {
         // Arrange
-        whenever(scanResult.wifiSsid).thenReturn(null)
-        // Act
-        val actual = scanResult.ssid()
-        // Assert
-        assertThat(actual).isEqualTo(String.EMPTY)
-        verify(scanResult).wifiSsid
-    }
-
-    @Test
-    fun scanResultSSIDWhenNull() {
-        // Arrange
-        whenever(scanResult.wifiSsid).thenReturn(wifiSsid)
-        whenever(wifiSsid.toString()).thenReturn(null)
+        doReturn(null).whenever(scanResult).wifiSsid
         // Act
         val actual = scanResult.ssid()
         // Assert
@@ -271,6 +218,6 @@ class CompatUtilsTest {
         assertThat(actual).isEqualTo(String.EMPTY)
     }
 
-    private fun signingInfo(vararg signatures: Signature): SigningInfo =
+    private fun withSigningInfo(vararg signatures: Signature): SigningInfo =
         SigningInfo().also { shadowOf(it).setSignatures(arrayOf(*signatures)) }
 }

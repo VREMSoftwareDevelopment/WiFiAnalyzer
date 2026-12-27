@@ -17,12 +17,12 @@
  */
 package com.vrem.wifianalyzer.wifi.predicate
 
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.Strength
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -30,13 +30,13 @@ class StrengthPredicateTest {
     @Test
     fun strengthPredicate() {
         // Arrange
-        val wiFiDetail = makeWiFiDetail()
+        val wiFiDetail = withWiFiDetail()
         // Act & Assert
         assertThat(Strength.THREE.predicate()(wiFiDetail)).isTrue
         assertThat(Strength.FOUR.predicate()(wiFiDetail)).isFalse
     }
 
-    private fun makeWiFiDetail(): WiFiDetail =
+    private fun withWiFiDetail(): WiFiDetail =
         WiFiDetail(
             WiFiIdentifier("ssid", "bssid"),
             WiFiSecurity("wpa"),

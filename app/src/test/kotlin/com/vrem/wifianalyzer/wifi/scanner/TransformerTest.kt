@@ -22,6 +22,7 @@ import android.net.wifi.ScanResult.InformationElement
 import android.net.wifi.WifiInfo
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.BSSID
 import com.vrem.wifianalyzer.wifi.model.FastRoaming
 import com.vrem.wifianalyzer.wifi.model.SSID
@@ -30,7 +31,6 @@ import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurityTypeTest
 import com.vrem.wifianalyzer.wifi.model.WiFiStandard
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
@@ -47,6 +47,20 @@ private const val ID_MOBILE_DOMAIN = 54
 private const val ID_RM_ENABLED_CAPABILITIES = 70
 private const val ID_EXTENDED_CAPABILITIES = 127
 private const val ID_VENDOR_SPECIFIC = 221
+private const val SSID_1 = "SSID_1-123"
+private const val BSSID_1 = "BSSID_1-123"
+private const val SSID_2 = "SSID_2-123"
+private const val BSSID_2 = "BSSID_2-123"
+private const val SSID_3 = "SSID_3-123"
+private const val BSSID_3 = "BSSID_3-123"
+private const val SSID_4 = "SSID_4-123"
+private const val BSSID_4 = "BSSID_4-123"
+private const val WPA = "WPA"
+private const val FREQUENCY = 5170
+private const val LEVEL = -40
+private const val IP_ADDRESS_VALUE = 167903424
+private const val IP_ADDRESS = "192.0.2.10"
+private const val LINK_SPEED = 21
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
@@ -59,7 +73,7 @@ class TransformerTest {
         withInformationElement(ID_VENDOR_SPECIFIC, byteArrayOf(0x00, 0x0F, 0xAC.toByte(), 0x12))
 
     private val scanResult1 =
-        withScanResult(SSID_1, BSSID_1, WiFiWidth.MHZ_160, WiFiStandard.AX, WiFiSecurityTypeTest.All)
+        withScanResult(SSID_1, BSSID_1, WiFiWidth.MHZ_160, WiFiStandard.AX, WiFiSecurityTypeTest.ALL)
     private val scanResult2 =
         withScanResult(
             SSID_2,
@@ -76,7 +90,7 @@ class TransformerTest {
         )
     private val scanResult3 = withScanResult(SSID_3, BSSID_3, WiFiWidth.MHZ_40, WiFiStandard.N, listOf(), listOf())
     private val scanResult4 =
-        withScanResult(SSID_4, BSSID_4, WiFiWidth.MHZ_320, WiFiStandard.BE, WiFiSecurityTypeTest.All)
+        withScanResult(SSID_4, BSSID_4, WiFiWidth.MHZ_320, WiFiStandard.BE, WiFiSecurityTypeTest.ALL)
     private val cacheResults = withCacheResults()
     private val wifiInfo = withWiFiInfo()
     private val cache: Cache = mock()
@@ -84,8 +98,7 @@ class TransformerTest {
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(wifiInfo)
-        verifyNoMoreInteractions(cache)
+        verifyNoMoreInteractions(wifiInfo, cache)
     }
 
     @Test
@@ -134,7 +147,7 @@ class TransformerTest {
         val actual = fixture.transformCacheResults()
         // Assert
         assertThat(actual).hasSize(cacheResults.size)
-        validateWiFiDetail(SSID_1, BSSID_1, WiFiWidth.MHZ_160, WiFiStandard.AX, actual[0], WiFiSecurityTypeTest.All)
+        validateWiFiDetail(SSID_1, BSSID_1, WiFiWidth.MHZ_160, WiFiStandard.AX, actual[0], WiFiSecurityTypeTest.ALL)
         validateWiFiDetail(
             SSID_2,
             BSSID_2,
@@ -145,7 +158,7 @@ class TransformerTest {
             fastRoaming,
         )
         validateWiFiDetail(SSID_3, BSSID_3, WiFiWidth.MHZ_40, WiFiStandard.N, actual[2], listOf())
-        validateWiFiDetail(SSID_4, BSSID_4, WiFiWidth.MHZ_320, WiFiStandard.BE, actual[3], WiFiSecurityTypeTest.All)
+        validateWiFiDetail(SSID_4, BSSID_4, WiFiWidth.MHZ_320, WiFiStandard.BE, actual[3], WiFiSecurityTypeTest.ALL)
         verify(cache).scanResults()
     }
 
@@ -174,7 +187,7 @@ class TransformerTest {
         informationElements: List<InformationElement> = listOf(),
     ): ScanResult {
         val scanResult: ScanResult = mock()
-        whenSsid(scanResult, ssid)
+        withSsid(scanResult, ssid)
         scanResult.BSSID = bssid
         scanResult.capabilities = WPA
         scanResult.frequency = FREQUENCY
@@ -262,21 +275,4 @@ class TransformerTest {
             CacheResult(scanResult3, scanResult3.level),
             CacheResult(scanResult4, scanResult4.level),
         )
-
-    companion object {
-        private const val SSID_1 = "SSID_1-123"
-        private const val BSSID_1 = "BSSID_1-123"
-        private const val SSID_2 = "SSID_2-123"
-        private const val BSSID_2 = "BSSID_2-123"
-        private const val SSID_3 = "SSID_3-123"
-        private const val BSSID_3 = "BSSID_3-123"
-        private const val SSID_4 = "SSID_4-123"
-        private const val BSSID_4 = "BSSID_4-123"
-        private const val WPA = "WPA"
-        private const val FREQUENCY = 5170
-        private const val LEVEL = -40
-        private const val IP_ADDRESS_VALUE = 123456789
-        private const val IP_ADDRESS = "21.205.91.7"
-        private const val LINK_SPEED = 21
-    }
 }

@@ -73,6 +73,26 @@ class EnumUtilsTest {
     }
 
     @Test
+    fun findSetUsingOrdinalsDropsNonNumericInput() {
+        // Arrange
+        val ordinals: Set<String> = setOf("" + TestObject.VALUE1.ordinal, "dark")
+        // Act
+        val actual = findSet(TestObject.entries, ordinals, TestObject.VALUE2)
+        // Assert
+        assertThat(actual).containsExactly(TestObject.VALUE1)
+    }
+
+    @Test
+    fun findSetUsingOrdinalsWithOnlyNonNumericInput() {
+        // Arrange
+        val expected = TestObject.entries.toSet()
+        // Act
+        val actual = findSet(TestObject.entries, setOf("dark"), TestObject.VALUE2)
+        // Assert
+        validate(expected, actual)
+    }
+
+    @Test
     fun findOneUsingIndex() {
         TestObject.entries.forEach {
             // Act

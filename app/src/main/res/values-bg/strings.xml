@@ -45,8 +45,8 @@
     <string name="channel_rating_best_alternative">"%1$s, пробвай алтернативен Wi-Fi диапазон %2$s"</string>
     <string name="channel_rating_best_none">"Няма"</string>
     <string name="channel_rating_heading_count">"Брой точки за достъп"</string>
-    <string name="channel_rating_heading_number">"Номер на канала"</string>
-    <string name="channel_rating_heading_rating">"Оценка на канала"</string>
+    <string name="channel_rating_heading_number">"Канал"</string>
+    <string name="channel_rating_heading_rating">"Оценка"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Компактно"</string>
     <string name="connection_view_complete">"Пълно"</string>
@@ -75,17 +75,19 @@
     <string name="language_system_default">"Стандартно за системата"</string>
     <string name="language_title">"Език"</string>
     <string name="location_msg">"Това приложение може да получава данни за точното ви местоположение от съответните услуги, докато се използва. За целта услугите за местоположение трябва да са включени за устройството ви. Това може да увеличи използването на батерията."</string>
-    <string name="navigation_drawer_close">"Затвори панела за навигация"</string>
+    <string name="location_turn_on">"Включване на местоположението"</string>
     <string name="navigation_drawer_open">"Отвори панела за навигация"</string>
     <string name="no_data">"Няма данни"</string>
     <string name="no_data_msg">"Моля, посетете секцията често задавани въпроси на нашия уебсайт."</string>
     <string name="permission_msg">"От Android Marshmallow, за извършване на Wi-Fi сканиране са необходими разрешения за местоположение. Ще бъдете подканени да активирате услугите / разрешенията за местоположение. Тъй като това приложение не изисква достъп до интернет, можете да сте сигурни, че това приложение не може да предаде местоположението ви!"</string>
+    <string name="reset_confirmation_title">"Нулиране на всички настройки?"</string>
     <string name="reset_title">"Нулирай"</string>
     <string name="scan_speed_summary">"%s секунди между всяко сканиране"</string>
     <string name="scan_speed_title">"Интервал на сканиране"</string>
     <string name="scanner_message">"Сканиране &#8230;"</string>
     <string name="scanner_pause">"Пауза"</string>
     <string name="scanner_play">"Продължи"</string>
+    <string name="search_clear">"Изчистване на заявката"</string>
     <string name="security_none">"Няма"</string>
     <string name="sort_by_channel">"Канал"</string>
     <string name="sort_by_signal_strength">"Сила на сигнала"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"Изключи Wi-Fi при изход"</string>
     <string name="wifi_throttling_off">"Регулирането на Wi-Fi сканирането е изключено"</string>
     <string name="wifi_throttling_on">"Регулирането на Wi-Fi сканирането е включено"</string>
+    <string name="wifi_turn_on">"Включване на Wi-Fi"</string>
 </resources>

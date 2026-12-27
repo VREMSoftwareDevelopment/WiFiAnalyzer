@@ -17,27 +17,19 @@
  */
 package com.vrem.wifianalyzer
 
+import android.app.Activity
 import android.content.Intent
 import android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
 import android.view.WindowManager
-import androidx.appcompat.widget.Toolbar
 import com.vrem.wifianalyzer.settings.Settings
 
-internal fun MainActivity.keepScreenOn(settings: Settings) =
+fun Activity.keepScreenOn(settings: Settings) =
     if (settings.keepScreenOn()) {
         this.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     } else {
         this.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-internal fun MainActivity.setupToolbar(): Toolbar {
-    val toolbar: Toolbar = this.findViewById(R.id.toolbar)
-    this.setSupportActionBar(toolbar)
-    this.supportActionBar?.let {
-        it.setHomeButtonEnabled(true)
-        it.setDisplayHomeAsUpEnabled(true)
-    }
-    return toolbar
+fun Activity.startLocationSettings() {
+    runCatching { this.startActivity(Intent(ACTION_LOCATION_SOURCE_SETTINGS)) }
 }
-
-internal fun MainActivity.startLocationSettings() = this.startActivity(Intent(ACTION_LOCATION_SOURCE_SETTINGS))

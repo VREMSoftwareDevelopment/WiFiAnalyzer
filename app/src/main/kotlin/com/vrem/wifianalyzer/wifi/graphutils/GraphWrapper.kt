@@ -17,18 +17,22 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.view.View
-import com.patrykandpatrick.vico.views.cartesian.CartesianChartView
-import com.patrykandpatrick.vico.views.cartesian.ScrollHandler
-import com.patrykandpatrick.vico.views.cartesian.Zoom
-import com.patrykandpatrick.vico.views.cartesian.ZoomHandler
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianChartModelProducer
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianLayerRangeProvider
-import com.patrykandpatrick.vico.views.cartesian.data.lineModel
+import android.view.animation.AccelerateDecelerateInterpolator
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.Color
+import com.patrykandpatrick.vico.compose.cartesian.AutoScrollCondition
+import com.patrykandpatrick.vico.compose.cartesian.Scroll
+import com.patrykandpatrick.vico.compose.cartesian.VicoScrollState
+import com.patrykandpatrick.vico.compose.cartesian.VicoZoomState
+import com.patrykandpatrick.vico.compose.cartesian.Zoom
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
+import com.patrykandpatrick.vico.compose.common.Fill
 import com.vrem.annotation.OpenClass
-import com.vrem.wifianalyzer.MainContext
-import com.vrem.wifianalyzer.SIZE_MAX
-import com.vrem.wifianalyzer.SIZE_MIN
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,12 +40,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import java.security.MessageDigest
 
 data class GraphViewport(
     val rangeProvider: CartesianLayerRangeProvider,
-    val scrollHandler: ScrollHandler,
     val placeholderDataPoints: List<DataPoint>,
+    val scrollEnabled: Boolean = false,
+    val initialScroll: Scroll.Absolute = Scroll.Absolute.Start,
+    val autoScrollCondition: AutoScrollCondition = AutoScrollCondition.Never,
     val initialZoom: Zoom = Zoom.Content,
     val zoomEnabled: Boolean = false,
     val minZoom: Zoom = Zoom.Content,
@@ -51,23 +56,44 @@ data class GraphViewport(
 
 private const val ZOOM_MAX: Float = 10f
 
+private const val AUTO_SCROLL_DURATION_MS = 500
+
+private fun placeholderLineLayer(rangeProvider: CartesianLayerRangeProvider): LineCartesianLayer =
+    LineCartesianLayer(
+        lineProvider =
+            LineCartesianLayer.LineProvider.series(
+                LineCartesianLayer.Line(fill = LineCartesianLayer.LineFill.single(Fill(Color.Transparent))),
+            ),
+        rangeProvider = rangeProvider,
+        drawingModelInterpolator = SnapshotLineDrawingModelInterpolator(),
+    )
+
 @OpenClass
 class GraphWrapper(
     val graphViewport: GraphViewport,
-    val chartView: CartesianChartView,
+    graphAxes: GraphAxes,
     val seriesLabel: SeriesLabel,
     private val seriesCache: SeriesCache = SeriesCache(graphViewport.placeholderDataPoints),
     private val graphColors: GraphColors = GraphColors(),
-    private val chartUpdater: ChartUpdater = ChartUpdater(chartView, seriesLabel, seriesCache),
+    private val markerInteraction: MarkerInteraction = MarkerInteraction(seriesCache),
+    private val chartUpdater: ChartUpdater = ChartUpdater(seriesLabel),
 ) {
-    internal val modelProducer = CartesianChartModelProducer()
-    internal val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    val graphChart =
+        GraphChart(
+            graphAxes,
+            markerInteraction.marker,
+            markerInteraction.markerVisibilityListener,
+            markerInteraction.markerController,
+            listOf(seriesLabel),
+        )
+    val modelProducer = CartesianChartModelProducer()
+    val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val snapshotChannel = Channel<List<Coordinates>>(Channel.CONFLATED)
+    private val mutableLineLayer = mutableStateOf(placeholderLineLayer(graphViewport.rangeProvider))
+    private val mutableScrollState = mutableStateOf(buildScrollState())
+    private val mutableZoomState = mutableStateOf(buildZoomState())
 
     init {
-        chartView.modelProducer = modelProducer
-        chartView.scrollHandler = graphViewport.scrollHandler
-        chartView.zoomHandler = buildZoomHandler()
         coroutineScope.launch {
             for (snapshot in snapshotChannel) {
                 modelProducer.runTransaction {
@@ -85,7 +111,7 @@ class GraphWrapper(
         val removed = seriesCache.remove(differenceSeries(newSeries))
         if (removed.isNotEmpty()) {
             chartUpdater.resetStyles()
-            chartUpdater.syncPointMap(seriesCache.populatedEntries())
+            markerInteraction.updatePointMap(seriesCache.populatedEntries())
         }
         removed.filterNot { it.connected }.forEach {
             graphColors.addColor(it.graphColor.primary)
@@ -96,13 +122,36 @@ class GraphWrapper(
         removeSeries(emptySet())
         flushData()
         if (graphViewport.scalable) {
-            chartView.scrollHandler = graphViewport.scrollHandler
-            chartView.zoomHandler = buildZoomHandler()
+            mutableScrollState.value = buildScrollState()
+            mutableZoomState.value = buildZoomState()
         }
     }
 
-    private fun buildZoomHandler(): ZoomHandler =
-        ZoomHandler(
+    fun lineLayer(): LineCartesianLayer = mutableLineLayer.value
+
+    fun scrollState(): VicoScrollState = mutableScrollState.value
+
+    fun zoomState(): VicoZoomState = mutableZoomState.value
+
+    fun chartState(): GraphChartState =
+        GraphChartState(graphChart, lineLayer(), modelProducer, scrollState(), zoomState())
+
+    fun wiFiDetails(): Map<WiFiDetail, Color> = markerInteraction.wiFiDetails()
+
+    fun clearWiFiDetails(): Unit = markerInteraction.clearWiFiDetails()
+
+    private fun buildScrollState(): VicoScrollState =
+        VicoScrollState(
+            scrollEnabled = graphViewport.scrollEnabled,
+            initialScroll = graphViewport.initialScroll,
+            autoScroll = graphViewport.initialScroll,
+            autoScrollCondition = graphViewport.autoScrollCondition,
+            autoScrollAnimationSpec =
+                tween(AUTO_SCROLL_DURATION_MS, easing = Easing(AccelerateDecelerateInterpolator()::getInterpolation)),
+        )
+
+    private fun buildZoomState(): VicoZoomState =
+        VicoZoomState(
             zoomEnabled = graphViewport.zoomEnabled,
             initialZoom = graphViewport.initialZoom,
             minZoom = graphViewport.minZoom,
@@ -152,6 +201,16 @@ class GraphWrapper(
         return true
     }
 
+    fun appendPoint(
+        wiFiDetail: WiFiDetail,
+        data: DataPoint,
+        count: Int,
+    ): Boolean {
+        val seriesData = seriesCache[wiFiDetail] ?: return false
+        seriesData.append(data, count + 1)
+        return true
+    }
+
     fun destroy() {
         snapshotChannel.close()
         coroutineScope.cancel()
@@ -160,34 +219,13 @@ class GraphWrapper(
     fun flushData() {
         val populatedEntries = seriesCache.populatedEntries()
         if (populatedEntries.isEmpty()) return
-        val existingChart = chartView.chart ?: return
-        val populatedData = chartUpdater.sync(populatedEntries, existingChart, graphViewport.rangeProvider)
+        val populatedData = populatedEntries.map { it.value }
+        chartUpdater.sync(populatedData, graphViewport.rangeProvider)?.let { mutableLineLayer.value = it }
+        markerInteraction.updatePointMap(populatedEntries)
         snapshotChannel.trySend(populatedData.toCoordinates())
     }
 
     fun newSeries(wiFiDetail: WiFiDetail): Boolean = !seriesExists(wiFiDetail)
-
-    fun calculateGraphType(): Int =
-        runCatching {
-            with(MessageDigest.getInstance("MD5")) {
-                update(
-                    MainContext.INSTANCE.mainActivity.packageName
-                        .toByteArray(),
-                )
-                val digest: ByteArray = digest()
-                digest.contentHashCode()
-            }
-        }.getOrDefault(TYPE1)
-
-    fun show() {
-        chartView.visibility = View.VISIBLE
-    }
-
-    fun gone() {
-        chartView.visibility = View.GONE
-    }
-
-    fun size(value: Int): Int = if (value == TYPE1 || value == TYPE2 || value == TYPE3) SIZE_MAX else SIZE_MIN
 
     private fun updateConnectionColor(
         seriesData: SeriesData,

@@ -19,17 +19,19 @@ package com.vrem.wifianalyzer.wifi.model
 
 typealias GroupByKey<T> = (T) -> String
 
-internal val groupByChannel: GroupByKey<WiFiDetail> = { it.wiFiSignal.primaryFrequency.toString() }
+val groupByChannel: GroupByKey<WiFiDetail> = { it.wiFiSignal.primaryFrequency.toString() }
 
-internal val groupBySSID: GroupByKey<WiFiDetail> = { it.wiFiIdentifier.ssid }
+val groupBySSID: GroupByKey<WiFiDetail> = { it.wiFiIdentifier.ssid }
 
-internal val groupByVirtual: GroupByKey<WiFiDetail> = { it.wiFiVirtual.key }
+val groupByVirtual: GroupByKey<WiFiDetail> = { it.wiFiVirtual.key }
+
+val groupByIdentifier: GroupByKey<WiFiDetail> = { with(it.wiFiIdentifier) { "$ssidRaw ($bssid)" } }
 
 enum class GroupBy(
     val sort: Comparator<WiFiDetail>,
     val group: GroupByKey<WiFiDetail>,
 ) {
-    NONE(sortByDefault(), groupBySSID),
+    NONE(sortByDefault(), groupByIdentifier),
     SSID(sortBySSID(), groupBySSID),
     CHANNEL(sortByChannel(), groupByChannel),
     VIRTUAL(sortBySSID(), groupByVirtual),

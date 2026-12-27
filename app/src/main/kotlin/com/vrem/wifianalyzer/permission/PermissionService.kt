@@ -17,20 +17,18 @@
  */
 package com.vrem.wifianalyzer.permission
 
+import android.content.Context
 import com.vrem.annotation.OpenClass
-import com.vrem.wifianalyzer.MainActivity
 
 @OpenClass
 class PermissionService(
-    private val mainActivity: MainActivity,
-    private val locationPermission: LocationPermission = LocationPermission(mainActivity),
-    private val applicationPermission: ApplicationPermission = ApplicationPermission(mainActivity),
+    context: Context,
+    private val locationPermission: LocationPermission = LocationPermission(context),
+    private val applicationPermission: ApplicationPermission = ApplicationPermission(context),
 ) {
     fun enabled(): Boolean = locationEnabled() && permissionGranted()
 
     fun locationEnabled(): Boolean = locationPermission.enabled()
-
-    fun check(): Unit = applicationPermission.check()
 
     fun permissionGranted(): Boolean = applicationPermission.granted()
 }

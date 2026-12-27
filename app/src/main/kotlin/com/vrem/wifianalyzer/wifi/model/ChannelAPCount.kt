@@ -18,6 +18,7 @@
 package com.vrem.wifianalyzer.wifi.model
 
 import com.vrem.wifianalyzer.wifi.band.WiFiChannel
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 
 data class ChannelAPCount(
     val wiFiChannel: WiFiChannel,

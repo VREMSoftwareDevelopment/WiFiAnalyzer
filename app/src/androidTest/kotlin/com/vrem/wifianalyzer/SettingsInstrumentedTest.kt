@@ -17,28 +17,32 @@
  */
 package com.vrem.wifianalyzer
 
-import android.widget.EditText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.closeSoftKeyboard
-import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.typeText
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.hasChildCount
-import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
-import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
-import org.hamcrest.Matchers.allOf
+import org.assertj.core.api.Assertions.assertThat
 
+private const val SETTINGS = "Settings"
+private const val CONNECTION_DISPLAY = "Connection Display"
+private val CONNECTION_DISPLAY_CHOICES = listOf("Complete", "Compact", "Hide")
 private const val COUNTRY = "Country"
 private const val MATCHING_COUNTRY = "Canada"
 
-internal class SettingsInstrumentedTest : Runnable {
+class SettingsInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
-        selectMenuItem(R.id.nav_drawer_settings, "Settings")
+        composeTestRule.selectMenuItem(SETTINGS)
         verifySettings()
+        verifyConnectionDisplayStaysOnSettings()
         verifyCountrySearch()
         pressBack()
     }
@@ -48,7 +52,7 @@ internal class SettingsInstrumentedTest : Runnable {
             "Scan Interval",
             "Sort Access Points By",
             "Group Access Points By",
-            "Connection Display",
+            CONNECTION_DISPLAY,
             "Access Point Display",
             "Graph Maximum Signal Strength",
             "Theme",
@@ -56,19 +60,37 @@ internal class SettingsInstrumentedTest : Runnable {
             COUNTRY,
             "Language",
             "Reset",
-        ).forEach { scrollToAndVerify(it) }
+        ).forEach { composeTestRule.scrollToAndVerify(it) }
+    }
+
+    private fun verifyConnectionDisplayStaysOnSettings() {
+        composeTestRule.scrollToAndVerify(CONNECTION_DISPLAY)
+        composeTestRule.onNodeWithText(CONNECTION_DISPLAY).performClick()
+        composeTestRule.waitForIdle()
+        val original = CONNECTION_DISPLAY_CHOICES.first { composeTestRule.isChoiceSelected(it) }
+        composeTestRule.selectChoice(CONNECTION_DISPLAY_CHOICES.first { it != original })
+        composeTestRule.verifyToolbarTitle(SETTINGS)
+        composeTestRule.onNodeWithText(CONNECTION_DISPLAY).performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.selectChoice(original)
+        composeTestRule.verifyToolbarTitle(SETTINGS)
+    }
+
+    private fun ComposeTestRule.isChoiceSelected(text: String): Boolean =
+        onAllNodes(isSelectable() and isSelected() and hasText(text)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun ComposeTestRule.selectChoice(text: String) {
+        onNode(isSelectable() and hasText(text)).performClick()
+        waitForIdle()
     }
 
     private fun verifyCountrySearch() {
-        scrollToAndVerify(COUNTRY)
-        onView(withText(COUNTRY)).perform(click())
-        onView(allOf(isAssignableFrom(EditText::class.java), isDescendantOfA(withId(R.id.customPreferenceSearchText))))
-            .perform(typeText(MATCHING_COUNTRY))
+        composeTestRule.scrollToAndVerify(COUNTRY)
+        composeTestRule.onNodeWithText(COUNTRY).performClick()
+        composeTestRule.onNode(hasSetTextAction()).performTextInput(MATCHING_COUNTRY)
         closeSoftKeyboard()
-        onView(countryRow(MATCHING_COUNTRY)).check(matches(isDisplayed()))
-        onView(withId(android.R.id.list)).check(matches(hasChildCount(1)))
+        composeTestRule.onNode(isSelectable() and hasText(MATCHING_COUNTRY)).assertIsDisplayed()
+        assertThat(composeTestRule.onAllNodes(isSelectable() and !inDrawer).fetchSemanticsNodes()).hasSize(1)
         pressBack()
     }
-
-    private fun countryRow(name: String) = allOf(withText(name), isDescendantOfA(withId(android.R.id.list)))
 }

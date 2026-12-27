@@ -22,6 +22,8 @@ import com.vrem.wifianalyzer.settings.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -29,23 +31,26 @@ import kotlin.time.Duration.Companion.seconds
 private val DELAY_INITIAL = 1.milliseconds
 
 @OpenClass
-internal class PeriodicScan(
+class PeriodicScan(
     private val scanner: ScannerService,
     private val coroutineScope: CoroutineScope,
     private val settings: Settings,
 ) {
     private var job: Job? = null
+    private val runningState = MutableStateFlow(false)
 
-    internal val running: Boolean get() = job?.isActive == true
+    fun running(): StateFlow<Boolean> = runningState
 
     fun stop() {
         job?.cancel()
         job = null
+        runningState.value = false
     }
 
     fun start() {
         stop()
         job = scanLoop()
+        runningState.value = true
     }
 
     private fun scanLoop(): Job =

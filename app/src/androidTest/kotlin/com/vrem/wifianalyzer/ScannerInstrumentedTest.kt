@@ -17,37 +17,35 @@
  */
 package com.vrem.wifianalyzer
 
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import com.vrem.wifianalyzer.R.id.action_scanner
-import org.hamcrest.Matchers.allOf
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 
-private const val PAUSE = "Pause"
-private const val PLAY = "Play"
-
-internal class ScannerInstrumentedTest : Runnable {
+class ScannerInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
         verifyPauseResumeToggle()
         verifyPausedStateHolds()
     }
 
     private fun verifyPauseResumeToggle() {
-        onView(withId(action_scanner)).check(matches(withContentDescription(PAUSE)))
-        onView(allOf(withId(action_scanner), isDisplayed())).perform(click())
-        onView(withId(action_scanner)).check(matches(withContentDescription(PLAY)))
-        onView(allOf(withId(action_scanner), isDisplayed())).perform(click())
-        onView(withId(action_scanner)).check(matches(withContentDescription(PAUSE)))
+        toggle(PAUSE, PLAY)
+        toggle(PLAY, PAUSE)
     }
 
     private fun verifyPausedStateHolds() {
-        onView(allOf(withId(action_scanner), isDisplayed())).perform(click())
-        onView(withId(action_scanner)).check(matches(withContentDescription(PLAY)))
+        toggle(PAUSE, PLAY)
         pauseShort()
-        onView(allOf(withId(action_scanner), isDisplayed())).perform(click())
-        onView(withId(action_scanner)).check(matches(withContentDescription(PAUSE)))
+        toggle(PLAY, PAUSE)
+    }
+
+    private fun toggle(
+        from: String,
+        to: String,
+    ) {
+        composeTestRule.onNodeWithContentDescription(from).assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithContentDescription(to).assertIsDisplayed()
     }
 }

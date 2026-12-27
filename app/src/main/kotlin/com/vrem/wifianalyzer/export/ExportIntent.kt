@@ -15,30 +15,30 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
 package com.vrem.wifianalyzer.export
 
+import android.content.ClipDescription
 import android.content.Intent
 import com.vrem.annotation.OpenClass
 
 @OpenClass
 class ExportIntent {
-    internal fun intent(
+    fun intent(
         title: String,
         data: String,
     ): Intent {
         val intentSend = intentSend()
         intentSend.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        intentSend.type = "text/plain"
+        intentSend.type = ClipDescription.MIMETYPE_TEXT_PLAIN
         intentSend.putExtra(Intent.EXTRA_TITLE, title)
         intentSend.putExtra(Intent.EXTRA_SUBJECT, title)
         intentSend.putExtra(Intent.EXTRA_TEXT, data)
         return intentChooser(intentSend, title)
     }
 
-    internal fun intentSend(): Intent = Intent(Intent.ACTION_SEND)
+    fun intentSend(): Intent = Intent(Intent.ACTION_SEND)
 
-    internal fun intentChooser(
+    fun intentChooser(
         intent: Intent,
         title: String,
     ): Intent = Intent.createChooser(intent, title)

@@ -17,29 +17,24 @@
  */
 package com.vrem.wifianalyzer.wifi.scanner
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.vrem.wifianalyzer.Configuration
-import com.vrem.wifianalyzer.MainActivity
-import com.vrem.wifianalyzer.MainContext
+import android.app.Activity
 import com.vrem.wifianalyzer.permission.PermissionService
 import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
 import com.vrem.wifianalyzer.wifi.model.WiFiData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 
 interface ScannerService {
     fun update()
 
     fun wiFiData(): StateFlow<WiFiData>
 
+    fun wiFiDataPublished(): StateFlow<Boolean>
+
     fun pause()
 
-    fun running(): Boolean
+    fun running(): StateFlow<Boolean>
 
     fun resume()
 
@@ -49,27 +44,17 @@ interface ScannerService {
 }
 
 fun makeScannerService(
-    mainActivity: MainActivity,
+    activity: Activity,
     wiFiManagerWrapper: WiFiManagerWrapper,
     permissionService: PermissionService,
     coroutineScope: CoroutineScope,
     settings: Settings,
-    configuration: Configuration,
 ): ScannerService {
-    val cache = Cache(settings, configuration)
+    val cache = Cache(settings)
     val transformer = Transformer(cache)
     val scanner = Scanner(wiFiManagerWrapper, settings, permissionService, transformer)
     scanner.periodicScan = PeriodicScan(scanner, coroutineScope, settings)
     scanner.scannerCallback = ScannerCallback(wiFiManagerWrapper, cache)
-    scanner.scanResultsReceiver = ScanResultsReceiver(mainActivity, scanner.scannerCallback)
+    scanner.scanResultsReceiver = ScanResultsReceiver(activity, scanner.scannerCallback)
     return scanner
-}
-
-fun LifecycleOwner.collectWiFiData(update: (WiFiData) -> Unit) {
-    val wiFiData = MainContext.INSTANCE.scannerService.wiFiData()
-    lifecycleScope.launch {
-        repeatOnLifecycle(Lifecycle.State.STARTED) {
-            wiFiData.collect(update)
-        }
-    }
 }

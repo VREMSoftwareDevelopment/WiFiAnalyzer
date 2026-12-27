@@ -17,21 +17,22 @@
  */
 package com.vrem.wifianalyzer
 
-import android.widget.ListView
-import androidx.test.espresso.Espresso.onView
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.espresso.Espresso.pressBack
-import androidx.test.espresso.action.ViewActions.clearText
-import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
-import androidx.test.espresso.action.ViewActions.replaceText
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withHint
-import androidx.test.espresso.matcher.ViewMatchers.withId
+import com.vrem.wifianalyzer.vendor.VENDOR_ROW
 import org.assertj.core.api.Assertions.assertThat
 
-internal class VendorInstrumentedTest : Runnable {
+class VendorInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
-        selectMenuItem(R.id.nav_drawer_vendors, "Vendors")
+        composeTestRule.selectMenuItem("Vendors")
         verifySearchField()
         val totalCount = getListCount()
         verifySearch(totalCount)
@@ -40,11 +41,12 @@ internal class VendorInstrumentedTest : Runnable {
     }
 
     private fun verifySearchField() {
-        onView(withId(R.id.vendorSearchText)).check(matches(isDisplayed()))
+        composeTestRule.onNode(hasSetTextAction()).assertIsDisplayed()
     }
 
     private fun verifySearch(totalCount: Int) {
-        onView(withHint("00:0C:41 CISCO")).perform(replaceText("CISCO"), closeSoftKeyboard())
+        composeTestRule.onNode(hasSetTextAction()).performTextReplacement("CISCO")
+        closeSoftKeyboard()
         pauseShort()
         val filteredCount = getListCount()
         assertThat(filteredCount)
@@ -53,7 +55,8 @@ internal class VendorInstrumentedTest : Runnable {
     }
 
     private fun verifyClearSearch(totalCount: Int) {
-        onView(withHint("00:0C:41 CISCO")).perform(clearText())
+        composeTestRule.onNode(hasSetTextAction()).performTextClearance()
+        closeSoftKeyboard()
         pauseShort()
         val restoredCount = getListCount()
         assertThat(restoredCount)
@@ -61,11 +64,5 @@ internal class VendorInstrumentedTest : Runnable {
             .isEqualTo(totalCount)
     }
 
-    private fun getListCount(): Int {
-        var count = 0
-        onView(withId(android.R.id.list)).check { view, _ ->
-            count = (view as ListView).adapter.count
-        }
-        return count
-    }
+    private fun getListCount(): Int = composeTestRule.onAllNodesWithTag(VENDOR_ROW).fetchSemanticsNodes().size
 }

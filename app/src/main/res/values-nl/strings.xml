@@ -44,8 +44,8 @@
     <string name="channel_rating_best_alternative">"%1$s, probeer alternatieve wifi-band %2$s"</string>
     <string name="channel_rating_best_none">"Geen"</string>
     <string name="channel_rating_heading_count">"Aantal toegangspunten"</string>
-    <string name="channel_rating_heading_number">"Kanaalnummer"</string>
-    <string name="channel_rating_heading_rating">"Kanaalbeoordeling"</string>
+    <string name="channel_rating_heading_number">"Kanaal"</string>
+    <string name="channel_rating_heading_rating">"Beoordeling"</string>
     <string name="channel_short_name">"Kan."</string>
     <string name="connection_view_compact">"Compact"</string>
     <string name="connection_view_complete">"Compleet"</string>
@@ -73,18 +73,20 @@
     <string name="keep_screen_on_title">"Scherm aan houden"</string>
     <string name="language_system_default">"Systeemstandaard"</string>
     <string name="language_title">"Taal"</string>
-    <string name="location_msg">"Deze app kan je precieze locatie opvragen bij de locatieservices terwijl de app wordt gebruikt. De app kan de locatie alleen opvragen als de locatieservices voor je apparaat zijn ingeschakeld. Hierdoor kan het batterijgebruik toenemen."</string>
-    <string name="navigation_drawer_close">"Sluit navigatiepaneel"</string>
+    <string name="location_msg">"Deze app kan je precieze locatie opvragen bij de locatieservices terwijl de app wordt gebruikt. De app kan de locatie alleen opvragen als de locatieservices voor je apparaat aanstaan. Hierdoor kan het batterijgebruik toenemen."</string>
+    <string name="location_turn_on">"Locatie inschakelen"</string>
     <string name="navigation_drawer_open">"Open navigatiepaneel"</string>
     <string name="no_data">"Geen gegevens"</string>
     <string name="no_data_msg">"Bezoek de rubriek veelgestelde vragen op onze website."</string>
     <string name="permission_msg">"Vanaf Android Marshmallow zijn locatiepermissies benodigd voor een wifi-scan. Er zal je worden gevraagd om locatie-diensten/-permissies in te schakelen. Aangezien deze app geen internettoegang vereist kun je er zeker van zijn dat deze app je locatie niet kan verzenden!"</string>
+    <string name="reset_confirmation_title">"Alle instellingen resetten?"</string>
     <string name="reset_title">"Resetten"</string>
     <string name="scan_speed_summary">"%s seconden tussen elke scan"</string>
     <string name="scan_speed_title">"Scan-interval"</string>
     <string name="scanner_message">"Scannen &#8230;"</string>
     <string name="scanner_pause">"Pauzeer"</string>
     <string name="scanner_play">"Hervat"</string>
+    <string name="search_clear">"Zoekopdracht wissen"</string>
     <string name="security_none">"Geen"</string>
     <string name="sort_by_channel">"Kanaal"</string>
     <string name="sort_by_signal_strength">"Signaalsterkte"</string>
@@ -98,4 +100,5 @@
     <string name="wifi_off_on_exit_title">"Wifi uitsch. bij afsluiten"</string>
     <string name="wifi_throttling_off">"Wifi-scanbeperking is uitgeschakeld"</string>
     <string name="wifi_throttling_on">"Wifi-scanbeperking is ingeschakeld"</string>
+    <string name="wifi_turn_on">"Wifi inschakelen"</string>
 </resources>

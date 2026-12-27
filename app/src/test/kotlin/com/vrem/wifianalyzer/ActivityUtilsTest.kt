@@ -17,14 +17,13 @@
  */
 package com.vrem.wifianalyzer
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
-import android.view.View
 import android.view.Window
 import android.view.WindowManager
-import androidx.appcompat.app.ActionBar
-import androidx.appcompat.widget.Toolbar
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vrem.wifianalyzer.settings.Settings
 import org.assertj.core.api.Assertions.assertThat
@@ -32,7 +31,9 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doNothing
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
@@ -43,49 +44,26 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class ActivityUtilsTest {
     private val window: Window = mock()
-    private val actionBar: ActionBar = mock()
-    private val toolbar: Toolbar = mock()
     private val intent: Intent = mock()
     private val intentArgumentCaptor = argumentCaptor<Intent>()
-    private val mainActivity: MainActivity = mock()
+    private val activity: Activity = mock()
     private val settings: Settings = mock()
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(mainActivity)
-        verifyNoMoreInteractions(toolbar)
-        verifyNoMoreInteractions(actionBar)
-        verifyNoMoreInteractions(window)
-        verifyNoMoreInteractions(settings)
-        verifyNoMoreInteractions(intent)
-    }
-
-    @Test
-    fun setupToolbar() {
-        // Arrange
-        doReturn(toolbar).whenever(mainActivity).findViewById<View>(R.id.toolbar)
-        doReturn(actionBar).whenever(mainActivity).supportActionBar
-        // Act
-        val actual = mainActivity.setupToolbar()
-        // Assert
-        assertThat(actual).isEqualTo(toolbar)
-        verify(mainActivity).findViewById<View>(R.id.toolbar)
-        verify(mainActivity).supportActionBar
-        verify(mainActivity).setSupportActionBar(toolbar)
-        verify(actionBar).setHomeButtonEnabled(true)
-        verify(actionBar).setDisplayHomeAsUpEnabled(true)
+        verifyNoMoreInteractions(activity, window, settings, intent)
     }
 
     @Test
     fun keepScreenOnSwitchOn() {
         // Arrange
         doReturn(true).whenever(settings).keepScreenOn()
-        doReturn(window).whenever(mainActivity).window
+        doReturn(window).whenever(activity).window
         // Act
-        mainActivity.keepScreenOn(settings)
+        activity.keepScreenOn(settings)
         // Assert
         verify(settings).keepScreenOn()
-        verify(mainActivity).window
+        verify(activity).window
         verify(window).addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -93,21 +71,36 @@ class ActivityUtilsTest {
     fun keepScreenOnSwitchOff() {
         // Arrange
         doReturn(false).whenever(settings).keepScreenOn()
-        doReturn(window).whenever(mainActivity).window
+        doReturn(window).whenever(activity).window
         // Act
-        mainActivity.keepScreenOn(settings)
+        activity.keepScreenOn(settings)
         // Assert
         verify(settings).keepScreenOn()
-        verify(mainActivity).window
+        verify(activity).window
         verify(window).clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     @Test
     fun startLocationSettings() {
+        // Arrange
+        doNothing().whenever(activity).startActivity(intentArgumentCaptor.capture())
         // Act
-        mainActivity.startLocationSettings()
+        activity.startLocationSettings()
         // Assert
-        verify(mainActivity).startActivity(intentArgumentCaptor.capture())
-        assertThat(intentArgumentCaptor.firstValue.action).isEqualTo(ACTION_LOCATION_SOURCE_SETTINGS)
+        val firstValue = intentArgumentCaptor.firstValue
+        assertThat(firstValue.action).isEqualTo(ACTION_LOCATION_SOURCE_SETTINGS)
+        verify(activity).startActivity(firstValue)
+    }
+
+    @Test
+    fun startLocationSettingsWithoutLocationSettingsActivity() {
+        // Arrange
+        doThrow(ActivityNotFoundException()).whenever(activity).startActivity(intentArgumentCaptor.capture())
+        // Act
+        activity.startLocationSettings()
+        // Assert
+        val firstValue = intentArgumentCaptor.firstValue
+        assertThat(firstValue.action).isEqualTo(ACTION_LOCATION_SOURCE_SETTINGS)
+        verify(activity).startActivity(firstValue)
     }
 }

@@ -18,9 +18,6 @@
   -->
 
 <resources>
-    <bool name="cache_off_default" translatable="false">false</bool>
-    <bool name="keep_screen_on_default" translatable="false">false</bool>
-    <bool name="wifi_off_on_exit_default" translatable="false">false</bool>
     <string name="about_contributor_title">"Contributors"</string>
     <string name="about_description_text">"Optimize your Wi-Fi network, by checking Wi-Fi network status, signal strength and identifying crowded channels using an open-source WiFiAnalyzer for Android"</string>
     <string name="about_description_title">"Description:"</string>
@@ -34,7 +31,8 @@
     <string name="about_library_graph" translatable="false">"Vico"</string>
     <string name="about_library_graph_url" translatable="false">"https://github.com/patrykandpatrick/vico"</string>
     <string name="about_library_material" translatable="false">"Material Design Icons"</string>
-    <string name="about_library_material_url" translatable="false">"https://design.google.com/icons"</string>
+    <string name="about_library_material_url" translatable="false">"https://fonts.google.com/icons"</string>
+    <string name="about_library_toolchain" translatable="false">"Kotlin, AndroidX, Jetpack Compose, Material Components"</string>
     <string name="about_license_title">"License:"</string>
     <string name="about_privacy_policy">"Privacy Policy:"</string>
     <string name="about_privacy_policy_url" translatable="false">"https://vremsoftwaredevelopment.github.io/WiFiAnalyzer/#privacy-policy"</string>
@@ -52,7 +50,6 @@
     <string name="al_url" translatable="false">"http://www.apache.org/licenses/LICENSE-2.0"</string>
     <string name="ap_view_compact">"Compact"</string>
     <string name="ap_view_complete">"Complete"</string>
-    <string name="ap_view_default" translatable="false">"0"</string>
     <string name="ap_view_key" translatable="false">"view"</string>
     <string name="ap_view_summary" translatable="false">"%s"</string>
     <string name="ap_view_title">"Access Point Display"</string>
@@ -61,6 +58,7 @@
     <string name="app_full_name" translatable="false">"WiFiAnalyzer (open-source)"</string>
     <string name="app_name" translatable="false">"WiFiAnalyzer"</string>
     <string name="app_url" translatable="false">"https://vremsoftwaredevelopment.github.io/WiFiAnalyzer"</string>
+    <string name="cache_available_key" translatable="false">"cache_available"</string>
     <string name="cache_off_key" translatable="false">"cache_off"</string>
     <string name="cache_off_title" translatable="false">"Cache off"</string>
     <string name="channel_from_to" translatable="false">"->"</string>
@@ -68,12 +66,11 @@
     <string name="channel_rating_best_alternative">"%1$s, try alternative Wi-Fi Band %2$s"</string>
     <string name="channel_rating_best_none">"None"</string>
     <string name="channel_rating_heading_count">"Access Point Count"</string>
-    <string name="channel_rating_heading_number">"Channel Number"</string>
-    <string name="channel_rating_heading_rating">"Channel Rating"</string>
+    <string name="channel_rating_heading_number">"Channel"</string>
+    <string name="channel_rating_heading_rating">"Rating"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Compact"</string>
     <string name="connection_view_complete">"Complete"</string>
-    <string name="connection_view_default" translatable="false">"1"</string>
     <string name="connection_view_hide">"Hide"</string>
     <string name="connection_view_key" translatable="false">"connection"</string>
     <string name="connection_view_summary" translatable="false">"%s"</string>
@@ -82,7 +79,6 @@
     <string name="country_code_summary" translatable="false">"%s"</string>
     <string name="country_code_title">"Country"</string>
     <string name="current_connection">"Current connection"</string>
-    <string name="experimental_key" translatable="false">"experimental_key"</string>
     <string name="experimental_title" translatable="false">"Experimental"</string>
     <string name="export_not_available">"Export not available"</string>
     <string name="fast_roaming_k" translatable="false">"802.11k"</string>
@@ -106,13 +102,11 @@
     <string name="gpl_url" translatable="false">"http://www.gnu.org/licenses/gpl-3.0.html"</string>
     <string name="graph_axis_y">"Signal Strength (dBm)"</string>
     <string name="graph_channel_axis_x">"Wi-Fi Channels"</string>
-    <string name="graph_maximum_y_default" translatable="false">"2"</string>
     <string name="graph_maximum_y_key" translatable="false">"graph_maximum_y"</string>
     <string name="graph_maximum_y_summary" translatable="false">"%s"</string>
     <string name="graph_maximum_y_title">"Graph Maximum Signal Strength"</string>
     <string name="graph_time_axis_x">"Scan Count"</string>
     <string name="group_by_channel">"Channel"</string>
-    <string name="group_by_default" translatable="false">"0"</string>
     <string name="group_by_key" translatable="false">"group_by"</string>
     <string name="group_by_none">"None"</string>
     <string name="group_by_ssid" translatable="false">"SSID"</string>
@@ -126,22 +120,22 @@
     <string name="language_system_default">"System default"</string>
     <string name="language_title">"Language"</string>
     <string name="location_msg">"This app can get your precise location from location services while the app is in use. Location services for your device must be turned on for the app to get location. This may increase battery usage."</string>
+    <string name="location_turn_on">"Turn on location"</string>
     <string name="mc_flag" translatable="false">"802.11mc"</string>
-    <string name="navigation_drawer_close">"Close navigation drawer"</string>
     <string name="navigation_drawer_open">"Open navigation drawer"</string>
     <string name="no_data">"No Data"</string>
-    <string name="no_data_msg">"Please visit frequently ask questions section on our website."</string>
+    <string name="no_data_msg">"Please visit the frequently asked questions section on our website."</string>
     <string name="no_data_url" translatable="false">"https://vremsoftwaredevelopment.github.io/WiFiAnalyzer/#faq"</string>
     <string name="permission_msg">"As of Android Marshmallow, location permissions are required to perform a Wi-Fi scan. You will be prompted to enable location services/permissions. Since this app does not require internet access, you can be confident that this app cannot transmit your location!"</string>
-    <string name="reset_key" translatable="false">"reset"</string>
+    <string name="reset_confirmation_title">"Reset all settings?"</string>
     <string name="reset_title">"Reset"</string>
-    <string name="scan_speed_default" translatable="false">"5"</string>
     <string name="scan_speed_key" translatable="false">"scan_speed"</string>
     <string name="scan_speed_summary">"%s seconds between each scan"</string>
     <string name="scan_speed_title">"Scan Interval"</string>
     <string name="scanner_message">"Scanning &#8230;"</string>
     <string name="scanner_pause">"Pause"</string>
     <string name="scanner_play">"Play"</string>
+    <string name="search_clear">"Clear query"</string>
     <string name="security_none">"None"</string>
     <string name="security_type_dpp" translatable="false">"DPP"</string>
     <string name="security_type_eap" translatable="false">"EAP"</string>
@@ -165,7 +159,6 @@
     <string name="security_wps" translatable="false">"WPS"</string>
     <string name="selected_menu_key" translatable="false">"selected_menu"</string>
     <string name="sort_by_channel">"Channel"</string>
-    <string name="sort_by_default" translatable="false">"0"</string>
     <string name="sort_by_key" translatable="false">"sort_by"</string>
     <string name="sort_by_signal_strength">"Signal Strength"</string>
     <string name="sort_by_ssid" translatable="false">"SSID"</string>
@@ -173,7 +166,6 @@
     <string name="sort_by_title">"Sort Access Points By"</string>
     <string name="theme_black">"Black"</string>
     <string name="theme_dark">"Dark"</string>
-    <string name="theme_default" translatable="false">"0"</string>
     <string name="theme_key" translatable="false">"theme"</string>
     <string name="theme_light">"Light"</string>
     <string name="theme_summary" translatable="false">"%s"</string>
@@ -185,7 +177,6 @@
     <string name="wifi_band_5ghz" translatable="false">"5 GHz"</string>
     <string name="wifi_band_6ghz" translatable="false">"6 GHz"</string>
     <string name="wifi_band_key" translatable="false">"wifi_band"</string>
-    <string name="wifi_band_title" translatable="false">"2.4/5/6 GHz"</string>
     <string name="wifi_channels_list_url" translatable="false">"https://en.wikipedia.org/wiki/List_of_WLAN_channels"</string>
     <string name="wifi_off_on_exit_key" translatable="false">"wifi_off_on_exit"</string>
     <string name="wifi_off_on_exit_title">"Wi-Fi off on Exit"</string>
@@ -202,6 +193,7 @@
     <string name="wifi_standard_value_n" translatable="false">"4"</string>
     <string name="wifi_throttling_off">"Wi-Fi scan throttling is disabled"</string>
     <string name="wifi_throttling_on">"Wi-Fi scan throttling is enabled"</string>
+    <string name="wifi_turn_on">"Turn on Wi-Fi"</string>
     <string name="wifi_width_20mhz" translatable="false">"20 MHz"</string>
     <string name="wifi_width_40mhz" translatable="false">"40 MHz"</string>
     <string name="wifi_width_80mhz" translatable="false">"80 MHz"</string>

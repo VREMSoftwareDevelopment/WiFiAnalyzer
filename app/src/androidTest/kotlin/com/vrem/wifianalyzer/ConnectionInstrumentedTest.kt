@@ -17,34 +17,37 @@
  */
 package com.vrem.wifianalyzer
 
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
-import org.hamcrest.Matchers
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.performClick
 
-internal class ConnectionInstrumentedTest : Runnable {
+class ConnectionInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
-        verifyCurrentConnection()
+        composeTestRule.verifyCurrentConnectionDisplayed()
         verifyIpAddressDisplayed()
         verifyConnectionPopup()
     }
 
-    private fun verifyCurrentConnection() {
-        onView(withId(R.id.connection)).check(matches(isDisplayed()))
-        onView(withText("Current connection")).check(matches(isDisplayed()))
-    }
-
     private fun verifyIpAddressDisplayed() {
-        val ipv4Pattern = "\\b(?:[0-9]{1,3}\\.){3}[0-9]{1,3}\\b"
-        onView(withText(Matchers.matchesPattern(ipv4Pattern))).check(matches(isDisplayed()))
+        val ipv4Pattern = Regex("\\b(?:[0-9]{1,3}\\.){3}[0-9]{1,3}\\b")
+        composeTestRule.onNode(hasTextMatching(ipv4Pattern)).assertIsDisplayed()
     }
 
     private fun verifyConnectionPopup() {
-        onView(withId(R.id.connection)).perform(click())
-        pauseShort()
-        dismissPopup()
+        composeTestRule.onNode(hasClickAction() and hasAnySibling(hasText(CURRENT_CONNECTION))).performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.dismissPopup()
     }
+
+    private fun hasTextMatching(regex: Regex): SemanticsMatcher =
+        SemanticsMatcher("Text matches $regex") { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { listOf() }.any { regex.matches(it.text) }
+        }
 }

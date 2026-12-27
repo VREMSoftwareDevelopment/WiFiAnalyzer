@@ -17,7 +17,7 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import com.patrykandpatrick.vico.views.cartesian.CartesianMeasuringContext
+import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -29,9 +29,9 @@ class SignalYAxisFormatterTest {
 
     @Test
     fun yAxis() {
-        assertThat(format(MIN_Y.toDouble())).isEqualTo("-100")
-        assertThat(format(MIN_Y + 1.toDouble())).isEqualTo("-99")
-        assertThat(format(MAX_Y.toDouble())).isEqualTo("0")
-        assertThat(format(MAX_Y + 1.toDouble())).isEqualTo("1")
+        assertThat(format(-100.0)).isEqualTo("-100")
+        assertThat(format(-99.0)).isEqualTo("-99")
+        assertThat(format(0.0)).isEqualTo("0")
+        assertThat(format(1.0)).isEqualTo("1")
     }
 }

@@ -17,8 +17,9 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import com.patrykandpatrick.vico.views.cartesian.data.LineCartesianLayerDrawingModel
-import com.patrykandpatrick.vico.views.common.data.CartesianLayerDrawingModelInterpolator
+import androidx.compose.ui.util.lerp
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerDrawingModelInterpolator
+import com.patrykandpatrick.vico.compose.cartesian.data.LineCartesianLayerDrawingModel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -59,7 +60,11 @@ class SnapshotLineDrawingModelInterpolator :
                         transformation.transform(fraction)?.let { entry -> x to entry }
                     }.toMap()
             }
-        return newModel.transform(entries, current.oldModel, fraction) as LineCartesianLayerDrawingModel
+        return LineCartesianLayerDrawingModel(
+            entries,
+            newModel.seriesKeys,
+            lerp(current.oldModel?.opacity ?: 0f, newModel.opacity, fraction),
+        )
     }
 
     private class Snapshot(
@@ -73,6 +78,6 @@ class SnapshotLineDrawingModelInterpolator :
         val new: LineCartesianLayerDrawingModel.Entry?,
     ) {
         fun transform(fraction: Float): LineCartesianLayerDrawingModel.Entry? =
-            new?.transform(old, fraction) as LineCartesianLayerDrawingModel.Entry?
+            new?.let { LineCartesianLayerDrawingModel.Entry(lerp(old?.y ?: 0f, it.y, fraction)) }
     }
 }

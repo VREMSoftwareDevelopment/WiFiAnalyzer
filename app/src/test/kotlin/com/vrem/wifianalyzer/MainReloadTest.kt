@@ -18,12 +18,12 @@
 package com.vrem.wifianalyzer
 
 import com.vrem.wifianalyzer.settings.ThemeStyle
-import com.vrem.wifianalyzer.wifi.accesspoint.ConnectionViewType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.atLeastOnce
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
@@ -34,15 +34,13 @@ class MainReloadTest {
 
     @Before
     fun setUp() {
-        whenever(settings.themeStyle()).thenReturn(ThemeStyle.DARK)
-        whenever(settings.connectionViewType()).thenReturn(ConnectionViewType.COMPLETE)
+        doReturn(ThemeStyle.DARK).whenever(settings).themeStyle()
         fixture = MainReload(settings)
     }
 
     @After
     fun tearDown() {
         verify(settings, atLeastOnce()).themeStyle()
-        verify(settings, atLeastOnce()).connectionViewType()
         verifyNoMoreInteractions(settings)
         MainContextHelper.INSTANCE.restore()
     }
@@ -60,32 +58,11 @@ class MainReloadTest {
     fun shouldReloadWithThemeChange() {
         // Arrange
         val expected = ThemeStyle.LIGHT
-        whenever(settings.themeStyle()).thenReturn(expected)
+        doReturn(expected).whenever(settings).themeStyle()
         // Act
         val actual = fixture.shouldReload(settings)
         // Assert
         assertThat(actual).isTrue
         assertThat(fixture.themeStyle).isEqualTo(expected)
-    }
-
-    @Test
-    fun shouldNotReloadWithNoConnectionViewTypeChanges() {
-        // Act
-        val actual = fixture.shouldReload(settings)
-        // Assert
-        assertThat(actual).isFalse
-        assertThat(fixture.connectionViewType).isEqualTo(ConnectionViewType.COMPLETE)
-    }
-
-    @Test
-    fun shouldReloadWithConnectionViewTypeChange() {
-        // Arrange
-        val expected = ConnectionViewType.COMPACT
-        whenever(settings.connectionViewType()).thenReturn(expected)
-        // Act
-        val actual = fixture.shouldReload(settings)
-        // Assert
-        assertThat(actual).isTrue
-        assertThat(fixture.connectionViewType).isEqualTo(expected)
     }
 }

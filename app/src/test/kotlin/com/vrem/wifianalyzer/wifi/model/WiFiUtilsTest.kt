@@ -56,7 +56,7 @@ class WiFiUtilsTest {
 
     @Test
     fun convertIpAddress() {
-        assertThat(convertIpV4Address(123456789)).isEqualTo("21.205.91.7")
+        assertThat(convertIpV4Address(167903424)).isEqualTo("192.0.2.10")
         assertThat(convertIpV4Address(1)).isEqualTo("1.0.0.0")
         assertThat(convertIpV4Address(0)).isEmpty()
         assertThat(convertIpV4Address(-1)).isEmpty()

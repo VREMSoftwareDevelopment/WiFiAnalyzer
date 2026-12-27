@@ -20,17 +20,21 @@ package com.vrem.wifianalyzer.wifi.timegraph
 import com.vrem.annotation.OpenClass
 import com.vrem.wifianalyzer.wifi.graphutils.DataPoint
 import com.vrem.wifianalyzer.wifi.graphutils.GraphWrapper
-import com.vrem.wifianalyzer.wifi.graphutils.MAX_SCAN_COUNT
+import com.vrem.wifianalyzer.wifi.graphutils.PLACEHOLDER_DETAIL
+import com.vrem.wifianalyzer.wifi.graphutils.offChartPoint
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 
+const val MAX_SCAN_COUNT = 200
+
 @OpenClass
-internal class DataManager(
+class DataManager(
     private val timeGraphCache: TimeGraphCache = TimeGraphCache(),
 ) {
     var scanCount = 0
     var xValue = 0
 
     fun reset(graphWrapper: GraphWrapper) {
+        graphWrapper.updateSeries(PLACEHOLDER_DETAIL, emptyList(), false)
         graphWrapper.reset()
         timeGraphCache.reset()
         scanCount = 0
@@ -45,6 +49,7 @@ internal class DataManager(
         val inOrder = wiFiDetails.toSet()
         inOrder.forEach { addData(graphWrapper, it, levelMax) }
         adjustData(graphWrapper, inOrder)
+        graphWrapper.appendToSeries(PLACEHOLDER_DETAIL, offChartPoint(xValue), scanCount, false)
         graphWrapper.flushData()
         xValue++
         if (scanCount < MAX_SCAN_COUNT) {
@@ -59,7 +64,10 @@ internal class DataManager(
     ) {
         graphWrapper
             .differenceSeries(wiFiDetails)
-            .forEach { timeGraphCache.add(it) }
+            .forEach {
+                graphWrapper.appendPoint(it, offChartPoint(xValue), scanCount)
+                timeGraphCache.add(it)
+            }
         timeGraphCache.clear()
     }
 

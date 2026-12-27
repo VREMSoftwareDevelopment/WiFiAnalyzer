@@ -17,6 +17,7 @@
  */
 package com.vrem.wifianalyzer.wifi.predicate
 
+import com.vrem.wifianalyzer.wifi.model.Predicate
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test

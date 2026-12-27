@@ -18,16 +18,12 @@
 package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.os.Build
-import android.view.View
+import androidx.compose.ui.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.CartesianChart
-import com.patrykandpatrick.vico.views.cartesian.CartesianChartView
-import com.patrykandpatrick.vico.views.cartesian.ScrollHandler
-import com.patrykandpatrick.vico.views.cartesian.ZoomHandler
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
+import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.RobolectricUtil
-import com.vrem.wifianalyzer.SIZE_MAX
-import com.vrem.wifianalyzer.SIZE_MIN
 import com.vrem.wifianalyzer.settings.ThemeStyle
 import com.vrem.wifianalyzer.wifi.model.WiFiAdditional
 import com.vrem.wifianalyzer.wifi.model.WiFiConnection
@@ -36,6 +32,7 @@ import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import kotlinx.coroutines.isActive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.doReturn
@@ -55,11 +52,15 @@ import java.util.AbstractMap.SimpleEntry
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class GraphWrapperTest {
     private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
-    private val chartView: CartesianChartView = mock()
+    private val graphAxes = GraphBuilder(ThemeStyle.DARK, R.string.graph_time_axis_x).build()
+    private val marker = createMarker()
+    private val markerVisibilityListener = MarkerVisibilityListenerWrapper {}
+    private val markerController = MarkerControllerWrapper(0f) {}
     private val seriesCache: SeriesCache = mock()
     private val seriesLabel: SeriesLabel = mock()
+    private val markerInteraction: MarkerInteraction = mock()
     private val chartUpdater: ChartUpdater = mock()
-    private val chart: CartesianChart = mock()
+    private val lineLayer = LineCartesianLayer(LineCartesianLayer.LineProvider.series())
     private val graphColors = GraphColors()
     private val seriesData = SeriesData()
     private val dataPoint = DataPoint(1, 2)
@@ -68,31 +69,50 @@ class GraphWrapperTest {
     private val graphViewport =
         GraphViewport(
             rangeProvider = rangeProvider,
-            scrollHandler = ScrollHandler(),
             placeholderDataPoints = emptyList(),
         )
-    private val fixture =
-        GraphWrapper(
-            graphViewport,
-            chartView,
-            seriesLabel,
-            seriesCache,
-            graphColors,
-            chartUpdater,
-        )
+    private lateinit var fixture: GraphWrapper
+
+    @Before
+    fun setUp() {
+        doReturn(marker).whenever(markerInteraction).marker
+        doReturn(markerVisibilityListener).whenever(markerInteraction).markerVisibilityListener
+        doReturn(markerController).whenever(markerInteraction).markerController
+        fixture =
+            GraphWrapper(
+                graphViewport,
+                graphAxes,
+                seriesLabel,
+                seriesCache,
+                graphColors,
+                markerInteraction,
+                chartUpdater,
+            )
+    }
 
     @After
     fun tearDown() {
-        verify(chartView).modelProducer = fixture.modelProducer
-        verify(chartView).scrollHandler = graphViewport.scrollHandler
-        verify(chartView).zoomHandler = any<ZoomHandler>()
+        verify(markerInteraction).marker
+        verify(markerInteraction).markerVisibilityListener
+        verify(markerInteraction).markerController
         verifyNoMoreInteractions(
-            chartView,
             seriesCache,
             seriesLabel,
+            markerInteraction,
             chartUpdater,
-            chart,
         )
+    }
+
+    @Test
+    fun graphChartCombinesAxesMarkerAndSeriesLabel() {
+        // Act
+        val actual = fixture.graphChart
+        // Assert
+        assertThat(actual.axes).isSameAs(graphAxes)
+        assertThat(actual.marker).isSameAs(marker)
+        assertThat(actual.markerVisibilityListener).isSameAs(markerVisibilityListener)
+        assertThat(actual.markerController).isSameAs(markerController)
+        assertThat(actual.decorations).containsExactly(seriesLabel)
     }
 
     @Test
@@ -112,7 +132,7 @@ class GraphWrapperTest {
         verify(seriesCache).remove(difference)
         verify(seriesCache).populatedEntries()
         verify(chartUpdater).resetStyles()
-        verify(chartUpdater).syncPointMap(populatedEntries)
+        verify(markerInteraction).updatePointMap(populatedEntries)
     }
 
     @Test
@@ -210,36 +230,43 @@ class GraphWrapperTest {
     }
 
     @Test
-    fun show() {
+    fun appendPointWhenSeriesDoesNotExistsDoesNotUpdateSeries() {
+        // Arrange
+        doReturn(null).whenever(seriesCache)[wiFiDetail]
         // Act
-        fixture.show()
+        val actual = fixture.appendPoint(wiFiDetail, dataPoint, 10)
         // Assert
-        verify(chartView).visibility = View.VISIBLE
+        assertThat(actual).isFalse
+        verify(seriesCache)[wiFiDetail]
     }
 
     @Test
-    fun gone() {
+    fun appendPointKeepsSeriesStyle() {
+        // Arrange
+        val graphColor = GraphColor(1, 2)
+        val existingData = SeriesData(listOf(DataPoint(0, -40)), graphColor, connected = true, drawBackground = true)
+        doReturn(existingData).whenever(seriesCache)[wiFiDetail]
         // Act
-        fixture.gone()
+        val actual = fixture.appendPoint(wiFiDetail, dataPoint, 10)
         // Assert
-        verify(chartView).visibility = View.GONE
+        assertThat(actual).isTrue
+        assertThat(existingData.dataPoints).containsExactly(DataPoint(0, -40), dataPoint)
+        assertThat(existingData.connected).isTrue
+        assertThat(existingData.drawBackground).isTrue
+        assertThat(existingData.graphColor).isSameAs(graphColor)
+        verify(seriesCache)[wiFiDetail]
     }
 
     @Test
-    fun calculateGraphType() {
+    fun appendPointRemovesOldDataPoints() {
+        // Arrange
+        val existingData = SeriesData(listOf(DataPoint(0, -40), DataPoint(1, -50), DataPoint(2, -60)))
+        doReturn(existingData).whenever(seriesCache)[wiFiDetail]
         // Act
-        val actual = fixture.calculateGraphType()
+        fixture.appendPoint(wiFiDetail, DataPoint(3, -70), 2)
         // Assert
-        assertThat(actual).isGreaterThan(0)
-    }
-
-    @Test
-    fun getSize() {
-        // Act & Assert
-        assertThat(fixture.size(TYPE1)).isEqualTo(SIZE_MAX)
-        assertThat(fixture.size(TYPE2)).isEqualTo(SIZE_MAX)
-        assertThat(fixture.size(TYPE3)).isEqualTo(SIZE_MAX)
-        assertThat(fixture.size(TYPE4)).isEqualTo(SIZE_MIN)
+        assertThat(existingData.dataPoints).containsExactly(DataPoint(1, -50), DataPoint(2, -60), DataPoint(3, -70))
+        verify(seriesCache)[wiFiDetail]
     }
 
     @Test
@@ -280,72 +307,48 @@ class GraphWrapperTest {
         verify(seriesCache).remove(difference)
         verify(seriesCache, times(2)).populatedEntries()
         verify(chartUpdater).resetStyles()
-        verify(chartUpdater).syncPointMap(populatedEntries)
+        verify(markerInteraction).updatePointMap(populatedEntries)
     }
 
     @Test
-    fun resetScalable() {
+    fun resetScalableReplacesScrollAndZoomState() {
         // Arrange
-        val chartView = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK).build(mainActivity, true)
-        val viewport =
-            GraphViewport(
-                rangeProvider = rangeProvider,
-                scrollHandler = ScrollHandler(true),
-                placeholderDataPoints = listOf(),
-                scalable = true,
-            )
-        val fixture = GraphWrapper(viewport, chartView, seriesLabel)
-        val zoomHandlerAfterInit = chartView.zoomHandler
-        val externallyAssignedZoomHandler = ZoomHandler()
-        chartView.scrollHandler = ScrollHandler()
-        chartView.zoomHandler = externallyAssignedZoomHandler
+        val viewport = GraphViewport(rangeProvider, listOf(), scrollEnabled = true, zoomEnabled = true, scalable = true)
+        val fixture = GraphWrapper(viewport, graphAxes, seriesLabel)
+        val scrollStateAfterInit = fixture.scrollState()
+        val zoomStateAfterInit = fixture.zoomState()
         // Act
         fixture.reset()
         // Assert
-        assertThat(chartView.scrollHandler).isEqualTo(viewport.scrollHandler)
-        assertThat(chartView.zoomHandler).isNotEqualTo(externallyAssignedZoomHandler)
-        assertThat(chartView.zoomHandler).isNotEqualTo(zoomHandlerAfterInit)
+        assertThat(fixture.scrollState()).isNotSameAs(scrollStateAfterInit)
+        assertThat(fixture.zoomState()).isNotSameAs(zoomStateAfterInit)
     }
 
     @Test
-    fun resetScalableBuildsFreshZoomHandlerEachInvocation() {
+    fun resetScalableBuildsFreshStateEachInvocation() {
         // Arrange
-        val chartView = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK).build(mainActivity, true)
-        val viewport =
-            GraphViewport(
-                rangeProvider = rangeProvider,
-                scrollHandler = ScrollHandler(true),
-                placeholderDataPoints = listOf(),
-                scalable = true,
-            )
-        val fixture = GraphWrapper(viewport, chartView, seriesLabel)
-        val afterInit = chartView.zoomHandler
+        val viewport = GraphViewport(rangeProvider, listOf(), scrollEnabled = true, zoomEnabled = true, scalable = true)
+        val fixture = GraphWrapper(viewport, graphAxes, seriesLabel)
         // Act
         fixture.reset()
-        val afterFirstReset = chartView.zoomHandler
+        val afterFirstReset = fixture.zoomState()
         fixture.reset()
-        val afterSecondReset = chartView.zoomHandler
+        val afterSecondReset = fixture.zoomState()
         // Assert
-        assertThat(afterInit).isNotEqualTo(afterFirstReset)
-        assertThat(afterFirstReset).isNotEqualTo(afterSecondReset)
+        assertThat(afterFirstReset).isNotSameAs(afterSecondReset)
     }
 
     @Test
-    fun resetNonScalableDoesNotReassignZoomHandler() {
+    fun resetNonScalableKeepsScrollAndZoomState() {
         // Arrange
-        val chartView = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK).build(mainActivity, false)
-        val viewport =
-            GraphViewport(
-                rangeProvider = rangeProvider,
-                scrollHandler = ScrollHandler(),
-                placeholderDataPoints = listOf(),
-            )
-        val fixture = GraphWrapper(viewport, chartView, seriesLabel)
-        val zoomHandlerAfterInit = chartView.zoomHandler
+        val fixture = GraphWrapper(GraphViewport(rangeProvider, listOf()), graphAxes, seriesLabel)
+        val scrollStateAfterInit = fixture.scrollState()
+        val zoomStateAfterInit = fixture.zoomState()
         // Act
         fixture.reset()
         // Assert
-        assertThat(chartView.zoomHandler).isEqualTo(zoomHandlerAfterInit)
+        assertThat(fixture.scrollState()).isSameAs(scrollStateAfterInit)
+        assertThat(fixture.zoomState()).isSameAs(zoomStateAfterInit)
     }
 
     @Test
@@ -356,44 +359,42 @@ class GraphWrapperTest {
         fixture.flushData()
         // Assert
         verify(seriesCache).populatedEntries()
-        verify(chartView, never()).chart
-        verify(chartUpdater, never()).sync(any(), any(), any())
+        verify(chartUpdater, never()).sync(any(), any())
     }
 
     @Test
-    fun flushDataWithNoChart() {
+    fun flushDataWithChangedStylesReplacesLineLayer() {
         // Arrange
         val seriesData = SeriesData(listOf(DataPoint(1, -50)), GraphColor(0xFF0000, 0x00FF00))
-        val entry = SimpleEntry(wiFiDetail, seriesData)
-        doReturn(listOf(entry)).whenever(seriesCache).populatedEntries()
-        doReturn(null).whenever(chartView).chart
-        // Act
-        fixture.flushData()
-        // Assert
-        verify(seriesCache).populatedEntries()
-        verify(chartView).chart
-        verify(chartUpdater, never()).sync(any(), any(), any())
-    }
-
-    @Test
-    fun flushDataWithValidDataSyncsChart() {
-        // Arrange
-        val seriesData = SeriesData(listOf(DataPoint(1, -50)), GraphColor(0xFF0000, 0x00FF00))
-        val entry = SimpleEntry(wiFiDetail, seriesData)
-        val rangeProviderCaptor = argumentCaptor<CartesianLayerRangeProvider>()
-        val entries = listOf(entry)
-        val series = listOf(seriesData)
+        val entries = listOf(SimpleEntry(wiFiDetail, seriesData))
+        val populatedData = listOf(seriesData)
         doReturn(entries).whenever(seriesCache).populatedEntries()
-        doReturn(chart).whenever(chartView).chart
-        doReturn(series).whenever(chartUpdater).sync(eq(entries), eq(chart), rangeProviderCaptor.capture())
+        doReturn(lineLayer).whenever(chartUpdater).sync(populatedData, rangeProvider)
         // Act
         fixture.flushData()
         // Assert
-        val rangeProvider = rangeProviderCaptor.firstValue
-        assertThat(rangeProvider).isNotNull
+        assertThat(fixture.lineLayer()).isSameAs(lineLayer)
         verify(seriesCache).populatedEntries()
-        verify(chartView).chart
-        verify(chartUpdater).sync(entries, chart, rangeProvider)
+        verify(chartUpdater).sync(populatedData, rangeProvider)
+        verify(markerInteraction).updatePointMap(entries)
+    }
+
+    @Test
+    fun flushDataWithUnchangedStylesKeepsLineLayer() {
+        // Arrange
+        val seriesData = SeriesData(listOf(DataPoint(1, -50)), GraphColor(0xFF0000, 0x00FF00))
+        val entries = listOf(SimpleEntry(wiFiDetail, seriesData))
+        val populatedData = listOf(seriesData)
+        doReturn(entries).whenever(seriesCache).populatedEntries()
+        doReturn(null).whenever(chartUpdater).sync(populatedData, rangeProvider)
+        val expected = fixture.lineLayer()
+        // Act
+        fixture.flushData()
+        // Assert
+        assertThat(fixture.lineLayer()).isSameAs(expected)
+        verify(seriesCache).populatedEntries()
+        verify(chartUpdater).sync(populatedData, rangeProvider)
+        verify(markerInteraction).updatePointMap(entries)
     }
 
     @Test
@@ -410,13 +411,13 @@ class GraphWrapperTest {
         verify(seriesCache).difference(newSeries)
         verify(seriesCache).remove(difference)
         verify(chartUpdater, never()).resetStyles()
-        verify(chartUpdater, never()).syncPointMap(any())
+        verify(markerInteraction, never()).updatePointMap(any())
     }
 
     @Test
     fun updateSeriesWhenDisconnectedBecomesConnected() {
         // Arrange
-        val wiFiConnection = WiFiConnection(WiFiIdentifier("ssid", "bssid"), "192.168.1.1", 72)
+        val wiFiConnection = WiFiConnection(WiFiIdentifier("ssid", "bssid"), "192.0.2.1", 72)
         val connectedDetail =
             WiFiDetail(
                 wiFiIdentifier = WiFiIdentifier("ssid", "bssid"),
@@ -451,6 +452,38 @@ class GraphWrapperTest {
         assertThat(existingData.connected).isFalse
         assertThat(existingData.graphColor).isNotEqualTo(connectedColor)
         verify(seriesCache)[disconnectedDetail]
+    }
+
+    @Test
+    fun chartStateReturnsChartParts() {
+        // Act
+        val actual = fixture.chartState()
+        // Assert
+        assertThat(actual.graphChart).isSameAs(fixture.graphChart)
+        assertThat(actual.lineLayer).isSameAs(fixture.lineLayer())
+        assertThat(actual.modelProducer).isSameAs(fixture.modelProducer)
+        assertThat(actual.scrollState).isSameAs(fixture.scrollState())
+        assertThat(actual.zoomState).isSameAs(fixture.zoomState())
+    }
+
+    @Test
+    fun wiFiDetailsReturnsMarkerInteractionDetails() {
+        // Arrange
+        val expected = mapOf(wiFiDetail to Color.Red)
+        doReturn(expected).whenever(markerInteraction).wiFiDetails()
+        // Act
+        val actual = fixture.wiFiDetails()
+        // Assert
+        assertThat(actual).isSameAs(expected)
+        verify(markerInteraction).wiFiDetails()
+    }
+
+    @Test
+    fun clearWiFiDetailsClearsMarkerInteractionDetails() {
+        // Act
+        fixture.clearWiFiDetails()
+        // Assert
+        verify(markerInteraction).clearWiFiDetails()
     }
 
     @Test

@@ -50,6 +50,21 @@ class SecurityTest {
     }
 
     @Test
+    fun textResource() {
+        // Act
+        val actual = Security.entries.map { it.textResource }
+        // Assert
+        assertThat(actual).containsExactly(
+            R.string.security_none,
+            R.string.security_wps,
+            R.string.security_wep,
+            R.string.security_wpa,
+            R.string.security_wpa2,
+            R.string.security_wpa3,
+        )
+    }
+
+    @Test
     fun order() {
         // Arrange
         val expected = listOf(Security.NONE, Security.WPS, Security.WEP, Security.WPA, Security.WPA2, Security.WPA3)

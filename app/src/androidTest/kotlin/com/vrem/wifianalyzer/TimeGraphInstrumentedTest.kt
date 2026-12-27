@@ -17,32 +17,59 @@
  */
 package com.vrem.wifianalyzer
 
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 
-internal class TimeGraphInstrumentedTest : Runnable {
+private const val TIME_GRAPH = "Time Graph"
+private const val BOTTOM_EDGE_SWEEP_START = 0.10f
+private const val BOTTOM_EDGE_SWEEP_STEP = 0.04f
+private const val BOTTOM_EDGE_SWEEP_PRESSES = 21
+
+class TimeGraphInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
         navigateToTimeGraph()
-        verifyToolbarTitle("Time Graph")
-        verifyGraphDisplayed()
-        verifyCurrentConnectionDisplayed()
+        composeTestRule.verifyToolbarTitle(TIME_GRAPH)
+        composeTestRule.verifyGraphDisplayed()
+        composeTestRule.verifyCurrentConnectionDisplayed()
         verifyGraphPopup()
+        verifyHiddenAccessPointIsNotPressable()
     }
 
     private fun navigateToTimeGraph() {
-        navigateToBottomNav(R.id.nav_bottom_time_graph)
+        composeTestRule.navigateToBottomNav(TIME_GRAPH)
         pauseLong()
     }
 
-    private fun verifyGraphDisplayed() {
-        onView(withId(R.id.graphFlipper)).check(matches(isDisplayed()))
+    private fun verifyGraphPopup() {
+        composeTestRule.clickGraphAt(0.15f)
+        composeTestRule.waitForIdle()
+        composeTestRule.dismissPopup()
     }
 
-    private fun verifyGraphPopup() {
-        onView(withId(R.id.graphFlipper)).perform(clickAtPosition(0.15f, 0.36f))
-        pauseShort()
-        dismissPopup()
+    private fun verifyHiddenAccessPointIsNotPressable() {
+        composeTestRule.onNodeWithContentDescription(FILTER).performClick()
+        composeTestRule.onNode(hasSetTextAction()).performTextInput(UNMATCHED_SSID)
+        closeSoftKeyboard()
+        composeTestRule.onNodeWithText(APPLY).performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
+        pauseLong()
+        repeat(BOTTOM_EDGE_SWEEP_PRESSES) {
+            composeTestRule.clickGraphBottomEdgeAt(BOTTOM_EDGE_SWEEP_START + it * BOTTOM_EDGE_SWEEP_STEP)
+            composeTestRule.waitForIdle()
+            composeTestRule.onNode(isDialog()).assertDoesNotExist()
+        }
+        composeTestRule.onNodeWithContentDescription(FILTER).performClick()
+        composeTestRule.onNodeWithText(RESET).performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
     }
 }

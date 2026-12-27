@@ -17,11 +17,11 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
 
 val signalYAxisFormatter =
     CartesianValueFormatter { _, value, _ ->
         value.roundAwayFromZero().toString()
     }
 
-internal fun Double.roundAwayFromZero(): Int = (this + if (this < 0) -0.5 else 0.5).toInt()
+fun Double.roundAwayFromZero(): Int = (this + if (this < 0) -0.5 else 0.5).toInt()

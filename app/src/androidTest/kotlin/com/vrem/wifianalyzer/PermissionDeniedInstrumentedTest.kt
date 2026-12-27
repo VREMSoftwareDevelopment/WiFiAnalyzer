@@ -18,11 +18,11 @@
 package com.vrem.wifianalyzer
 
 import android.os.SystemClock
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
@@ -30,6 +30,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -42,6 +43,9 @@ private const val POLL_INTERVAL = 100L
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class PermissionDeniedInstrumentedTest {
+    @get:Rule
+    val composeTestRule = createEmptyComposeRule()
+
     private val device: UiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     @Test
@@ -50,7 +54,7 @@ class PermissionDeniedInstrumentedTest {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
 
         // Act
-        onView(withText(android.R.string.ok)).perform(click())
+        composeTestRule.onNodeWithText("OK").performClick()
         device.wait(Until.hasObject(By.res(DENY_BUTTON)), TIMEOUT)
         device.findObject(By.res(DENY_BUTTON)).click()
         device.wait(Until.gone(By.res(DENY_BUTTON)), TIMEOUT)

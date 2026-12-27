@@ -17,48 +17,51 @@
  */
 package com.vrem.wifianalyzer
 
-import android.content.SharedPreferences
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.view.GravityCompat
-import androidx.drawerlayout.widget.DrawerLayout
-import com.google.android.material.navigation.NavigationView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.vrem.annotation.OpenClass
+import com.vrem.wifianalyzer.navigation.AppFrame
 import com.vrem.wifianalyzer.navigation.NavigationMenu
-import com.vrem.wifianalyzer.navigation.NavigationMenuControl
-import com.vrem.wifianalyzer.navigation.NavigationMenuController
-import com.vrem.wifianalyzer.navigation.options.OptionMenu
-import com.vrem.wifianalyzer.wifi.accesspoint.ConnectionView
-import com.vrem.wifianalyzer.wifi.scanner.collectWiFiData
+import com.vrem.wifianalyzer.navigation.OptionAction
+import com.vrem.wifianalyzer.navigation.ScreenHost
+import com.vrem.wifianalyzer.permission.PermissionDialog
+import com.vrem.wifianalyzer.permission.PermissionRequest
+import com.vrem.wifianalyzer.settings.Settings
+import com.vrem.wifianalyzer.ui.WiFiAnalyzerTheme
+import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.filter.FilterDialog
+import com.vrem.wifianalyzer.wifi.model.WiFiData
+import com.vrem.wifianalyzer.wifi.status.Warning
+import com.vrem.wifianalyzer.wifi.status.WiFiStatus
+import com.vrem.wifianalyzer.wifi.status.WiFiStatusHeader
+import kotlinx.coroutines.launch
+
+private val NAVIGATION_BAR_SCRIM = Color.argb(0x80, 0x1B, 0x1B, 0x1B)
 
 @OpenClass
-class MainActivity :
-    AppCompatActivity(),
-    NavigationMenuControl,
-    OnSharedPreferenceChangeListener {
-    internal lateinit var drawerNavigation: DrawerNavigation
-    internal lateinit var mainReload: MainReload
-    internal lateinit var navigationMenuController: NavigationMenuController
-    internal lateinit var optionMenu: OptionMenu
-    internal lateinit var connectionView: ConnectionView
+class MainActivity : AppCompatActivity() {
+    lateinit var mainReload: MainReload
 
-    internal val permissionLauncher: ActivityResultLauncher<String> =
+    private val permissionLauncher: ActivityResultLauncher<String> =
         registerForActivityResult(ActivityResultContracts.RequestPermission(), ::onPermissionResult)
+    val permissionRequest = PermissionRequest(permissionLauncher, ::finish)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val mainContext = MainContext.INSTANCE
-        mainContext.initialize(this, largeScreen)
+        mainContext.initialize(this)
 
         val settings = mainContext.settings
-        settings.initializeDefaultValues()
         settings.themeStyle().setTheme(this)
 
         mainReload = MainReload(settings)
@@ -66,90 +69,126 @@ class MainActivity :
         super.onCreate(savedInstanceState)
         settings.migrateLanguage()
         installSplashScreen()
-        setContentView(R.layout.main_activity)
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(NAVIGATION_BAR_SCRIM))
 
-        settings.registerOnSharedPreferenceChangeListener(this)
-        optionMenu = OptionMenu()
+        collectSettingsChanges()
 
         keepScreenOn(settings)
 
-        val toolbar = setupToolbar()
-        drawerNavigation = DrawerNavigation(this, toolbar)
-        drawerNavigation.create()
+        onNavigationMenuSelected(mainContext.navigationMenuController.selectedMenu())
 
-        navigationMenuController = NavigationMenuController(this)
-        navigationMenuController.currentNavigationMenu(settings.selectedMenu())
-        onNavigationItemSelected(currentMenuItem())
-
-        connectionView = ConnectionView(this)
-        collectWiFiData { connectionView.update(it) }
-
-        onBackPressedDispatcher.addCallback(this, MainActivityBackPressed(this))
+        setFrameContent(settings)
     }
 
-    public override fun onPostCreate(savedInstanceState: Bundle?) {
-        super.onPostCreate(savedInstanceState)
-        drawerNavigation.syncState()
+    private fun setFrameContent(settings: Settings) {
+        val black = settings.themeStyle().black
+        val navigationMenu = MainContext.INSTANCE.navigationMenuController.navigationMenu()
+        val optionMenuState = MainContext.INSTANCE.optionMenu.state()
+        val wiFiData = MainContext.INSTANCE.scannerService.wiFiData()
+        val wiFiDataPublished = MainContext.INSTANCE.scannerService.wiFiDataPublished()
+        val wiFiStatus = WiFiStatus()
+        val messageRequest = MainContext.INSTANCE.messageRequest
+        setContent {
+            WiFiAnalyzerTheme(black = black) {
+                val currentNavigationMenu by navigationMenu.collectAsStateWithLifecycle()
+                val currentOptionMenuState by optionMenuState.collectAsStateWithLifecycle()
+                val data by wiFiData.collectAsStateWithLifecycle()
+                val currentWiFiDataPublished by wiFiDataPublished.collectAsStateWithLifecycle()
+                val currentMessage by messageRequest.message().collectAsStateWithLifecycle()
+                AppFrame(
+                    currentNavigationMenu,
+                    currentOptionMenuState,
+                    wiFiStatusHeader = { WiFiHeader(wiFiStatus, data, currentNavigationMenu) },
+                    warning = { WiFiWarning(wiFiStatus, data, currentNavigationMenu, currentWiFiDataPublished) },
+                    currentMessage,
+                    ::returnToSelectedMenu,
+                    ::onNavigationMenuSelected,
+                    ::onOptionSelected,
+                    ::onWiFiBandSelected,
+                    messageRequest::dismiss,
+                ) {
+                    ScreenHost(currentNavigationMenu)
+                }
+                Dialogs()
+            }
+        }
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        drawerNavigation.onConfigurationChanged(newConfig)
+    @Composable
+    private fun WiFiHeader(
+        wiFiStatus: WiFiStatus,
+        wiFiData: WiFiData,
+        navigationMenu: NavigationMenu,
+    ) {
+        WiFiStatusHeader(
+            wiFiStatus.header(wiFiData, navigationMenu.mainNavigation(), navigationMenu.wiFiBandVisible),
+        )
     }
 
-    internal fun onPermissionResult(granted: Boolean) {
+    @Composable
+    private fun WiFiWarning(
+        wiFiStatus: WiFiStatus,
+        wiFiData: WiFiData,
+        navigationMenu: NavigationMenu,
+        wiFiDataPublished: Boolean,
+    ) {
+        Warning(
+            wiFiStatus.warning(wiFiData, navigationMenu.mainNavigation(), wiFiDataPublished),
+            MainContext.INSTANCE.wiFiManagerWrapper::enableWiFi,
+            ::startLocationSettings,
+        )
+    }
+
+    @Composable
+    private fun Dialogs() {
+        val filter = MainContext.INSTANCE.filter
+        val filterVisible by filter.visible().collectAsStateWithLifecycle()
+        val permissionDialogVisible by permissionRequest.visible().collectAsStateWithLifecycle()
+        if (filterVisible) {
+            FilterDialog(filter.filtersAdapter(), filter::reset, filter::close, filter::apply, filter::dismiss)
+        }
+        if (permissionDialogVisible) {
+            PermissionDialog(permissionRequest::confirm, permissionRequest::cancel, permissionRequest::dismiss)
+        }
+    }
+
+    fun onPermissionResult(granted: Boolean) {
         if (!granted) {
             finish()
         }
     }
 
-    private val largeScreen: Boolean
-        get() {
-            val configuration = resources.configuration
-            val screenLayoutSize = configuration.screenLayout and Configuration.SCREENLAYOUT_SIZE_MASK
-            return screenLayoutSize == Configuration.SCREENLAYOUT_SIZE_LARGE ||
-                screenLayoutSize == Configuration.SCREENLAYOUT_SIZE_XLARGE
+    private fun collectSettingsChanges() {
+        val settings = MainContext.INSTANCE.settings
+        val changes = settings.changes()
+        lifecycleScope.launch {
+            changes.collect { onSettingsChanged(settings) }
         }
+    }
 
-    override fun onSharedPreferenceChanged(
-        sharedPreferences: SharedPreferences,
-        key: String?,
-    ) {
-        val mainContext = MainContext.INSTANCE
-        if (mainReload.shouldReload(mainContext.settings)) {
+    fun onSettingsChanged(settings: Settings) {
+        if (mainReload.shouldReload(settings)) {
             MainContext.INSTANCE.scannerService.stop()
             recreate()
         } else {
-            keepScreenOn(mainContext.settings)
+            MainContext.INSTANCE.filtersAdapter.reload()
+            keepScreenOn(settings)
             update()
         }
     }
 
     fun update() {
         MainContext.INSTANCE.scannerService.update()
-        updateActionBar()
+        MainContext.INSTANCE.optionMenu.refresh()
     }
 
-    override fun onNavigationItemSelected(menuItem: MenuItem): Boolean {
-        closeDrawer()
-        val currentNavigationMenu = NavigationMenu.find(menuItem.itemId)
-        currentNavigationMenu.activateNavigationMenu(this)
-        return true
-    }
+    fun onNavigationMenuSelected(navigationMenu: NavigationMenu) = navigationMenu.activateNavigationMenu(this)
 
-    fun closeDrawer(): Boolean {
-        val drawer = findViewById<DrawerLayout>(R.id.drawer_layout)
-        if (drawer.isDrawerOpen(GravityCompat.START)) {
-            drawer.closeDrawer(GravityCompat.START)
-            return true
-        }
-        return false
-    }
+    fun returnToSelectedMenu() = onNavigationMenuSelected(MainContext.INSTANCE.navigationMenuController.selectedMenu())
 
     public override fun onPause() {
         val scannerService = MainContext.INSTANCE.scannerService
         scannerService.pause()
-        updateActionBar()
         super.onPause()
     }
 
@@ -157,62 +196,29 @@ class MainActivity :
         super.onResume()
         val scannerService = MainContext.INSTANCE.scannerService
         if (MainContext.INSTANCE.permissionService.permissionGranted()) {
-            if (!MainContext.INSTANCE.permissionService.locationEnabled()) {
-                startLocationSettings()
-            }
             scannerService.resume()
         } else {
             scannerService.pause()
         }
-        updateActionBar()
     }
 
     public override fun onStop() {
+        permissionRequest.dismiss()
         MainContext.INSTANCE.scannerService.stop()
-        updateActionBar()
         super.onStop()
     }
 
     public override fun onStart() {
         super.onStart()
-        if (MainContext.INSTANCE.permissionService.permissionGranted()) {
-            if (!MainContext.INSTANCE.permissionService.locationEnabled()) {
-                startLocationSettings()
-            }
-            MainContext.INSTANCE.scannerService.resume()
-        } else {
-            MainContext.INSTANCE.permissionService.check()
+        if (!MainContext.INSTANCE.permissionService.permissionGranted()) {
+            permissionRequest.show()
         }
-        updateActionBar()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        optionMenu.create(this, menu)
-        updateActionBar()
-        return true
-    }
+    fun onOptionSelected(optionAction: OptionAction) = optionAction.action()
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        optionMenu.select(item)
-        updateActionBar()
-        return true
-    }
-
-    fun updateActionBar() = currentNavigationMenu().activateOptions(this)
-
-    override fun currentMenuItem(): MenuItem = navigationMenuController.currentMenuItem()
-
-    override fun currentNavigationMenu(): NavigationMenu = navigationMenuController.currentNavigationMenu()
-
-    override fun currentNavigationMenu(navigationMenu: NavigationMenu) {
-        navigationMenuController.currentNavigationMenu(navigationMenu)
-        MainContext.INSTANCE.settings.saveSelectedMenu(navigationMenu)
-    }
-
-    override fun navigationView(): NavigationView = navigationMenuController.drawerNavigationView
-
-    fun wiFiStatusVisibility(visibility: Int) {
-        findViewById<View>(R.id.main_connection).visibility = visibility
-        findViewById<View>(R.id.main_warning_container).visibility = visibility
+    fun onWiFiBandSelected(wiFiBand: WiFiBand) {
+        MainContext.INSTANCE.settings.saveWiFiBand(wiFiBand)
+        MainContext.INSTANCE.optionMenu.refresh()
     }
 }

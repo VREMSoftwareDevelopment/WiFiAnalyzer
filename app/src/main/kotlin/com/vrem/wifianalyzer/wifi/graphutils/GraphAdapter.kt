@@ -17,15 +17,14 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.view.View
-import com.vrem.wifianalyzer.wifi.model.WiFiData
+import com.vrem.wifianalyzer.wifi.band.WiFiBand
 
 open class GraphAdapter(
-    internal val graphNotifiers: List<GraphNotifier>,
+    val graphNotifiers: Map<WiFiBand, GraphNotifier>,
 ) {
-    fun graphs(): List<View> = graphNotifiers.map { it.graph() }
+    fun graphWrapper(wiFiBand: WiFiBand): GraphWrapper = graphNotifiers.getValue(wiFiBand).graphWrapper()
 
-    fun update(wiFiData: WiFiData) = graphNotifiers.forEach { it.update(wiFiData) }
+    fun update(uiState: GraphUiState) = graphNotifiers.values.forEach { it.update(uiState) }
 
-    fun destroy() = graphNotifiers.forEach { it.destroy() }
+    fun destroy() = graphNotifiers.values.forEach { it.destroy() }
 }

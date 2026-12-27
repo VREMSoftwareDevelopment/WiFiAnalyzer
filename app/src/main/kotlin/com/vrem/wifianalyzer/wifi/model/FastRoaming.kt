@@ -30,6 +30,11 @@ private const val ID_MOBILE_DOMAIN = 54
 private const val ID_RM_ENABLED_CAPABILITIES = 70
 private const val ID_EXTENDED_CAPABILITIES = 127
 private const val ID_VENDOR_SPECIFIC = 221
+private const val NEIGHBOR_REPORT_BYTE = 0
+private const val NEIGHBOR_REPORT_BIT = 1
+private const val BSS_TRANSITION_BYTE = 2
+private const val BSS_TRANSITION_BIT = 3
+private val okcOuiType = byteArrayOf(0x00, 0x0F, 0xAC.toByte(), 0x12)
 
 /**
  * Checks for 802.11k (Radio Resource Management) support.
@@ -38,8 +43,8 @@ private const val ID_VENDOR_SPECIFIC = 221
  */
 private val available802_11k: Available = { id: Int, bytes: ByteBuffer ->
     id == ID_RM_ENABLED_CAPABILITIES &&
-        bytes.remaining() > 0 &&
-        (bytes[0].toInt() and (1 shl 1)) != 0
+        bytes.remaining() > NEIGHBOR_REPORT_BYTE &&
+        (bytes[NEIGHBOR_REPORT_BYTE].toInt() and (1 shl NEIGHBOR_REPORT_BIT)) != 0
 }
 
 /**
@@ -55,8 +60,8 @@ private val available802_11r: Available = { id: Int, _: ByteBuffer -> id == ID_M
  */
 private val available802_11v: Available = { id: Int, bytes: ByteBuffer ->
     id == ID_EXTENDED_CAPABILITIES &&
-        bytes.remaining() > 2 &&
-        (bytes[2].toInt() and (1 shl 3)) != 0
+        bytes.remaining() > BSS_TRANSITION_BYTE &&
+        (bytes[BSS_TRANSITION_BYTE].toInt() and (1 shl BSS_TRANSITION_BIT)) != 0
 }
 
 /**
@@ -66,11 +71,8 @@ private val available802_11v: Available = { id: Int, bytes: ByteBuffer ->
  */
 private val availableOKC: Available = { id: Int, bytes: ByteBuffer ->
     id == ID_VENDOR_SPECIFIC &&
-        bytes.remaining() >= 4 &&
-        bytes[0] == 0x00.toByte() &&
-        bytes[1] == 0x0F.toByte() &&
-        bytes[2] == 0xAC.toByte() &&
-        bytes[3] == 0x12.toByte()
+        bytes.remaining() >= okcOuiType.size &&
+        okcOuiType.indices.all { bytes[it] == okcOuiType[it] }
 }
 
 enum class FastRoaming(

@@ -17,12 +17,12 @@
  */
 package com.vrem.wifianalyzer.wifi.predicate
 
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.Security
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -30,7 +30,7 @@ class SecurityPredicateTest {
     @Test
     fun securityPredicateWithFoundWPAValue() {
         // Arrange
-        val wiFiDetail = wiFiDetail()
+        val wiFiDetail = withWiFiDetail()
         val fixture = Security.WPA.predicate()
         // Act
         val actual = fixture(wiFiDetail)
@@ -41,7 +41,7 @@ class SecurityPredicateTest {
     @Test
     fun securityPredicateWithFoundWEPValue() {
         // Arrange
-        val wiFiDetail = wiFiDetail()
+        val wiFiDetail = withWiFiDetail()
         val fixture = Security.WEP.predicate()
         // Act
         val actual = fixture(wiFiDetail)
@@ -52,7 +52,7 @@ class SecurityPredicateTest {
     @Test
     fun securityPredicateWithFoundNoneValue() {
         // Arrange
-        val wiFiDetail = wiFiDetailWithNoSecurity()
+        val wiFiDetail = withWiFiDetailWithNoSecurity()
         val fixture = Security.NONE.predicate()
         // Act
         val actual = fixture(wiFiDetail)
@@ -63,7 +63,7 @@ class SecurityPredicateTest {
     @Test
     fun securityPredicateWithNotFoundValue() {
         // Arrange
-        val wiFiDetail = wiFiDetail()
+        val wiFiDetail = withWiFiDetail()
         val fixture = Security.WPA2.predicate()
         // Act
         val actual = fixture(wiFiDetail)
@@ -71,14 +71,14 @@ class SecurityPredicateTest {
         assertThat(actual).isFalse
     }
 
-    private fun wiFiDetail(): WiFiDetail =
+    private fun withWiFiDetail(): WiFiDetail =
         WiFiDetail(
             WiFiIdentifier("ssid", "bssid"),
             WiFiSecurity("ess-wep-wpa"),
             WiFiSignal(2455, 2455, WiFiWidth.MHZ_20, 1),
         )
 
-    private fun wiFiDetailWithNoSecurity(): WiFiDetail =
+    private fun withWiFiDetailWithNoSecurity(): WiFiDetail =
         WiFiDetail(
             WiFiIdentifier("ssid", "bssid"),
             WiFiSecurity("ess"),

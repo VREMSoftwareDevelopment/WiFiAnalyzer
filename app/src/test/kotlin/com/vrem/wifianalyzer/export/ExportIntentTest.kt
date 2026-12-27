@@ -43,8 +43,7 @@ class ExportIntentTest {
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(intentSend)
-        verifyNoMoreInteractions(intentChooser)
+        verifyNoMoreInteractions(intentSend, intentChooser)
     }
 
     @Test

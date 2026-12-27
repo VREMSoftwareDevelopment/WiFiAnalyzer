@@ -18,7 +18,6 @@
 package com.vrem.wifianalyzer.wifi.band
 
 import com.vrem.util.EMPTY
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 
 typealias RatingChannels = (wiFiBand: WiFiBand, countryCode: String) -> List<Int>
 
@@ -68,8 +67,7 @@ class WiFiChannels(
         (channelRange.first.channel..channelRange.second.channel).map { wiFiChannelByChannel(it) }
 
     private fun wiFiChannel(frequency: Int): WiFiChannel {
-        val firstChannel = (channelRange.first.channel + if (channelRange.first.channel < 0) -0.5 else 0.5).toInt()
-        val channel = (frequency - channelRange.first.frequency) / FREQUENCY_SPREAD + firstChannel
+        val channel = (frequency - channelRange.first.frequency) / FREQUENCY_SPREAD + channelRange.first.channel
         return WiFiChannel(channel, frequency)
     }
 }

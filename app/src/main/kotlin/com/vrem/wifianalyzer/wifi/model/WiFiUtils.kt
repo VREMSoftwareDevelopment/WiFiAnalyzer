@@ -25,6 +25,7 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 private const val DISTANCE_MHZ_M = 27.55
+private const val PATH_LOSS_FACTOR = 20.0
 private const val MIN_RSSI = -100
 private const val MAX_RSSI = -55
 private const val QUOTE = "\""
@@ -32,7 +33,7 @@ private const val QUOTE = "\""
 fun calculateDistance(
     frequency: Int,
     level: Int,
-): Double = 10.0.pow((DISTANCE_MHZ_M - 20 * log10(frequency.toDouble()) + abs(level)) / 20.0)
+): Double = 10.0.pow((DISTANCE_MHZ_M - PATH_LOSS_FACTOR * log10(frequency.toDouble()) + abs(level)) / PATH_LOSS_FACTOR)
 
 fun calculateSignalLevel(
     rssi: Int,

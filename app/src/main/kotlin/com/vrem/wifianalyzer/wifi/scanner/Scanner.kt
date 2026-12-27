@@ -27,22 +27,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 @OpenClass
-internal class Scanner(
+class Scanner(
     val wiFiManagerWrapper: WiFiManagerWrapper,
     val settings: Settings,
     val permissionService: PermissionService,
     val transformer: Transformer,
 ) : ScannerService {
     private val wiFiDataState = MutableStateFlow(WiFiData.EMPTY)
+    private val wiFiDataPublishedState = MutableStateFlow(false)
 
     private var initialScan = false
+    private var wiFiEnableRequested = false
 
     lateinit var periodicScan: PeriodicScan
     lateinit var scannerCallback: ScannerCallback
     lateinit var scanResultsReceiver: ScanResultsReceiver
 
     override fun update() {
-        wiFiManagerWrapper.enableWiFi()
+        requestWiFiEnableOnce()
         if (permissionService.enabled()) {
             scanResultsReceiver.register()
             wiFiManagerWrapper.startScan()
@@ -52,21 +54,25 @@ internal class Scanner(
             }
         }
         wiFiDataState.value = transformer.transformToWiFiData()
+        wiFiDataPublishedState.value = true
     }
 
     override fun wiFiData(): StateFlow<WiFiData> = wiFiDataState.asStateFlow()
+
+    override fun wiFiDataPublished(): StateFlow<Boolean> = wiFiDataPublishedState.asStateFlow()
 
     override fun pause() {
         periodicScan.stop()
         scanResultsReceiver.unregister()
     }
 
-    override fun running(): Boolean = periodicScan.running
+    override fun running(): StateFlow<Boolean> = periodicScan.running()
 
     override fun resume(): Unit = periodicScan.start()
 
     override fun stop() {
         periodicScan.stop()
+        wiFiEnableRequested = false
         if (settings.wiFiOffOnExit()) {
             wiFiManagerWrapper.disableWiFi()
         }
@@ -74,9 +80,16 @@ internal class Scanner(
     }
 
     override fun toggle(): Unit =
-        if (periodicScan.running) {
+        if (periodicScan.running().value) {
             periodicScan.stop()
         } else {
             periodicScan.start()
         }
+
+    private fun requestWiFiEnableOnce() {
+        if (!wiFiEnableRequested) {
+            wiFiManagerWrapper.enableWiFi()
+            wiFiEnableRequested = true
+        }
+    }
 }

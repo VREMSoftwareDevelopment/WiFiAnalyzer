@@ -17,14 +17,15 @@
  */
 package com.vrem.wifianalyzer.wifi.scanner
 
+import android.app.Activity
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
-import com.vrem.wifianalyzer.MainActivity
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.mockito.ArgumentMatchers
+import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.spy
@@ -33,21 +34,20 @@ import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 
 class ScanResultsReceiverTest {
-    private val mainActivity: MainActivity = mock()
+    private val activity: Activity = mock()
     private val callback: Callback = mock()
     private val intentFilter: IntentFilter = mock()
     private val intent: Intent = mock()
-    private val fixture = spy(ScanResultsReceiver(mainActivity, callback))
+    private val fixture = spy(ScanResultsReceiver(activity, callback))
 
     @Before
     fun setUp() {
-        whenever(fixture.makeIntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)).thenReturn(intentFilter)
+        doReturn(intentFilter).whenever(fixture).makeIntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
     }
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(mainActivity)
-        verifyNoMoreInteractions(callback)
+        verifyNoMoreInteractions(activity, callback)
     }
 
     @Test
@@ -55,7 +55,7 @@ class ScanResultsReceiverTest {
         // Act
         fixture.register()
         // Assert
-        verify(mainActivity).registerReceiver(fixture, intentFilter)
+        verify(activity).registerReceiver(fixture, intentFilter)
     }
 
     @Test
@@ -64,7 +64,7 @@ class ScanResultsReceiverTest {
         fixture.register()
         fixture.register()
         // Assert
-        verify(mainActivity).registerReceiver(fixture, intentFilter)
+        verify(activity).registerReceiver(fixture, intentFilter)
     }
 
     @Test
@@ -74,8 +74,8 @@ class ScanResultsReceiverTest {
         // Act
         fixture.unregister()
         // Assert
-        verify(mainActivity).registerReceiver(fixture, intentFilter)
-        verify(mainActivity).unregisterReceiver(fixture)
+        verify(activity).registerReceiver(fixture, intentFilter)
+        verify(activity).unregisterReceiver(fixture)
     }
 
     @Test
@@ -86,17 +86,17 @@ class ScanResultsReceiverTest {
         fixture.unregister()
         fixture.unregister()
         // Assert
-        verify(mainActivity).registerReceiver(fixture, intentFilter)
-        verify(mainActivity).unregisterReceiver(fixture)
+        verify(activity).registerReceiver(fixture, intentFilter)
+        verify(activity).unregisterReceiver(fixture)
     }
 
     @Test
     fun onReceiveWithScanResultsAction() {
         // Arrange
-        whenever(intent.action).thenReturn(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
-        whenever(intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)).thenReturn(true)
+        doReturn(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION).whenever(intent).action
+        doReturn(true).whenever(intent).getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)
         // Act
-        fixture.onReceive(mainActivity, intent)
+        fixture.onReceive(activity, intent)
         // Assert
         verify(intent).action
         verify(intent).getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)
@@ -106,22 +106,22 @@ class ScanResultsReceiverTest {
     @Test
     fun onReceiveWithSomeOtherAction() {
         // Arrange
-        whenever(intent.action).thenReturn(WifiManager.ACTION_PICK_WIFI_NETWORK)
+        doReturn(WifiManager.ACTION_PICK_WIFI_NETWORK).whenever(intent).action
         // Act
-        fixture.onReceive(mainActivity, intent)
+        fixture.onReceive(activity, intent)
         // Assert
         verify(intent).action
-        verify(intent, never()).getBooleanExtra(ArgumentMatchers.anyString(), ArgumentMatchers.anyBoolean())
+        verify(intent, never()).getBooleanExtra(any(), any())
         verify(callback, never()).onSuccess()
     }
 
     @Test
     fun onReceiveWithBooleanExtraFalse() {
         // Arrange
-        whenever(intent.action).thenReturn(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
-        whenever(intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)).thenReturn(false)
+        doReturn(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION).whenever(intent).action
+        doReturn(false).whenever(intent).getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)
         // Act
-        fixture.onReceive(mainActivity, intent)
+        fixture.onReceive(activity, intent)
         // Assert
         verify(intent).action
         verify(intent).getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)

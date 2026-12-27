@@ -17,70 +17,81 @@
  */
 package com.vrem.wifianalyzer.permission
 
-import android.app.Activity
-import android.content.DialogInterface
-import android.view.View
 import androidx.activity.result.ActivityResultLauncher
-import androidx.appcompat.app.AlertDialog
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.vrem.annotation.OpenClass
-import com.vrem.util.buildMinVersionP
-import com.vrem.wifianalyzer.MainActivity
 import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.ui.DialogTitle
+import com.vrem.wifianalyzer.wifi.info.FaqInfo
+import com.vrem.wifianalyzer.wifi.info.LocationInfo
+import com.vrem.wifianalyzer.wifi.info.ThrottlingInfo
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 @OpenClass
-class PermissionDialog(
-    private val mainActivity: MainActivity,
-) : DefaultLifecycleObserver {
-    internal var alertDialog: AlertDialog? = null
+class PermissionRequest(
+    private val permissionLauncher: ActivityResultLauncher<String>,
+    private val onCancel: () -> Unit,
+) {
+    private val visibleState = MutableStateFlow(false)
 
-    fun show(): View? {
-        val view = mainActivity.layoutInflater.inflate(R.layout.info_permission, null)
-        val visibility = if (buildMinVersionP()) View.VISIBLE else View.GONE
-        view.findViewById<View>(R.id.throttling)!!.visibility = visibility
-        alertDialog = buildAlertDialog(view)
-        mainActivity.lifecycle.addObserver(this)
-        alertDialog?.show()
-        return view
+    fun visible(): StateFlow<Boolean> = visibleState
+
+    fun show() {
+        visibleState.value = true
     }
 
-    override fun onStop(owner: LifecycleOwner) {
-        alertDialog?.dismiss()
-        alertDialog = null
+    fun dismiss() {
+        visibleState.value = false
     }
 
-    private fun buildAlertDialog(view: View): AlertDialog =
-        AlertDialog
-            .Builder(mainActivity)
-            .setView(view)
-            .setTitle(R.string.app_full_name)
-            .setIcon(R.drawable.ic_app)
-            .setPositiveButton(android.R.string.ok, OkClick(mainActivity.permissionLauncher))
-            .setNegativeButton(android.R.string.cancel, CancelClick(mainActivity))
-            .create()
+    fun confirm() {
+        dismiss()
+        permissionLauncher.launch(LOCATION_PERMISSION)
+    }
 
-    internal class OkClick(
-        private val permissionLauncher: ActivityResultLauncher<String>,
-    ) : DialogInterface.OnClickListener {
-        override fun onClick(
-            alertDialog: DialogInterface,
-            which: Int,
+    fun cancel() {
+        dismiss()
+        onCancel()
+    }
+}
+
+@Composable
+fun PermissionDialog(
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismiss,
+        { TextButton(onConfirm) { Text(stringResource(android.R.string.ok)) } },
+        dismissButton = { TextButton(onCancel) { Text(stringResource(android.R.string.cancel)) } },
+        title = { DialogTitle(R.drawable.ic_app, R.string.app_full_name) },
+        text = { PermissionContent() },
+    )
+}
+
+@Composable
+private fun PermissionContent() {
+    ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            alertDialog.dismiss()
-            permissionLauncher.launch(ApplicationPermission.PERMISSION)
-        }
-    }
-
-    internal class CancelClick(
-        private val activity: Activity,
-    ) : DialogInterface.OnClickListener {
-        override fun onClick(
-            alertDialog: DialogInterface,
-            which: Int,
-        ) {
-            alertDialog.dismiss()
-            activity.finish()
+            ThrottlingInfo()
+            LocationInfo()
+            FaqInfo()
         }
     }
 }

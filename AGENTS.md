@@ -17,19 +17,19 @@ WiFiAnalyzer is an Android application for analyzing WiFi networks. It helps use
 |-----------|------------|
 | Language | Kotlin |
 | Platform | Android |
+| UI | Jetpack Compose (Material 3), Vico charts |
 | Build Tool | Gradle |
-| Testing | JUnit, Mockito, Robolectric, Espresso, AssertJ, Hamcrest |
+| Testing | JUnit 4, Mockito, Robolectric, Compose UI Test, Espresso, UiAutomator, AssertJ, Hamcrest, ArchUnit |
 | Code Style | ktlint |
 | License | GNU General Public License v3.0 (GPLv3) |
 
-Versions and toolchain (source-of-truth files):
+Additional repository-specific versions and toolchain (source-of-truth files shown):
 
-The build uses the Gradle Kotlin DSL (`*.gradle.kts`) with a **version catalog**. Dependency, plugin, and tool
-versions live in `gradle/libs.versions.toml` — the build scripts reference them via `libs.*` accessors and
-`alias(libs.plugins.*)`. The only exceptions are `buildToolsVersion` in `app/build.gradle.kts` and the Foojay
-toolchain resolver plugin version in `settings.gradle.kts`.
+The build uses the Gradle Kotlin DSL (`*.gradle.kts`) with a **version catalog**. Every dependency, plugin,
+and tool version lives in `gradle/libs.versions.toml` — the build scripts only reference it via
+`libs.*` accessors and `alias(libs.plugins.*)`, so they contain no version literals.
 
-- Library, plugin, and tool versions (Kotlin, AGP, ktlint, Robolectric, ...): `gradle/libs.versions.toml`
+- All library, plugin, and tool versions (Kotlin, AGP, ktlint, Robolectric, ...): `gradle/libs.versions.toml`
 - Gradle wrapper: `gradle/wrapper/gradle-wrapper.properties` (check `distributionUrl`)
 - JDK used in CI: `.github/actions/common-setup/action.yml` and `.github/workflows/*` (search for `java-version` or `setup-java` usage)
 - compileSdk, minSdk, targetSdk, Java source/target compatibility: `app/build.gradle.kts`
@@ -38,6 +38,28 @@ toolchain resolver plugin version in `settings.gradle.kts`.
 
 Do not use apply(from = ...). Prefer precompiled (convention) plugins or a `build-logic` module; this repository does not use Gradle `extra` properties.
 
+To extract these values quickly from a bash shell you can run (from the repository root):
+
+```bash
+# All versions at a glance
+cat gradle/libs.versions.toml
+
+# A specific version (Kotlin, AGP, ktlint, Robolectric, ...)
+grep -nE "^(agp|kotlin|ktlint|robolectric) = " gradle/libs.versions.toml
+
+# Which plugins are applied, and where
+grep -nE "alias\(libs\.plugins" build.gradle.kts app/build.gradle.kts
+
+# Gradle wrapper distribution
+grep -n "distributionUrl" gradle/wrapper/gradle-wrapper.properties
+
+# JDK in CI workflows
+grep -Rn "java-version" .github
+
+# compileSdk / minSdk / targetSdk / Java compatibility
+grep -nE "compileSdk|minorApiLevel|minSdk|targetSdk|JavaVersion" app/build.gradle.kts
+```
+
 ## Project Structure
 
 ```
@@ -45,6 +67,7 @@ app/build.gradle.kts         # Module build script (including versioning, signin
 app/src/main/kotlin/         # Main application source code
 app/src/test/kotlin/         # Unit tests
 app/src/androidTest/kotlin/  # Android instrumentation tests
+docs/architecture.md         # How the app is built: layers, screens, lifecycle, threads
 ```
 
 ## Coding Standards
@@ -76,7 +99,7 @@ All tracked `*.java`, `*.kt`, `*.kts`, `*.xml`, and `*.svg` files must include t
 ### Naming Conventions
 
 - Use descriptive names for classes, methods, and variables
-- Follow Kotlin naming conventions: camelCase for variables/methods, PascalCase for classes
+- Follow [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html#naming-rules). ktlint does not check top-level and object `val`s: `SCREAMING_CASE` when they have no custom getter and hold deeply immutable data, camelCase otherwise
 
 ### Code Formatting
 
@@ -84,7 +107,12 @@ Use ktlint for code formatting:
 - Check: `./gradlew ktlintCheck`
 - Format: `./gradlew ktlintFormat`
 
-Rules are in `.editorconfig`. There is no ktlint baseline file — the codebase is expected to be clean.
+Repository-specific ktlint note:
+- Plugin applied in `app/build.gradle.kts` as `alias(libs.plugins.ktlint)`; the version is the `ktlint` entry in `gradle/libs.versions.toml`.
+- Formatting rules: project `.editorconfig`. There is no ktlint baseline file — the codebase is expected to be clean.
+
+Not checked by ktlint:
+- Composable calls: trailing `{ }` only for content slots, effects, builders and stdlib blocks; callbacks go inside the parentheses, lambda literals named (`BottomNavigation(menu, onSelect = {})`).
 
 ## Communication Philosophy
 
@@ -100,12 +128,12 @@ All new features and bug fixes MUST include unit tests.
 
 Test files use several patterns, including but not limited to:
 - `[ClassName]Test.kt`
+- `[ClassName]FunctionalTest.kt`
 - `[ClassName]InstrumentedTest.kt`
-- `[ClassName]IntegrationTest.kt`
 - `[ClassName]ParameterizedTest.kt`
 - `[ClassName]TestUtil.kt`
 
-Use the pattern that best describes the test's purpose; document deviations in the code or PR.
+Use the pattern that best describes the test's purpose. Document any deviations from these patterns in your code or pull request to maintain clarity.
 
 ### Test Structure (AAA Pattern)
 
@@ -149,18 +177,61 @@ fun tearDown() {
 import com.vrem.wifianalyzer.RobolectricUtil
 
 private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
-
-// For fragments:
-RobolectricUtil.INSTANCE.startFragment(fragment)
 ```
+
+**Compose UI under Robolectric:** screens take state and callbacks, never a ViewModel, so tests render them directly:
+```kotlin
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ExampleScreenTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val selected = mutableListOf<String>()
+
+    @Test
+    fun exampleScreen() {
+        // Arrange
+        val uiState = ExampleUiState(listOf("Item1", "Item2"))
+        // Act
+        composeTestRule.setContent { ExampleScreen(uiState, onRefresh = {}, onSelect = selected::add) }
+        composeTestRule.onNodeWithText("Item1").performClick()
+        // Assert
+        composeTestRule.onNodeWithText("Item2").assertIsDisplayed()
+        assertThat(selected).containsExactly("Item1")
+    }
+}
+```
+
+- Find nodes by text or semantics (`onNodeWithText`, `onNode(hasSetTextAction())`); add a `testTag` only when nothing else finds the node.
+- An activity hosting a `ComposeView` starts through `RobolectricUtil` and adds `createEmptyComposeRule()` to query it.
 
 ## Android Instrumentation Test Conventions
 
 - Instrumentation test files are located in `app/src/androidTest/kotlin/`.
 - File names typically follow the pattern `[ClassName]InstrumentedTest.kt`.
-- Use `@RunWith(AndroidJUnit4::class)` where the test needs it (see `MainInstrumentedTest`).
-- Access UI components using Espresso and UI Automator. Robolectric is used only by unit tests in `app/src/test/kotlin/`.
-- Follow the same AAA structure as unit tests.
+- Use the `@RunWith(AndroidJUnit4::class)` annotation for instrumentation tests.
+- The activity rule is `createAndroidComposeRule<MainActivity>()`; find Compose UI with `onNode`/`onNodeWithText` and call `composeTestRule.waitForIdle()` around Compose dialogs, never a sleep.
+- Espresso only for `pressBack`, `closeSoftKeyboard` and actions on `onView(isRoot())` (pauses, the graph's real press); no other View matchers. UiAutomator only for system UI (the permission controller).
+- Example instrumentation test structure:
+
+```kotlin
+@RunWith(AndroidJUnit4::class)
+class MainActivityInstrumentedTest {
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun shouldDisplayMainScreen() {
+        // Arrange: Launch activity
+        // Act: Interact with UI
+        // Assert: Verify UI state
+    }
+}
+```
 
 ## Build Commands
 
@@ -174,21 +245,21 @@ RobolectricUtil.INSTANCE.startFragment(fragment)
 | Run tests with coverage | `./gradlew jacocoTestCoverageVerification` |
 | Run instrumented tests | `./gradlew connectedDebugAndroidTest` |
 
-**Side effect:** naming `testDebugUnitTest` (or `testReleaseUnitTest`) on the command line increments `version_build` in the tracked `app/build.properties` (see `updateVersion()` in
-`app/build.gradle.kts`). Tasks that only depend on it, such as `jacocoTestCoverageVerification`, do not. The bump is expected and is normally committed with the change; do not revert it.
-
 ### CI / GitHub Actions (what the repo runs)
 
-- `.github/workflows/android-ci.yml` — jobs: license-header, ktlint, lint, test, coverage, build-apk, emulator-test. Uses composite action `.github/actions/common-setup` (JDK 21 + Gradle).
-- `.github/workflows/codeql-analysis.yml` — CodeQL (`java-kotlin`, JDK 21).
-- Report locations (all under `app/build/`):
-  - ktlint: `reports/ktlint`
-  - lint: `reports/lint-results*.*`
-  - unit tests: `reports/tests`
-  - JaCoCo XML (uploaded to Codecov): `reports/jacoco/jacocoTestReport/jacocoTestReport.xml`
-  - debug APK: `outputs/apk/debug`
-  - emulator tests: `reports/androidTests`, `outputs/androidTest-results/connected/**/*.xml`
-- `emulator-test` runs `connectedDebugAndroidTest` in `.github/actions/emulator-step` (headless `google_apis` x86_64, KVM required) on API levels 31, 33, 35 and 37.0. AVDs are not cached.
+- Workflows:
+  - `.github/workflows/android-ci.yml` — main Android CI pipeline (jobs: license-header, ktlint, lint, test, coverage, build-apk, emulator-test). Runners use `ubuntu-24.04` / `ubuntu-latest` and a composite action `.github/actions/common-setup` to install JDK 21 and Gradle.
+  - `.github/workflows/codeql-analysis.yml` — CodeQL analysis (language: `java-kotlin`, uses JDK 21).
+
+- Important CI details and artifact/report locations (useful for reproducing or debugging locally):
+  - ktlint report: `app/build/reports/ktlint` (CI uploads as `ktlint-report`).
+  - lint report: `app/build/reports/lint-results*.*` (CI uploads as `lint-report`).
+  - unit test reports: `app/build/reports/tests` (CI uploads as `test-results`). The unit test task invoked is `:app:testDebugUnitTest` / `./gradlew testDebugUnitTest`.
+  - JaCoCo report (CI expects the XML): `app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml` (uploaded to Codecov using `secrets.CODECOV_TOKEN`).
+  - APK artifact: `app/build/outputs/apk/debug` (uploaded as `artifact-apk`).
+  - Instrumentation / emulator test outputs: `app/build/reports/androidTests` and `app/build/outputs/androidTest-results/connected/**/*.xml` for JUnit XMLs.
+
+- Emulator job notes: the GitHub Action enables KVM, caches AVD (`~/.android/avd/*`) and runs `./gradlew connectedDebugAndroidTest`. Emulator caching and KVM are required for the `emulator-test` job in `android-ci.yml`, which currently runs API levels 29, 31 and 37.0.
 
 ## Privacy and Security Guidelines
 

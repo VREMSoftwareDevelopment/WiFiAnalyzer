@@ -19,8 +19,9 @@ package com.vrem.wifianalyzer.wifi.model
 
 import com.vrem.annotation.OpenClass
 import com.vrem.wifianalyzer.MainContext
-import com.vrem.wifianalyzer.vendor.model.VendorService
-import com.vrem.wifianalyzer.wifi.predicate.Predicate
+import com.vrem.wifianalyzer.vendor.VendorService
+
+typealias Predicate = (wiFiDetail: WiFiDetail) -> Boolean
 
 @OpenClass
 class WiFiData(

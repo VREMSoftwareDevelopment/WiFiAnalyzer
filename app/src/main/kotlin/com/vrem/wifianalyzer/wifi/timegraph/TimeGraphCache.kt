@@ -18,11 +18,12 @@
 package com.vrem.wifianalyzer.wifi.timegraph
 
 import com.vrem.annotation.OpenClass
-import com.vrem.wifianalyzer.wifi.graphutils.MAX_NOT_SEEN_COUNT
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 
+private const val MAX_NOT_SEEN_COUNT = 20
+
 @OpenClass
-internal class TimeGraphCache {
+class TimeGraphCache {
     private val notSeen: MutableMap<WiFiDetail, Int> = mutableMapOf()
 
     fun active(): Set<WiFiDetail> =

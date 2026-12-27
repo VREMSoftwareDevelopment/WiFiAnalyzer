@@ -17,9 +17,8 @@
  */
 package com.vrem.wifianalyzer.wifi.channelgraph
 
-import com.patrykandpatrick.vico.views.common.data.ExtraStore
+import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.vrem.wifianalyzer.settings.Settings
-import com.vrem.wifianalyzer.wifi.graphutils.MIN_Y
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
@@ -62,7 +61,7 @@ class ChannelLayerRangeProviderTest {
         // Act
         val actual = fixture.getMinY(minY = -123.0, maxY = 45.0, extraStore = extraStore)
         // Assert
-        assertThat(actual).isEqualTo(MIN_Y.toDouble())
+        assertThat(actual).isEqualTo(-100.0)
     }
 
     @Test

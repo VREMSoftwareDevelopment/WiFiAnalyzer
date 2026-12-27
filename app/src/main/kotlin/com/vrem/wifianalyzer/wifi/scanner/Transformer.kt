@@ -21,6 +21,7 @@ import android.net.wifi.WifiInfo
 import com.vrem.annotation.OpenClass
 import com.vrem.util.nullToEmpty
 import com.vrem.util.ssid
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.FastRoaming
 import com.vrem.wifianalyzer.wifi.model.WiFiConnection
 import com.vrem.wifianalyzer.wifi.model.WiFiData
@@ -31,19 +32,20 @@ import com.vrem.wifianalyzer.wifi.model.WiFiSecurityType
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
 import com.vrem.wifianalyzer.wifi.model.WiFiSignalExtra
 import com.vrem.wifianalyzer.wifi.model.WiFiStandard
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.convertIpV4Address
 import com.vrem.wifianalyzer.wifi.model.convertSSID
+
+private const val NETWORK_ID_INVALID = -1
 
 fun WifiInfo.ipV4Address(): Int = ipAddress
 
 @OpenClass
-internal class Transformer(
+class Transformer(
     private val cache: Cache,
 ) {
-    internal fun transformWifiInfo(): WiFiConnection {
+    fun transformWifiInfo(): WiFiConnection {
         val wifiInfo = cache.wifiInfo
-        return if (wifiInfo == null || wifiInfo.networkId == -1) {
+        return if (wifiInfo == null || wifiInfo.networkId == NETWORK_ID_INVALID) {
             WiFiConnection.EMPTY
         } else {
             val ssid = convertSSID(String.nullToEmpty(wifiInfo.ssid))
@@ -52,9 +54,9 @@ internal class Transformer(
         }
     }
 
-    internal fun transformCacheResults(): List<WiFiDetail> = cache.scanResults().map { transform(it) }
+    fun transformCacheResults(): List<WiFiDetail> = cache.scanResults().map { transform(it) }
 
-    internal fun transformToWiFiData(): WiFiData = WiFiData(transformCacheResults(), transformWifiInfo())
+    fun transformToWiFiData(): WiFiData = WiFiData(transformCacheResults(), transformWifiInfo())
 
     private fun transform(cacheResult: CacheResult): WiFiDetail {
         val scanResult = cacheResult.scanResult

@@ -22,7 +22,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
 class WiFiConnectionTest {
-    private val ipAddress = "21.205.91.7"
+    private val ipAddress = "192.0.2.10"
     private val linkSpeed = 21
     private val wiFiIdentifier = WiFiIdentifier("SSID-123", "BSSID-123")
     private val other = WiFiConnection(WiFiIdentifier("SSID-123", "BSSID-123"))
@@ -33,7 +33,7 @@ class WiFiConnectionTest {
         // Assert
         assertThat(WiFiConnection.EMPTY.wiFiIdentifier).isEqualTo(WiFiIdentifier.EMPTY)
         assertThat(WiFiConnection.EMPTY.ipAddress).isEqualTo(String.EMPTY)
-        assertThat(WiFiConnection.EMPTY.linkSpeed).isEqualTo(WiFiConnection.LINK_SPEED_INVALID)
+        assertThat(WiFiConnection.EMPTY.linkSpeed).isEqualTo(-1)
         assertThat(WiFiConnection.EMPTY.connected).isFalse
     }
 

@@ -17,21 +17,21 @@
  */
 package com.vrem.wifianalyzer.wifi.scanner
 
+import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
 import com.vrem.annotation.OpenClass
-import com.vrem.wifianalyzer.MainActivity
 
 fun interface Callback { // Compliant, function interface used
     fun onSuccess()
 }
 
 @OpenClass
-internal class ScanResultsReceiver(
-    private val mainActivity: MainActivity,
+class ScanResultsReceiver(
+    private val activity: Activity,
     private val callback: Callback,
 ) : BroadcastReceiver() {
     private var registered = false
@@ -39,14 +39,14 @@ internal class ScanResultsReceiver(
     fun register() {
         if (!registered) {
             val intentFilter = makeIntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
-            mainActivity.registerReceiver(this, intentFilter)
+            activity.registerReceiver(this, intentFilter)
             registered = true
         }
     }
 
     fun unregister() {
         if (registered) {
-            mainActivity.unregisterReceiver(this)
+            activity.unregisterReceiver(this)
             registered = false
         }
     }

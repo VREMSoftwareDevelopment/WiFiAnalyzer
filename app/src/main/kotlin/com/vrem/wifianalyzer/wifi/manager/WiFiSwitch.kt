@@ -25,12 +25,11 @@ import android.provider.Settings.Panel
 import androidx.annotation.RequiresApi
 import com.vrem.annotation.OpenClass
 import com.vrem.util.buildMinVersionQ
-import com.vrem.wifianalyzer.MainContext
 
 @OpenClass
 class WiFiSwitch(
     private val wifiManager: WifiManager,
-    private val activity: Activity = MainContext.INSTANCE.mainActivity,
+    private val activity: Activity,
 ) {
     fun on(): Boolean = enable(true)
 

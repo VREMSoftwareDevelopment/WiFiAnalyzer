@@ -17,9 +17,10 @@
  */
 package com.vrem.wifianalyzer
 
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
-import androidx.test.ext.junit.rules.activityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.GrantPermissionRule
@@ -33,7 +34,8 @@ import org.junit.runner.RunWith
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class MainInstrumentedTest {
-    val activityTestRule: ActivityScenarioRule<MainActivity> = activityScenarioRule()
+    val composeTestRule: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity> =
+        createAndroidComposeRule()
 
     val grantPermissionRule: GrantPermissionRule =
         GrantPermissionRule.grant(
@@ -44,11 +46,11 @@ class MainInstrumentedTest {
         )
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(grantPermissionRule).around(activityTestRule)
+    val rules: RuleChain = RuleChain.outerRule(grantPermissionRule).around(composeTestRule)
 
     @Before
     fun setUp() {
-        returnToHome()
+        composeTestRule.returnToHome()
     }
 
     @After
@@ -61,61 +63,61 @@ class MainInstrumentedTest {
 
     @Test
     fun navigation() {
-        NavigationInstrumentedTest().run()
+        NavigationInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun scanner() {
-        ScannerInstrumentedTest().run()
+        ScannerInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun filter() {
-        FilterInstrumentedTest().run()
+        FilterInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun accessPoints() {
-        AccessPointsInstrumentedTest().run()
+        AccessPointsInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun channelRating() {
-        ChannelRatingInstrumentedTest().run()
+        ChannelRatingInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun channelGraph() {
-        ChannelGraphInstrumentedTest().run()
+        ChannelGraphInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun timeGraph() {
-        TimeGraphInstrumentedTest().run()
+        TimeGraphInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun connection() {
-        ConnectionInstrumentedTest().run()
+        ConnectionInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun vendor() {
-        VendorInstrumentedTest().run()
+        VendorInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun channelAvailable() {
-        ChannelAvailableInstrumentedTest().run()
+        ChannelAvailableInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun settings() {
-        SettingsInstrumentedTest().run()
+        SettingsInstrumentedTest(composeTestRule).run()
     }
 
     @Test
     fun theme() {
-        ThemeInstrumentedTest().run()
+        ThemeInstrumentedTest(composeTestRule).run()
     }
 }

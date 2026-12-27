@@ -17,20 +17,24 @@
  */
 package com.vrem.wifianalyzer.settings
 
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.Context
 import android.os.Build
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vrem.util.EMPTY
 import com.vrem.util.ordinals
+import com.vrem.wifianalyzer.MainContextHelper
 import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.navigation.NavigationMenu
-import com.vrem.wifianalyzer.wifi.accesspoint.AccessPointViewType
-import com.vrem.wifianalyzer.wifi.accesspoint.ConnectionViewType
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.detail.AccessPointViewType
+import com.vrem.wifianalyzer.wifi.detail.ConnectionViewType
 import com.vrem.wifianalyzer.wifi.model.GroupBy
 import com.vrem.wifianalyzer.wifi.model.Security
 import com.vrem.wifianalyzer.wifi.model.SortBy
 import com.vrem.wifianalyzer.wifi.model.Strength
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
@@ -53,67 +57,96 @@ private const val GRAPH_Y_DEFAULT = 2
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class SettingsTest {
+    private val packageName = ApplicationProvider.getApplicationContext<Context>().packageName
     private val repository: Repository = mock()
     private val appLocales: AppLocales = mock()
-    private val onSharedPreferenceChangeListener: OnSharedPreferenceChangeListener = mock()
+    private val applicationContext = MainContextHelper.INSTANCE.applicationContext
     private val fixture = Settings(repository, appLocales)
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(repository)
-        verifyNoMoreInteractions(appLocales)
-        verifyNoMoreInteractions(onSharedPreferenceChangeListener)
+        verifyNoMoreInteractions(repository, appLocales, applicationContext)
+        MainContextHelper.INSTANCE.restore()
     }
 
     @Test
-    fun initializeDefaultValuesDelegatesToRepository() {
+    fun changesDelegatesToRepository() {
         // Arrange
-        doNothing().whenever(repository).initializeDefaultValues()
+        val expected: Flow<Any> = emptyFlow()
+        doReturn(expected).whenever(repository).changes(R.string.selected_menu_key)
         // Act
-        fixture.initializeDefaultValues()
+        val actual = fixture.changes()
         // Assert
-        verify(repository).initializeDefaultValues()
+        assertThat(actual).isEqualTo(expected)
+        verify(repository).changes(R.string.selected_menu_key)
     }
 
     @Test
-    fun registerOnSharedPreferenceChangeListenerDelegatesToRepository() {
+    fun resetClearsRepositoryAndLanguageTag() {
         // Arrange
-        doNothing().whenever(repository).registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
+        doNothing().whenever(repository).clear()
+        doNothing().whenever(appLocales).save(String.EMPTY)
         // Act
-        fixture.registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
+        fixture.reset()
         // Assert
-        verify(repository).registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
+        verify(repository).clear()
+        verify(appLocales).save(String.EMPTY)
     }
 
     @Test
-    fun scanSpeedUsesSavedValueAndConfiguredDefault() {
+    fun scanSpeedUsesSavedValueAndDefault() {
         // Arrange
-        val defaultValue = SCAN_SPEED_DEFAULT - 2
         val speedValue = SCAN_SPEED_DEFAULT - 1
-        doReturn(defaultValue).whenever(repository).stringAsInteger(R.string.scan_speed_default, SCAN_SPEED_DEFAULT)
-        doReturn(speedValue).whenever(repository).stringAsInteger(R.string.scan_speed_key, defaultValue)
+        doReturn(speedValue).whenever(repository).stringAsInteger(R.string.scan_speed_key, SCAN_SPEED_DEFAULT)
         // Act
         val actual = fixture.scanSpeed()
         // Assert
         assertThat(actual).isEqualTo(speedValue)
-        verify(repository).stringAsInteger(R.string.scan_speed_default, SCAN_SPEED_DEFAULT)
-        verify(repository).stringAsInteger(R.string.scan_speed_key, defaultValue)
+        verify(repository).stringAsInteger(R.string.scan_speed_key, SCAN_SPEED_DEFAULT)
     }
 
     @Test
-    fun graphMaximumYScalesSavedValueUsingConfiguredDefault() {
+    fun saveScanSpeedPersistsValue() {
         // Arrange
-        val defaultValue = 1
-        val value = 2
+        doNothing().whenever(repository).save(R.string.scan_speed_key, 10)
+        // Act
+        fixture.saveScanSpeed(10)
+        // Assert
+        verify(repository).save(R.string.scan_speed_key, 10)
+    }
+
+    @Test
+    fun graphMaximumYScalesSavedValueUsingDefault() {
+        // Arrange
+        val value = 1
         val expected = value * GRAPH_Y_MULTIPLIER
-        doReturn(defaultValue).whenever(repository).stringAsInteger(R.string.graph_maximum_y_default, GRAPH_Y_DEFAULT)
-        doReturn(value).whenever(repository).stringAsInteger(R.string.graph_maximum_y_key, defaultValue)
+        doReturn(value).whenever(repository).stringAsInteger(R.string.graph_maximum_y_key, GRAPH_Y_DEFAULT)
         // Act
         val actual = fixture.graphMaximumY()
         // Assert
         assertThat(actual).isEqualTo(expected)
-        verify(repository).stringAsInteger(R.string.graph_maximum_y_default, GRAPH_Y_DEFAULT)
-        verify(repository).stringAsInteger(R.string.graph_maximum_y_key, defaultValue)
+        verify(repository).stringAsInteger(R.string.graph_maximum_y_key, GRAPH_Y_DEFAULT)
+    }
+
+    @Test
+    fun graphMaximumYIndexUsesSavedValueAndDefault() {
+        // Arrange
+        doReturn(4).whenever(repository).stringAsInteger(R.string.graph_maximum_y_key, GRAPH_Y_DEFAULT)
+        // Act
+        val actual = fixture.graphMaximumYIndex()
+        // Assert
+        assertThat(actual).isEqualTo(4)
+        verify(repository).stringAsInteger(R.string.graph_maximum_y_key, GRAPH_Y_DEFAULT)
+    }
+
+    @Test
+    fun saveGraphMaximumYIndexPersistsIndex() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.graph_maximum_y_key, 3)
+        // Act
+        fixture.saveGraphMaximumYIndex(3)
+        // Assert
+        verify(repository).save(R.string.graph_maximum_y_key, 3)
     }
 
     @Test
@@ -130,6 +163,16 @@ class SettingsTest {
     }
 
     @Test
+    fun saveGroupByPersistsOrdinal() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.group_by_key, GroupBy.VIRTUAL.ordinal)
+        // Act
+        fixture.saveGroupBy(GroupBy.VIRTUAL)
+        // Assert
+        verify(repository).save(R.string.group_by_key, GroupBy.VIRTUAL.ordinal)
+    }
+
+    @Test
     fun sortByUsesSavedOrdinal() {
         // Arrange
         doReturn(SortBy.SSID.ordinal)
@@ -140,6 +183,16 @@ class SettingsTest {
         // Assert
         assertThat(actual).isEqualTo(SortBy.SSID)
         verify(repository).stringAsInteger(R.string.sort_by_key, SortBy.STRENGTH.ordinal)
+    }
+
+    @Test
+    fun saveSortByPersistsOrdinal() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.sort_by_key, SortBy.CHANNEL.ordinal)
+        // Act
+        fixture.saveSortBy(SortBy.CHANNEL)
+        // Assert
+        verify(repository).save(R.string.sort_by_key, SortBy.CHANNEL.ordinal)
     }
 
     @Test
@@ -156,6 +209,16 @@ class SettingsTest {
     }
 
     @Test
+    fun saveAccessPointViewPersistsOrdinal() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.ap_view_key, AccessPointViewType.COMPACT.ordinal)
+        // Act
+        fixture.saveAccessPointView(AccessPointViewType.COMPACT)
+        // Assert
+        verify(repository).save(R.string.ap_view_key, AccessPointViewType.COMPACT.ordinal)
+    }
+
+    @Test
     fun connectionViewTypeUsesSavedOrdinal() {
         // Arrange
         doReturn(ConnectionViewType.COMPLETE.ordinal)
@@ -169,17 +232,26 @@ class SettingsTest {
     }
 
     @Test
+    fun saveConnectionViewTypePersistsOrdinal() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.connection_view_key, ConnectionViewType.HIDE.ordinal)
+        // Act
+        fixture.saveConnectionViewType(ConnectionViewType.HIDE)
+        // Assert
+        verify(repository).save(R.string.connection_view_key, ConnectionViewType.HIDE.ordinal)
+    }
+
+    @Test
     fun themeStyleReturnsEachSavedValue() {
-        ThemeStyle.entries.forEach {
-            // Arrange
-            doReturn(it.ordinal)
-                .whenever(repository)
-                .stringAsInteger(R.string.theme_key, ThemeStyle.DARK.ordinal)
-            // Act
-            val actual = fixture.themeStyle()
-            // Assert
-            assertThat(actual).describedAs("Theme: $it").isEqualTo(it)
-        }
+        // Arrange
+        val ordinals = ThemeStyle.entries.map { it.ordinal }
+        doReturn(ordinals.first(), *ordinals.drop(1).toTypedArray())
+            .whenever(repository)
+            .stringAsInteger(R.string.theme_key, ThemeStyle.DARK.ordinal)
+        // Act
+        val actual = List(ThemeStyle.entries.size) { fixture.themeStyle() }
+        // Assert
+        assertThat(actual).isEqualTo(ThemeStyle.entries)
         verify(repository, times(ThemeStyle.entries.size))
             .stringAsInteger(R.string.theme_key, ThemeStyle.DARK.ordinal)
     }
@@ -198,6 +270,16 @@ class SettingsTest {
     }
 
     @Test
+    fun saveThemeStylePersistsOrdinal() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.theme_key, ThemeStyle.BLACK.ordinal)
+        // Act
+        fixture.saveThemeStyle(ThemeStyle.BLACK)
+        // Assert
+        verify(repository).save(R.string.theme_key, ThemeStyle.BLACK.ordinal)
+    }
+
+    @Test
     fun wiFiBandReturnsSavedValue() {
         // Arrange
         doReturn(WiFiBand.GHZ5.ordinal)
@@ -211,11 +293,11 @@ class SettingsTest {
     }
 
     @Test
-    fun wiFiBandSetterSavesSelectedValue() {
+    fun saveWiFiBandSavesSelectedValue() {
         // Arrange
         doNothing().whenever(repository).save(R.string.wifi_band_key, WiFiBand.GHZ5.ordinal)
         // Act
-        fixture.wiFiBand(WiFiBand.GHZ5)
+        fixture.saveWiFiBand(WiFiBand.GHZ5)
         // Assert
         verify(repository).save(R.string.wifi_band_key, WiFiBand.GHZ5.ordinal)
     }
@@ -337,6 +419,16 @@ class SettingsTest {
         assertThat(actual).isEqualTo(expected)
         verify(appLocales).systemLocale()
         verify(repository).string(R.string.country_code_key, defaultValue)
+    }
+
+    @Test
+    fun saveCountryCodePersistsValue() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.country_code_key, "CA")
+        // Act
+        fixture.saveCountryCode("CA")
+        // Assert
+        verify(repository).save(R.string.country_code_key, "CA")
     }
 
     @Test
@@ -534,30 +626,33 @@ class SettingsTest {
     @Test
     fun selectedMenuUsesSavedOrdinal() {
         // Arrange
-        doReturn(NavigationMenu.CHANNEL_GRAPH.ordinal)
-            .whenever(repository)
-            .stringAsInteger(R.string.selected_menu_key, NavigationMenu.ACCESS_POINTS.ordinal)
+        doReturn(2).whenever(repository).stringAsInteger(R.string.selected_menu_key, 0)
         // Act
-        val actual = fixture.selectedMenu()
+        val actual = fixture.selectedMenu(NavigationMenu.entries, NavigationMenu.ACCESS_POINTS)
         // Assert
         assertThat(actual).isEqualTo(NavigationMenu.CHANNEL_GRAPH)
-        verify(repository).stringAsInteger(R.string.selected_menu_key, NavigationMenu.ACCESS_POINTS.ordinal)
+        verify(repository).stringAsInteger(R.string.selected_menu_key, 0)
     }
 
     @Test
-    fun saveSelectedMenuPersistsAllowedMenu() {
+    fun selectedMenuFallsBackToDefaultForUnknownOrdinal() {
         // Arrange
-        doNothing().whenever(repository).save(R.string.selected_menu_key, NavigationMenu.CHANNEL_GRAPH.ordinal)
+        doReturn(99).whenever(repository).stringAsInteger(R.string.selected_menu_key, 0)
+        // Act
+        val actual = fixture.selectedMenu(NavigationMenu.entries, NavigationMenu.ACCESS_POINTS)
+        // Assert
+        assertThat(actual).isEqualTo(NavigationMenu.ACCESS_POINTS)
+        verify(repository).stringAsInteger(R.string.selected_menu_key, 0)
+    }
+
+    @Test
+    fun saveSelectedMenuPersistsOrdinal() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.selected_menu_key, 2)
         // Act
         fixture.saveSelectedMenu(NavigationMenu.CHANNEL_GRAPH)
         // Assert
-        verify(repository).save(R.string.selected_menu_key, NavigationMenu.CHANNEL_GRAPH.ordinal)
-    }
-
-    @Test
-    fun saveSelectedMenuDoesNotPersistMenuOutsideMainNavigation() {
-        // Act
-        fixture.saveSelectedMenu(NavigationMenu.ABOUT)
+        verify(repository).save(R.string.selected_menu_key, 2)
     }
 
     @Test
@@ -572,39 +667,102 @@ class SettingsTest {
     @Config(sdk = [Build.VERSION_CODES.P])
     fun wiFiOffOnExitUsesSavedValueOnLegacyAndroid() {
         // Arrange
-        doReturn(true).whenever(repository).resourceBoolean(R.bool.wifi_off_on_exit_default)
-        doReturn(true).whenever(repository).boolean(R.string.wifi_off_on_exit_key, true)
+        doReturn(true).whenever(repository).boolean(R.string.wifi_off_on_exit_key, false)
         // Act
         val actual = fixture.wiFiOffOnExit()
         // Assert
         assertThat(actual).isTrue
-        verify(repository).boolean(R.string.wifi_off_on_exit_key, true)
-        verify(repository).resourceBoolean(R.bool.wifi_off_on_exit_default)
+        verify(repository).boolean(R.string.wifi_off_on_exit_key, false)
     }
 
     @Test
-    fun keepScreenOnUsesSavedValueAndConfiguredDefault() {
+    fun saveWiFiOffOnExitPersistsValue() {
         // Arrange
-        doReturn(true).whenever(repository).resourceBoolean(R.bool.keep_screen_on_default)
-        doReturn(true).whenever(repository).boolean(R.string.keep_screen_on_key, true)
+        doNothing().whenever(repository).save(R.string.wifi_off_on_exit_key, true)
+        // Act
+        fixture.saveWiFiOffOnExit(true)
+        // Assert
+        verify(repository).save(R.string.wifi_off_on_exit_key, true)
+    }
+
+    @Test
+    fun keepScreenOnUsesSavedValue() {
+        // Arrange
+        doReturn(true).whenever(repository).boolean(R.string.keep_screen_on_key, false)
         // Act
         val actual = fixture.keepScreenOn()
         // Assert
         assertThat(actual).isTrue
-        verify(repository).boolean(R.string.keep_screen_on_key, true)
-        verify(repository).resourceBoolean(R.bool.keep_screen_on_default)
+        verify(repository).boolean(R.string.keep_screen_on_key, false)
     }
 
     @Test
-    fun cacheOffUsesSavedValueAndConfiguredDefault() {
+    fun saveKeepScreenOnPersistsValue() {
         // Arrange
-        doReturn(true).whenever(repository).resourceBoolean(R.bool.cache_off_default)
-        doReturn(true).whenever(repository).boolean(R.string.cache_off_key, true)
+        doNothing().whenever(repository).save(R.string.keep_screen_on_key, true)
+        // Act
+        fixture.saveKeepScreenOn(true)
+        // Assert
+        verify(repository).save(R.string.keep_screen_on_key, true)
+    }
+
+    @Test
+    fun cacheOffUsesSavedValue() {
+        // Arrange
+        doReturn(true).whenever(repository).boolean(R.string.cache_off_key, false)
         // Act
         val actual = fixture.cacheOff()
         // Assert
         assertThat(actual).isTrue
-        verify(repository).boolean(R.string.cache_off_key, true)
-        verify(repository).resourceBoolean(R.bool.cache_off_default)
+        verify(repository).boolean(R.string.cache_off_key, false)
+    }
+
+    @Test
+    fun saveCacheOffPersistsValue() {
+        // Arrange
+        doNothing().whenever(repository).save(R.string.cache_off_key, true)
+        // Act
+        fixture.saveCacheOff(true)
+        // Assert
+        verify(repository).save(R.string.cache_off_key, true)
+    }
+
+    @Test
+    fun cacheAvailableUsesSavedValueAndDefaultTrue() {
+        // Arrange
+        doReturn(packageName).whenever(applicationContext).packageName
+        doReturn(true).whenever(repository).boolean(R.string.cache_available_key, true)
+        // Act
+        val actual = fixture.cacheAvailable()
+        // Assert
+        assertThat(actual).isTrue
+        verify(repository).boolean(R.string.cache_available_key, true)
+        verify(applicationContext).packageName
+    }
+
+    @Test
+    fun cacheAvailableUsesSavedValueAndDefaultFalse() {
+        // Arrange
+        doReturn(String.EMPTY).whenever(applicationContext).packageName
+        doReturn(false).whenever(repository).boolean(R.string.cache_available_key, false)
+        // Act
+        val actual = fixture.cacheAvailable()
+        // Assert
+        assertThat(actual).isFalse
+        verify(repository).boolean(R.string.cache_available_key, false)
+        verify(applicationContext).packageName
+    }
+
+    @Test
+    fun cacheAvailableReusesDefault() {
+        // Arrange
+        doReturn(packageName).whenever(applicationContext).packageName
+        doReturn(true).whenever(repository).boolean(R.string.cache_available_key, true)
+        // Act
+        fixture.cacheAvailable()
+        fixture.cacheAvailable()
+        // Assert
+        verify(repository, times(2)).boolean(R.string.cache_available_key, true)
+        verify(applicationContext).packageName
     }
 }

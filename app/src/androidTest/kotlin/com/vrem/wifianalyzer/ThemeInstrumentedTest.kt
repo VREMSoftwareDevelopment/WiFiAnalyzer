@@ -18,22 +18,20 @@
 package com.vrem.wifianalyzer
 
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import org.assertj.core.api.Assertions.assertThat
 
 private const val SETTINGS = "Settings"
 
 private const val THEME = "Theme"
 
-internal class ThemeInstrumentedTest : Runnable {
+class ThemeInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
-        resetSettings()
-        returnToHome()
         listOf(
             "Light" to AppCompatDelegate.MODE_NIGHT_NO,
             "System" to AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
@@ -58,17 +56,17 @@ internal class ThemeInstrumentedTest : Runnable {
     }
 
     private fun verifyThemeNotSelected(themeName: String) {
-        onView(withText(themeName)).check(doesNotExist())
+        composeTestRule.onNodeWithText(themeName).assertDoesNotExist()
     }
 
     private fun selectTheme(themeName: String) {
-        onView(withText(THEME)).perform(click())
-        onView(withText(themeName)).check(matches(isDisplayed()))
-        onView(withText(themeName)).perform(click())
+        composeTestRule.onNodeWithText(THEME).performClick()
+        composeTestRule.onNodeWithText(themeName).assertIsDisplayed()
+        composeTestRule.onNodeWithText(themeName).performClick()
     }
 
     private fun verifyThemeSelected(themeName: String) {
-        onView(withText(themeName)).check(matches(isDisplayed()))
+        composeTestRule.onNodeWithText(themeName).assertIsDisplayed()
     }
 
     private fun verifyNightMode(
@@ -81,8 +79,7 @@ internal class ThemeInstrumentedTest : Runnable {
     }
 
     private fun navigateToTheme() {
-        selectMenuItem(R.id.nav_drawer_settings, SETTINGS)
-        scrollToAndVerify(THEME)
-        onView(withText(THEME)).check(matches(isDisplayed()))
+        composeTestRule.selectMenuItem(SETTINGS)
+        composeTestRule.scrollToAndVerify(THEME)
     }
 }

@@ -35,6 +35,8 @@ enum class ThemeStyle(
     BLACK(Color.WHITE, R.style.ThemeBlackNoActionBar, AppCompatDelegate.MODE_NIGHT_YES),
     ;
 
+    val black: Boolean get() = BLACK == this
+
     fun setTheme(activity: AppCompatActivity) {
         activity.setTheme(theme)
         AppCompatDelegate.setDefaultNightMode(nightMode)

@@ -18,6 +18,7 @@
 package com.vrem.wifianalyzer.wifi.model
 
 import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.ui.SemanticColor
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -40,32 +41,30 @@ class StrengthTest {
 
     @Test
     fun imageResource() {
-        val expectedImages =
-            listOf(
-                R.drawable.ic_signal_wifi_0_bar,
-                R.drawable.ic_signal_wifi_1_bar,
-                R.drawable.ic_signal_wifi_2_bar,
-                R.drawable.ic_signal_wifi_3_bar,
-                R.drawable.ic_signal_wifi_4_bar,
-            )
-        Strength.entries.forEachIndexed { i, strength ->
-            assertThat(strength.imageResource).isEqualTo(expectedImages[i])
-        }
+        // Act
+        val actual = Strength.entries.map { it.imageResource }
+        // Assert
+        assertThat(actual).containsExactly(
+            R.drawable.ic_signal_wifi_0_bar,
+            R.drawable.ic_signal_wifi_1_bar,
+            R.drawable.ic_signal_wifi_2_bar,
+            R.drawable.ic_signal_wifi_3_bar,
+            R.drawable.ic_signal_wifi_4_bar,
+        )
     }
 
     @Test
-    fun colorResource() {
-        val expectedColors =
-            listOf(
-                R.color.error,
-                R.color.warning,
-                R.color.warning,
-                R.color.success,
-                R.color.success,
-            )
-        Strength.entries.forEachIndexed { i, strength ->
-            assertThat(strength.colorResource).isEqualTo(expectedColors[i])
-        }
+    fun color() {
+        // Act
+        val actual = Strength.entries.map { it.color }
+        // Assert
+        assertThat(actual).containsExactly(
+            SemanticColor.ERROR,
+            SemanticColor.WARNING,
+            SemanticColor.WARNING,
+            SemanticColor.SUCCESS,
+            SemanticColor.SUCCESS,
+        )
     }
 
     @Test
@@ -98,25 +97,27 @@ class StrengthTest {
 
     @Test
     fun reverse() {
+        // Arrange
         val expected = listOf(Strength.FOUR, Strength.THREE, Strength.TWO, Strength.ONE, Strength.ZERO)
-        Strength.entries.forEachIndexed { i, strength ->
-            assertThat(Strength.reverse(strength)).isEqualTo(expected[i])
-        }
+        // Act
+        val actual = Strength.entries.map { it.reverse() }
+        // Assert
+        assertThat(actual).isEqualTo(expected)
     }
 
     @Test
     fun colorForRssi() {
         // rssi >= -67 (success)
-        assertThat(Strength.colorForRssi(-67)).isEqualTo(R.color.success)
-        assertThat(Strength.colorForRssi(0)).isEqualTo(R.color.success)
-        assertThat(Strength.colorForRssi(-66)).isEqualTo(R.color.success)
+        assertThat(Strength.colorForRssi(-67)).isEqualTo(SemanticColor.SUCCESS)
+        assertThat(Strength.colorForRssi(0)).isEqualTo(SemanticColor.SUCCESS)
+        assertThat(Strength.colorForRssi(-66)).isEqualTo(SemanticColor.SUCCESS)
         // -70 <= rssi < -67 (warning)
-        assertThat(Strength.colorForRssi(-68)).isEqualTo(R.color.warning)
-        assertThat(Strength.colorForRssi(-69)).isEqualTo(R.color.warning)
-        assertThat(Strength.colorForRssi(-70)).isEqualTo(R.color.warning)
+        assertThat(Strength.colorForRssi(-68)).isEqualTo(SemanticColor.WARNING)
+        assertThat(Strength.colorForRssi(-69)).isEqualTo(SemanticColor.WARNING)
+        assertThat(Strength.colorForRssi(-70)).isEqualTo(SemanticColor.WARNING)
         // rssi < -70 (error)
-        assertThat(Strength.colorForRssi(-71)).isEqualTo(R.color.error)
-        assertThat(Strength.colorForRssi(-100)).isEqualTo(R.color.error)
+        assertThat(Strength.colorForRssi(-71)).isEqualTo(SemanticColor.ERROR)
+        assertThat(Strength.colorForRssi(-100)).isEqualTo(SemanticColor.ERROR)
     }
 
     @Test

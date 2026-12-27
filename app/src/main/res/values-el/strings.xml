@@ -32,7 +32,7 @@
     <string name="action_access_points">"Σημεία πρόσβασης"</string>
     <string name="action_channel_available">"Διαθέσιμα κανάλια"</string>
     <string name="action_channel_graph">"Γράφημα καναλιών"</string>
-    <string name="action_channel_rating">"Ταξινόμηση καναλιών"</string>
+    <string name="action_channel_rating">"Αξιολόγηση καναλιών"</string>
     <string name="action_export">"Εξαγωγή"</string>
     <string name="action_settings">"Ρυθμίσεις"</string>
     <string name="action_time_graph">"Γράφημα χρόνου"</string>
@@ -45,8 +45,8 @@
     <string name="channel_rating_best_alternative">"%1$s, δοκιμάστε εναλλακτική ζώνη Wi-Fi %2$s"</string>
     <string name="channel_rating_best_none">"Κανένα"</string>
     <string name="channel_rating_heading_count">"Πλήθος σημείων πρόσβασης"</string>
-    <string name="channel_rating_heading_number">"Αριθμός καναλιού"</string>
-    <string name="channel_rating_heading_rating">"Ταξινόμηση καναλιού"</string>
+    <string name="channel_rating_heading_number">"Κανάλι"</string>
+    <string name="channel_rating_heading_rating">"Αξιολόγηση"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Συμπαγής"</string>
     <string name="connection_view_complete">"Πλήρης"</string>
@@ -75,20 +75,22 @@
     <string name="language_system_default">"Προεπιλογή συστήματος"</string>
     <string name="language_title">"Γλώσσα"</string>
     <string name="location_msg">"Αυτή η εφαρμογή έχει πρόσβαση στην ακριβή τοποθεσία από τις υπηρεσίες τοποθεσίας ενώ η εφαρμογή χρησιμοποιείται. Οι υπηρεσίες τοποθεσίας για τη συσκευή σας θα πρέπει να είναι ενεργοποιημένες έτσι ώστε η εφαρμογή να λάβει την τοποθεσία. Αυτό μπορεί να αυξήσει τη χρήση της μπαταρίας."</string>
-    <string name="navigation_drawer_close">"Κλείσιμο συρταριού πλοήγησης"</string>
+    <string name="location_turn_on">"Ενεργοποίηση τοποθεσίας"</string>
     <string name="navigation_drawer_open">"Άνοιγμα συρταριού πλοήγησης"</string>
     <string name="no_data">"Χωρίς δεδομένα"</string>
     <string name="no_data_msg">"Επισκεφτείτε τις συχνές ερωτήσεις στον ιστότοπό μας."</string>
     <string name="permission_msg">"Από το Android Marshmallow, απαιτούνται άδειες τοποθεσίας για να πραγματοποιηθεί σάρωση Wi-Fi. Θα σας ζητηθεί να ενεργοποιήσετε τις υπηρεσίες/άδειες τοποθεσίας. Δεδομένου ότι αυτή η εφαρμογή δεν απαιτεί πρόσβαση στο διαδίκτυο, μπορείτε να είστε σίγουροι ότι αυτή η εφαρμογή δεν μπορεί να μεταδώσει την τοποθεσία σας!"</string>
+    <string name="reset_confirmation_title">"Επαναφορά όλων των ρυθμίσεων;"</string>
     <string name="reset_title">"Επαναφορά"</string>
     <string name="scan_speed_summary">"%s δευτερόλεπτα μεταξύ των σαρώσεων"</string>
     <string name="scan_speed_title">"Διάστημα σάρωσης"</string>
     <string name="scanner_message">"Σάρωση &#8230;"</string>
     <string name="scanner_pause">"Παύση"</string>
     <string name="scanner_play">"Έναρξη"</string>
+    <string name="search_clear">"Διαγραφή ερωτήματος"</string>
     <string name="security_none">"Καμία"</string>
     <string name="sort_by_channel">"Κανάλι"</string>
-    <string name="sort_by_signal_strength">"Ισχύ σήματος"</string>
+    <string name="sort_by_signal_strength">"Ισχύς σήματος"</string>
     <string name="sort_by_title">"Ταξινόμηση σημείων πρόσβασης κατά"</string>
     <string name="theme_black">"Μαύρο"</string>
     <string name="theme_dark">"Σκούρο"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"Απενεργοποίηση Wi-Fi κατά την έξοδο"</string>
     <string name="wifi_throttling_off">"Ο περιορισμός σάρωσης Wi-Fi είναι απενεργοποιημένος"</string>
     <string name="wifi_throttling_on">"Ο περιορισμός σάρωσης Wi-Fi είναι ενεργοποιημένος"</string>
+    <string name="wifi_turn_on">"Ενεργοποίηση Wi-Fi"</string>
 </resources>

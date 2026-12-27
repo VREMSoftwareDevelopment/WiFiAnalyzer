@@ -17,81 +17,51 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.graphics.Paint
-import android.graphics.Typeface
 import android.os.Build
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.CartesianDrawingContext
+import com.patrykandpatrick.vico.compose.common.component.TextComponent
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.doReturn
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.verify
-import org.mockito.kotlin.verifyNoMoreInteractions
-import org.mockito.kotlin.whenever
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class ConfigureLabelTest {
-    private val position = LabelPosition(10f, 20f, Paint.Align.LEFT)
-    private val seriesData = SeriesData(listOf(DataPoint(1, -50)), GraphColor(0xFF0000, 0x00FF00), "SSID")
-    private val context: CartesianDrawingContext = mock()
-    private val paint = Paint()
-
-    @Before
-    fun setUp() {
-        doReturn(20f).whenever(context).spToPx(10f)
-    }
-
-    @After
-    fun tearDown() {
-        verify(context).spToPx(10f)
-        verifyNoMoreInteractions(context)
-    }
+    private val graphColor = GraphColor(0xFFFF0000.toInt(), 0xFF00FF00.toInt())
 
     @Test
-    fun configureLabelSetsTextAlign() {
-        // Act
-        configureLabel(context, position, seriesData, paint)
-        // Assert
-        assertThat(paint.textAlign).isEqualTo(Paint.Align.LEFT)
-    }
-
-    @Test
-    fun configureLabelSetsColor() {
-        // Act
-        configureLabel(context, position, seriesData, paint)
-        // Assert
-        assertThat(paint.color).isEqualTo(0xFF0000)
-    }
-
-    @Test
-    fun configureLabelSetsTextSize() {
-        // Act
-        configureLabel(context, position, seriesData, paint)
-        // Assert
-        assertThat(paint.textSize).isEqualTo(20f)
-    }
-
-    @Test
-    fun configureLabelSetsDefaultTypeface() {
-        // Act
-        configureLabel(context, position, seriesData, paint)
-        // Assert
-        assertThat(paint.typeface).isEqualTo(Typeface.DEFAULT)
-    }
-
-    @Test
-    fun configureLabelSetsBoldTypeface() {
+    fun configureLabelBuildsRegularTextComponent() {
         // Arrange
-        val seriesData = SeriesData(listOf(DataPoint(1, -50)), GraphColor(0xFF0000, 0x00FF00), "SSID", true)
+        val seriesData = SeriesData(listOf(DataPoint(1, -50)), graphColor, "SSID")
+        val expected = TextComponent(withTextStyle(FontWeight.Normal))
         // Act
-        configureLabel(context, position, seriesData, paint)
+        val actual = configureLabel(seriesData)
         // Assert
-        assertThat(paint.typeface).isEqualTo(Typeface.DEFAULT_BOLD)
+        assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
+
+    @Test
+    fun configureLabelBuildsBoldTextComponentWhenConnected() {
+        // Arrange
+        val seriesData = SeriesData(listOf(DataPoint(1, -50)), graphColor, "SSID", true)
+        val expected = TextComponent(withTextStyle(FontWeight.Bold))
+        // Act
+        val actual = configureLabel(seriesData)
+        // Assert
+        assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
+    }
+
+    private fun withTextStyle(fontWeight: FontWeight): TextStyle =
+        TextStyle(
+            color = Color(0xFFFF0000),
+            fontSize = 10.sp,
+            fontWeight = fontWeight,
+            textDirection = TextDirection.ContentOrLtr,
+        )
 }

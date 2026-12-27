@@ -15,65 +15,68 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
 package com.vrem.wifianalyzer.export
 
 import android.content.Context
 import android.content.Intent
+import android.net.wifi.WifiInfo
 import com.vrem.util.EMPTY
-import com.vrem.wifianalyzer.MainActivity
 import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
-import com.vrem.wifianalyzer.wifi.model.WiFiSignal.Companion.FREQUENCY_UNITS
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private const val TIME_STAMP_FORMAT = "yyyy/MM/dd-HH:mm:ss"
+private const val FIELD_SEPARATOR = "|"
+private const val LINE_END = "\n"
 
 class Export(
     private val exportIntent: ExportIntent = ExportIntent(),
 ) {
     private val header =
-        "Time Stamp|" +
-            "SSID|" +
-            "BSSID|" +
-            "Strength|" +
-            "Primary Channel|" +
-            "Primary Frequency|" +
-            "Center Channel|" +
-            "Center Frequency|" +
-            "Width (Range)|" +
-            "Distance|" +
-            "802.11mc|" +
-            "Security|" +
-            "Standard|" +
-            "FastRoaming" +
-            "\n"
+        listOf(
+            "Time Stamp",
+            "SSID",
+            "BSSID",
+            "Strength",
+            "Primary Channel",
+            "Primary Frequency",
+            "Center Channel",
+            "Center Frequency",
+            "Width (Range)",
+            "Distance",
+            "802.11mc",
+            "Security",
+            "Standard",
+            "FastRoaming",
+        ).joinToString(FIELD_SEPARATOR, postfix = LINE_END)
 
     fun export(
-        mainActivity: MainActivity,
+        context: Context,
         wiFiDetails: List<WiFiDetail>,
-    ): Intent = export(mainActivity, wiFiDetails, Date())
+    ): Intent = export(context, wiFiDetails, Date())
 
     fun export(
-        mainActivity: MainActivity,
+        context: Context,
         wiFiDetails: List<WiFiDetail>,
         date: Date,
     ): Intent {
-        val context: Context = mainActivity.applicationContext
+        val applicationContext: Context = context.applicationContext
         val timestamp = timestamp(date)
-        val title = title(context, timestamp)
-        val data = data(context, wiFiDetails, timestamp)
+        val title = title(applicationContext, timestamp)
+        val data = data(applicationContext, wiFiDetails, timestamp)
         return exportIntent.intent(title, data)
     }
 
-    internal fun data(
+    fun data(
         context: Context,
         wiFiDetails: List<WiFiDetail>,
         timestamp: String,
     ): String =
         header + wiFiDetails.joinToString(separator = String.EMPTY, transform = toExportString(context, timestamp))
 
-    internal fun title(
+    fun title(
         context: Context,
         timestamp: String,
     ): String {
@@ -81,7 +84,7 @@ class Export(
         return "$title-$timestamp"
     }
 
-    internal fun timestamp(date: Date): String = SimpleDateFormat(TIME_STAMP_FORMAT, Locale.US).format(date)
+    fun timestamp(date: Date): String = SimpleDateFormat(TIME_STAMP_FORMAT, Locale.US).format(date)
 
     private fun toExportString(
         context: Context,
@@ -89,26 +92,23 @@ class Export(
     ): (WiFiDetail) -> String =
         {
             with(it) {
-                "$timestamp|" +
-                    "${wiFiIdentifier.ssid}|" +
-                    "${wiFiIdentifier.bssid}|" +
-                    "${wiFiSignal.level}dBm|" +
-                    "${wiFiSignal.primaryWiFiChannel.channel}|" +
-                    "${wiFiSignal.primaryFrequency}$FREQUENCY_UNITS|" +
-                    "${wiFiSignal.centerWiFiChannel.channel}|" +
-                    "${wiFiSignal.centerFrequency}$FREQUENCY_UNITS|" +
-                    "${wiFiSignal.wiFiWidth.frequencyWidth}$FREQUENCY_UNITS " +
-                    "(${wiFiSignal.wiFiChannelStart.frequency} - ${wiFiSignal.wiFiChannelEnd.frequency})|" +
-                    "${wiFiSignal.distance}|" +
-                    "${wiFiSignal.extra.is80211mc}|" +
-                    wiFiSecurity.capabilities + "|" +
-                    wiFiSignal.extra.wiFiStandardDisplay(context) + "|" +
-                    wiFiSignal.extra.fastRoamingDisplay(context) +
-                    "\n"
+                listOf(
+                    timestamp,
+                    wiFiIdentifier.ssid,
+                    wiFiIdentifier.bssid,
+                    wiFiSignal.levelDisplay(),
+                    wiFiSignal.primaryWiFiChannel.channel,
+                    wiFiSignal.primaryFrequencyDisplay(),
+                    wiFiSignal.centerWiFiChannel.channel,
+                    "${wiFiSignal.centerFrequency}${WifiInfo.FREQUENCY_UNITS}",
+                    "${wiFiSignal.wiFiWidth.frequencyWidth}${WifiInfo.FREQUENCY_UNITS} " +
+                        "(${wiFiSignal.frequencyRangeDisplay()})",
+                    wiFiSignal.distance,
+                    wiFiSignal.extra.is80211mc,
+                    wiFiSecurity.capabilities,
+                    wiFiSignal.extra.wiFiStandardDisplay(context),
+                    wiFiSignal.extra.fastRoamingDisplay(context),
+                ).joinToString(FIELD_SEPARATOR, postfix = LINE_END)
             }
         }
-
-    companion object {
-        private const val TIME_STAMP_FORMAT = "yyyy/MM/dd-HH:mm:ss"
-    }
 }

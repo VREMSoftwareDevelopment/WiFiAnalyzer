@@ -17,28 +17,21 @@
  */
 package com.vrem.wifianalyzer.permission
 
-import android.app.Activity
+import android.content.Context
 import android.location.LocationManager
-import android.os.Build
-import androidx.annotation.RequiresApi
 import com.vrem.annotation.OpenClass
-import com.vrem.util.buildMinVersionP
 
 @OpenClass
 class LocationPermission(
-    private val activity: Activity,
+    private val context: Context,
 ) {
     fun enabled(): Boolean =
-        if (buildMinVersionP()) {
-            runCatching {
-                val locationManager = activity.getSystemService(LocationManager::class.java)
-                locationEnabled(locationManager) ||
-                    networkProviderEnabled(locationManager) ||
-                    gpsProviderEnabled(locationManager)
-            }.getOrDefault(false)
-        } else {
-            true
-        }
+        runCatching {
+            val locationManager = context.getSystemService(LocationManager::class.java)
+            locationEnabled(locationManager) ||
+                networkProviderEnabled(locationManager) ||
+                gpsProviderEnabled(locationManager)
+        }.getOrDefault(false)
 
     private fun gpsProviderEnabled(locationManager: LocationManager): Boolean =
         runCatching { locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) }
@@ -48,7 +41,6 @@ class LocationPermission(
         runCatching { locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }
             .getOrDefault(false)
 
-    @RequiresApi(Build.VERSION_CODES.P)
     private fun locationEnabled(locationManager: LocationManager): Boolean =
         runCatching { locationManager.isLocationEnabled }.getOrDefault(false)
 }

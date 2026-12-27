@@ -24,7 +24,7 @@ import com.vrem.wifianalyzer.wifi.graphutils.MIN_Y
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 
 @OpenClass
-internal class DataManager {
+class DataManager {
     fun newSeries(wiFiDetails: List<WiFiDetail>): Set<WiFiDetail> = wiFiDetails.toSet()
 
     fun graphDataPoints(

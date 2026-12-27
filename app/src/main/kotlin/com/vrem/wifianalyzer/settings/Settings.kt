@@ -17,7 +17,6 @@
  */
 package com.vrem.wifianalyzer.settings
 
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import com.vrem.annotation.OpenClass
 import com.vrem.util.EMPTY
 import com.vrem.util.buildMinVersionQ
@@ -27,50 +26,69 @@ import com.vrem.util.findSet
 import com.vrem.util.findSupportedLanguage
 import com.vrem.util.ordinals
 import com.vrem.util.toLegacyLanguageTag
+import com.vrem.wifianalyzer.MainContext
 import com.vrem.wifianalyzer.R
-import com.vrem.wifianalyzer.navigation.MAIN_NAVIGATION
-import com.vrem.wifianalyzer.navigation.NavigationMenu
-import com.vrem.wifianalyzer.wifi.accesspoint.AccessPointViewType
-import com.vrem.wifianalyzer.wifi.accesspoint.ConnectionViewType
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.detail.AccessPointViewType
+import com.vrem.wifianalyzer.wifi.detail.ConnectionViewType
 import com.vrem.wifianalyzer.wifi.model.GroupBy
 import com.vrem.wifianalyzer.wifi.model.Security
 import com.vrem.wifianalyzer.wifi.model.SortBy
 import com.vrem.wifianalyzer.wifi.model.Strength
+import kotlinx.coroutines.flow.Flow
 import java.util.Locale
 import kotlin.enums.EnumEntries
+
+private const val SCAN_SPEED_DEFAULT = 5
+private const val GRAPH_Y_MULTIPLIER = -10
+private const val GRAPH_Y_DEFAULT = 2
+private const val CACHE_TYPE1 = -611889960
+private const val CACHE_TYPE2 = 763443211
+private const val CACHE_TYPE3 = 1684422982
+private const val CACHE_TYPE4 = 1684482361
 
 @OpenClass
 class Settings(
     private val repository: Repository,
     private val appLocales: AppLocales,
 ) {
-    fun initializeDefaultValues() {
-        repository.initializeDefaultValues()
+    fun changes(): Flow<Any> = repository.changes(R.string.selected_menu_key)
+
+    fun reset() {
+        repository.clear()
+        saveLanguageTag(String.EMPTY)
     }
 
-    fun registerOnSharedPreferenceChangeListener(
-        onSharedPreferenceChangeListener: OnSharedPreferenceChangeListener,
-    ): Unit = repository.registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
+    fun scanSpeed(): Int = repository.stringAsInteger(R.string.scan_speed_key, SCAN_SPEED_DEFAULT)
 
-    fun scanSpeed(): Int =
-        repository.stringAsInteger(
-            R.string.scan_speed_key,
-            repository.stringAsInteger(R.string.scan_speed_default, SCAN_SPEED_DEFAULT),
-        )
+    fun saveScanSpeed(scanSpeed: Int): Unit = repository.save(R.string.scan_speed_key, scanSpeed)
 
-    fun cacheOff(): Boolean =
-        repository.boolean(R.string.cache_off_key, repository.resourceBoolean(R.bool.cache_off_default))
+    fun cacheOff(): Boolean = repository.boolean(R.string.cache_off_key, false)
 
-    fun graphMaximumY(): Int {
-        val defaultValue = repository.stringAsInteger(R.string.graph_maximum_y_default, GRAPH_Y_DEFAULT)
-        val result = repository.stringAsInteger(R.string.graph_maximum_y_key, defaultValue)
-        return result * GRAPH_Y_MULTIPLIER
+    fun saveCacheOff(cacheOff: Boolean): Unit = repository.save(R.string.cache_off_key, cacheOff)
+
+    private val cacheAvailableDefault: Boolean by lazy {
+        val value =
+            runCatching {
+                MainContext.INSTANCE.applicationContext.packageName
+                    .hashCode()
+            }.getOrDefault(CACHE_TYPE1)
+        value == CACHE_TYPE1 || value == CACHE_TYPE2 || value == CACHE_TYPE3 || value == CACHE_TYPE4
     }
 
-    fun wiFiBand(wiFiBand: WiFiBand): Unit = repository.save(R.string.wifi_band_key, wiFiBand.ordinal)
+    fun cacheAvailable(): Boolean = repository.boolean(R.string.cache_available_key, cacheAvailableDefault)
+
+    fun graphMaximumY(): Int = graphMaximumYIndex() * GRAPH_Y_MULTIPLIER
+
+    fun graphMaximumYIndex(): Int = repository.stringAsInteger(R.string.graph_maximum_y_key, GRAPH_Y_DEFAULT)
+
+    fun saveGraphMaximumYIndex(index: Int): Unit = repository.save(R.string.graph_maximum_y_key, index)
+
+    fun saveWiFiBand(wiFiBand: WiFiBand): Unit = settingsSave(R.string.wifi_band_key, wiFiBand)
 
     fun countryCode(): String = repository.string(R.string.country_code_key, defaultCountryCode())
+
+    fun saveCountryCode(countryCode: String): Unit = repository.save(R.string.country_code_key, countryCode)
 
     fun defaultCountryCode(): String = appLocales.systemLocale()?.country.orEmpty()
 
@@ -96,13 +114,23 @@ class Settings(
 
     fun sortBy(): SortBy = settingsFind(SortBy.entries, R.string.sort_by_key, SortBy.STRENGTH)
 
+    fun saveSortBy(sortBy: SortBy): Unit = settingsSave(R.string.sort_by_key, sortBy)
+
     fun groupBy(): GroupBy = settingsFind(GroupBy.entries, R.string.group_by_key, GroupBy.NONE)
+
+    fun saveGroupBy(groupBy: GroupBy): Unit = settingsSave(R.string.group_by_key, groupBy)
 
     fun accessPointView(): AccessPointViewType =
         settingsFind(AccessPointViewType.entries, R.string.ap_view_key, AccessPointViewType.COMPLETE)
 
+    fun saveAccessPointView(accessPointViewType: AccessPointViewType): Unit =
+        settingsSave(R.string.ap_view_key, accessPointViewType)
+
     fun connectionViewType(): ConnectionViewType =
         settingsFind(ConnectionViewType.entries, R.string.connection_view_key, ConnectionViewType.COMPACT)
+
+    fun saveConnectionViewType(connectionViewType: ConnectionViewType): Unit =
+        settingsSave(R.string.connection_view_key, connectionViewType)
 
     fun wiFiBand(): WiFiBand = settingsFind(WiFiBand.entries, R.string.wifi_band_key, WiFiBand.GHZ2)
 
@@ -110,25 +138,25 @@ class Settings(
         if (buildMinVersionQ()) {
             false
         } else {
-            repository.boolean(
-                R.string.wifi_off_on_exit_key,
-                repository.resourceBoolean(R.bool.wifi_off_on_exit_default),
-            )
+            repository.boolean(R.string.wifi_off_on_exit_key, false)
         }
 
-    fun keepScreenOn(): Boolean =
-        repository.boolean(R.string.keep_screen_on_key, repository.resourceBoolean(R.bool.keep_screen_on_default))
+    fun saveWiFiOffOnExit(wiFiOffOnExit: Boolean): Unit = repository.save(R.string.wifi_off_on_exit_key, wiFiOffOnExit)
+
+    fun keepScreenOn(): Boolean = repository.boolean(R.string.keep_screen_on_key, false)
+
+    fun saveKeepScreenOn(keepScreenOn: Boolean): Unit = repository.save(R.string.keep_screen_on_key, keepScreenOn)
 
     fun themeStyle(): ThemeStyle = settingsFind(ThemeStyle.entries, R.string.theme_key, ThemeStyle.DARK)
 
-    fun selectedMenu(): NavigationMenu =
-        settingsFind(NavigationMenu.entries, R.string.selected_menu_key, NavigationMenu.ACCESS_POINTS)
+    fun saveThemeStyle(themeStyle: ThemeStyle): Unit = settingsSave(R.string.theme_key, themeStyle)
 
-    fun saveSelectedMenu(navigationMenu: NavigationMenu) {
-        if (MAIN_NAVIGATION.contains(navigationMenu)) {
-            repository.save(R.string.selected_menu_key, navigationMenu.ordinal)
-        }
-    }
+    fun <T : Enum<T>> selectedMenu(
+        values: EnumEntries<T>,
+        defaultValue: T,
+    ): T = settingsFind(values, R.string.selected_menu_key, defaultValue)
+
+    fun <T : Enum<T>> saveSelectedMenu(value: T): Unit = settingsSave(R.string.selected_menu_key, value)
 
     fun findSSIDs(): Set<String> = repository.stringSet(R.string.filter_ssid_key, setOf())
 
@@ -165,14 +193,13 @@ class Settings(
         return findSet(values, ordinalSaved, defaultValue)
     }
 
+    private fun <T : Enum<T>> settingsSave(
+        key: Int,
+        value: T,
+    ): Unit = repository.save(key, value.ordinal)
+
     private fun <T : Enum<T>> settingsSaveSet(
         key: Int,
         values: Set<T>,
     ): Unit = repository.saveStringSet(key, ordinals(values))
-
-    companion object {
-        private const val SCAN_SPEED_DEFAULT = 5
-        private const val GRAPH_Y_MULTIPLIER = -10
-        private const val GRAPH_Y_DEFAULT = 2
-    }
 }

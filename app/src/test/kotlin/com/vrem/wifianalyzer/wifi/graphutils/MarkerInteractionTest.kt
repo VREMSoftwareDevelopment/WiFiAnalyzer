@@ -18,17 +18,16 @@
 package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.os.Build
+import androidx.compose.ui.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.CartesianChartView
-import com.patrykandpatrick.vico.views.cartesian.marker.CartesianMarker
-import com.patrykandpatrick.vico.views.common.Point
+import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarker
+import com.patrykandpatrick.vico.compose.common.Point
 import com.vrem.wifianalyzer.RobolectricUtil
-import com.vrem.wifianalyzer.settings.ThemeStyle
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
@@ -45,11 +44,9 @@ import java.util.AbstractMap
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class MarkerInteractionTest {
     private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
-    private val chartView: CartesianChartView =
-        GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK).build(mainActivity, false)
     private val seriesCache: SeriesCache = mock()
     private val markerHandler: MarkerHandler = mock()
-    private val expectedThresholdPx = 20f * chartView.resources.displayMetrics.density
+    private val expectedThresholdPx = 20f * mainActivity.resources.displayMetrics.density
     private val wiFiDetail1 =
         WiFiDetail(
             wiFiIdentifier = WiFiIdentifier("SSID1", "AA:BB:CC:DD:EE:01"),
@@ -62,21 +59,11 @@ class MarkerInteractionTest {
             wiFiSecurity = WiFiSecurity.EMPTY,
             wiFiSignal = WiFiSignal(2437, 2437, WiFiWidth.MHZ_20, -60),
         )
-    private val fixture = MarkerInteraction(chartView, seriesCache, markerHandler)
+    private val fixture = MarkerInteraction(seriesCache, mainActivity, markerHandler)
 
     @After
     fun tearDown() {
         verifyNoMoreInteractions(seriesCache, markerHandler)
-    }
-
-    @Test
-    fun applyToWiresMarkerController() {
-        // Arrange
-        val existing = chartView.chart!!
-        // Act
-        val applied = fixture.applyTo(existing)
-        // Assert
-        assertThat(applied.markerController).isSameAs(fixture.markerController)
     }
 
     @Test
@@ -154,7 +141,7 @@ class MarkerInteractionTest {
     @Test
     fun updatePointMapExcludesPlaceholder() {
         // Arrange
-        val placeholderPoint = DataPoint(10, MIN_Y)
+        val placeholderPoint = DataPoint(10, -100)
         val realPoint = DataPoint(20, -50)
         val entries =
             listOf(
@@ -163,6 +150,22 @@ class MarkerInteractionTest {
             )
         val targets = emptyList<CartesianMarker.Target>()
         val expectedMap = mapOf(realPoint.key to mutableListOf(wiFiDetail1))
+        doReturn(NO_TOUCH).whenever(markerHandler).event(NO_TOUCH, expectedThresholdPx, expectedMap, targets)
+        // Act
+        fixture.updatePointMap(entries)
+        invokeVisibilityListener(targets)
+        // Assert
+        verify(markerHandler).event(NO_TOUCH, expectedThresholdPx, expectedMap, targets)
+    }
+
+    @Test
+    fun updatePointMapExcludesPointsBelowMinimumY() {
+        // Arrange
+        val visiblePoint = DataPoint(1, -50)
+        val hiddenPoint = DataPoint(2, -110)
+        val entries = listOf(withEntry(wiFiDetail1, listOf(visiblePoint, hiddenPoint)))
+        val targets = emptyList<CartesianMarker.Target>()
+        val expectedMap = mapOf(visiblePoint.key to mutableListOf(wiFiDetail1))
         doReturn(NO_TOUCH).whenever(markerHandler).event(NO_TOUCH, expectedThresholdPx, expectedMap, targets)
         // Act
         fixture.updatePointMap(entries)
@@ -184,6 +187,26 @@ class MarkerInteractionTest {
         // Assert
         verify(markerHandler).event(NO_TOUCH, expectedThresholdPx, emptyMap(), targets)
         verify(markerHandler).event(secondTouch, expectedThresholdPx, emptyMap(), targets)
+    }
+
+    @Test
+    fun wiFiDetailsReturnsMarkerHandlerDetails() {
+        // Arrange
+        val expected = mapOf(wiFiDetail1 to Color.Red)
+        doReturn(expected).whenever(markerHandler).wiFiDetails()
+        // Act
+        val actual = fixture.wiFiDetails()
+        // Assert
+        assertThat(actual).isSameAs(expected)
+        verify(markerHandler).wiFiDetails()
+    }
+
+    @Test
+    fun clearWiFiDetailsClearsMarkerHandlerDetails() {
+        // Act
+        fixture.clearWiFiDetails()
+        // Assert
+        verify(markerHandler).clearWiFiDetails()
     }
 
     private fun invokeVisibilityListener(targets: List<CartesianMarker.Target>) {

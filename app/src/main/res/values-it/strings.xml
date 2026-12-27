@@ -45,8 +45,8 @@
     <string name="channel_rating_best_alternative">"%1$s, prova un altra banda Wi-Fi %2$s"</string>
     <string name="channel_rating_best_none">"Nessuno"</string>
     <string name="channel_rating_heading_count">"Numero di Access Point"</string>
-    <string name="channel_rating_heading_number">"Numero Canale"</string>
-    <string name="channel_rating_heading_rating">"Qualità Canale"</string>
+    <string name="channel_rating_heading_number">"Canale"</string>
+    <string name="channel_rating_heading_rating">"Qualità"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Compatto"</string>
     <string name="connection_view_complete">"Completo"</string>
@@ -74,18 +74,20 @@
     <string name="keep_screen_on_title">"Mantieni schermo acceso"</string>
     <string name="language_system_default">"Predefinita di sistema"</string>
     <string name="language_title">"Lingua"</string>
-    <string name="location_msg">"Questa app può recuperare la tua posizione precisa dai Servizi di geolocalizzazione quando l\'app è in uso. L\'impostazione Servizi di geolocalizzazione deve essere attiva sul tuo dispositivo perché l\'app possa recuperare la tua posizione. Questa operazione potrebbe comportare un maggior consumo della batteria."</string>
-    <string name="navigation_drawer_close">"Chiudi pannello laterale"</string>
+    <string name="location_msg">"Questa app può recuperare la tua posizione precisa dai Servizi di localizzazione quando l\'app è in uso. L\'impostazione Servizi di localizzazione deve essere attiva sul tuo dispositivo perché l\'app possa recuperare la tua posizione. Questa operazione potrebbe comportare un maggior consumo della batteria."</string>
+    <string name="location_turn_on">"Attiva geolocalizzazione"</string>
     <string name="navigation_drawer_open">"Apri pannello laterale"</string>
     <string name="no_data">"Nessun Dato"</string>
     <string name="no_data_msg">"Visita la sezione di domande frequenti sul nostro sito web."</string>
     <string name="permission_msg">"Da Android Marshmallow, sono necessari i permessi di geolocalizzazione per effettuare scansioni delle reti Wi-Fi. Ti sarà chiesto di abilitare questo permesso. Dal momento che quest\'app non richiede l\'accesso ad internet, puoi essere sicuro del fatto che non può trasmettere la tua posizione!"</string>
+    <string name="reset_confirmation_title">"Ripristinare tutte le impostazioni?"</string>
     <string name="reset_title">"Resetta"</string>
     <string name="scan_speed_summary">"%s secondi tra ogni scansione"</string>
     <string name="scan_speed_title">"Intervallo scansioni"</string>
     <string name="scanner_message">"Ricerca in corso &#8230;"</string>
     <string name="scanner_pause">"Pausa"</string>
     <string name="scanner_play">"Avvia"</string>
+    <string name="search_clear">"Cancella query"</string>
     <string name="security_none">"Nessuna"</string>
     <string name="sort_by_channel">"Canale"</string>
     <string name="sort_by_signal_strength">"Potenza Segnale"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"Spegni Wi-Fi all\'uscita"</string>
     <string name="wifi_throttling_off">"La limitazione della scansione Wi-Fi è disabilitata"</string>
     <string name="wifi_throttling_on">"La limitazione della scansione Wi-Fi è abilitata"</string>
+    <string name="wifi_turn_on">"Attiva Wi-Fi"</string>
 </resources>

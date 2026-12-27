@@ -17,10 +17,8 @@
  */
 package com.vrem.wifianalyzer.wifi.timegraph
 
-import com.patrykandpatrick.vico.views.common.data.ExtraStore
+import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.vrem.wifianalyzer.settings.Settings
-import com.vrem.wifianalyzer.wifi.graphutils.MAX_SCAN_COUNT
-import com.vrem.wifianalyzer.wifi.graphutils.MIN_Y
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
@@ -67,7 +65,7 @@ class TimeLayerRangeProviderTest {
         // Arrange
         val expected = 50.0
         // Act
-        val actual = fixture.getMinX(minX = 0.0, maxX = (MAX_SCAN_COUNT + 50).toDouble(), extraStore = extraStore)
+        val actual = fixture.getMinX(minX = 0.0, maxX = 250.0, extraStore = extraStore)
         // Assert
         assertThat(actual).isEqualTo(expected)
     }
@@ -77,7 +75,7 @@ class TimeLayerRangeProviderTest {
         // Arrange
         val expected = 50.0
         // Act
-        val actual = fixture.getMinX(minX = 0.0, maxX = (MAX_SCAN_COUNT + 51).toDouble(), extraStore = extraStore)
+        val actual = fixture.getMinX(minX = 0.0, maxX = 251.0, extraStore = extraStore)
         // Assert
         assertThat(actual).isEqualTo(expected)
     }
@@ -87,7 +85,7 @@ class TimeLayerRangeProviderTest {
         // Arrange
         val expected = 50.0
         // Act
-        val actual = fixture.getMinX(minX = 10.0, maxX = (MAX_SCAN_COUNT + 50).toDouble(), extraStore = extraStore)
+        val actual = fixture.getMinX(minX = 10.0, maxX = 250.0, extraStore = extraStore)
         // Assert
         assertThat(actual).isEqualTo(expected)
     }
@@ -97,7 +95,7 @@ class TimeLayerRangeProviderTest {
         // Arrange
         val expected = 60.0
         // Act
-        val actual = fixture.getMinX(minX = expected, maxX = (MAX_SCAN_COUNT + 50).toDouble(), extraStore = extraStore)
+        val actual = fixture.getMinX(minX = expected, maxX = 250.0, extraStore = extraStore)
         // Assert
         assertThat(actual).isEqualTo(expected)
     }
@@ -131,7 +129,7 @@ class TimeLayerRangeProviderTest {
         // Act
         val actual = fixture.getMinY(minY = -123.0, maxY = 45.0, extraStore = extraStore)
         // Assert
-        assertThat(actual).isEqualTo(MIN_Y.toDouble())
+        assertThat(actual).isEqualTo(-100.0)
     }
 
     @Test

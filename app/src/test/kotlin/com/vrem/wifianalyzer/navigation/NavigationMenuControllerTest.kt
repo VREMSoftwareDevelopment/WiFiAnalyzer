@@ -17,75 +17,40 @@
  */
 package com.vrem.wifianalyzer.navigation
 
-import android.os.Build
-import android.view.Menu
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.vrem.wifianalyzer.RobolectricUtil
+import android.app.Activity
+import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.settings.Settings
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoMoreInteractions
+import org.mockito.kotlin.whenever
 
-@RunWith(AndroidJUnit4::class)
-@Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class NavigationMenuControllerTest {
-    val drawerMenuItems =
-        listOf(
-            NavigationMenu.ACCESS_POINTS,
-            NavigationMenu.CHANNEL_RATING,
-            NavigationMenu.CHANNEL_GRAPH,
-            NavigationMenu.TIME_GRAPH,
-            NavigationMenu.EXPORT,
-            NavigationMenu.CHANNEL_AVAILABLE,
-            NavigationMenu.VENDORS,
-            NavigationMenu.SETTINGS,
-            NavigationMenu.ABOUT,
-        )
-
-    val bottomMenuItems =
-        listOf(
-            NavigationMenu.ACCESS_POINTS,
-            NavigationMenu.CHANNEL_RATING,
-            NavigationMenu.CHANNEL_GRAPH,
-            NavigationMenu.TIME_GRAPH,
-        )
-
-    private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
-    private val fixture = mainActivity.navigationMenuController
-    private val drawerNavigationView = fixture.drawerNavigationView
-    private val bottomNavigationView = fixture.bottomNavigationView
+    private val title = "title"
+    private val settings: Settings = mock()
+    private val activity: Activity = mock()
+    private val fixture = NavigationMenuController(settings)
 
     @After
     fun tearDown() {
-        fixture.currentNavigationMenu(NavigationMenu.ACCESS_POINTS)
+        verifyNoMoreInteractions(settings, activity)
     }
 
     @Test
-    fun drawerNavigationMenuView() {
-        // Act
-        val menu: Menu = drawerNavigationView.menu
-        // Assert
-        assertThat(menu.size()).isEqualTo(drawerMenuItems.size)
-    }
-
-    @Test
-    fun bottomNavigationMenuView() {
-        // Act
-        val menu: Menu = bottomNavigationView.menu
-        // Assert
-        assertThat(menu.size()).isEqualTo(bottomMenuItems.size)
-    }
-
-    @Test
-    fun getCurrentDrawerMenuItem() {
+    fun selectNavigationMenuUpdatesMenuAndTitle() {
         // Arrange
-        val expected = drawerNavigationView.menu.findItem(NavigationMenu.ACCESS_POINTS.idDrawer)
+        val navigationMenu = NavigationMenu.VENDORS
+        doReturn(title).whenever(activity).getString(navigationMenu.title)
         // Act
-        val actual = fixture.currentMenuItem()
+        fixture.selectNavigationMenu(activity, navigationMenu)
         // Assert
-        assertThat(actual).isEqualTo(expected)
-        assertThat(actual.isChecked).isTrue
+        assertThat(fixture.navigationMenu().value).isEqualTo(navigationMenu)
+        verify(activity).getString(navigationMenu.title)
+        verify(activity).title = title
     }
 
     @Test
@@ -97,38 +62,62 @@ class NavigationMenuControllerTest {
     }
 
     @Test
-    fun setCurrentNavigationMenuWithDrawerNavigationView() {
+    fun selectNavigationMenuSavesMenuInMainNavigation() {
         // Arrange
         val expected = NavigationMenu.CHANNEL_GRAPH
+        doReturn(title).whenever(activity).getString(R.string.action_channel_graph)
         // Act
-        fixture.currentNavigationMenu(expected)
+        fixture.selectNavigationMenu(activity, expected)
         // Assert
         assertThat(fixture.currentNavigationMenu()).isEqualTo(expected)
-        drawerMenuItems.forEach {
-            val menuItem = drawerNavigationView.menu.findItem(it.idDrawer)
-            if (it == expected) {
-                assertThat(menuItem.isChecked).describedAs(it.toString()).isTrue
-            } else {
-                assertThat(menuItem.isChecked).describedAs(it.toString()).isFalse
-            }
-        }
+        verify(settings).saveSelectedMenu(expected)
+        verify(activity).getString(R.string.action_channel_graph)
+        verify(activity).title = title
     }
 
     @Test
-    fun setCurrentNavigationMenuWithBottomNavigationView() {
+    fun selectNavigationMenuDoesNotSaveMenuOutsideMainNavigation() {
         // Arrange
-        val expected = NavigationMenu.CHANNEL_GRAPH
+        doReturn(title).whenever(activity).getString(R.string.action_about)
         // Act
-        fixture.currentNavigationMenu(expected)
+        fixture.selectNavigationMenu(activity, NavigationMenu.ABOUT)
         // Assert
-        assertThat(fixture.currentNavigationMenu()).isEqualTo(expected)
-        bottomMenuItems.forEach {
-            val menuItem = bottomNavigationView.menu.findItem(it.idBottom)
-            if (it == expected) {
-                assertThat(menuItem.isChecked).describedAs(it.toString()).isTrue
-            } else {
-                assertThat(menuItem.isChecked).describedAs(it.toString()).isFalse
-            }
-        }
+        assertThat(fixture.currentNavigationMenu()).isEqualTo(NavigationMenu.ABOUT)
+        verify(activity).getString(R.string.action_about)
+        verify(activity).title = title
+    }
+
+    @Test
+    fun selectedMenuReadsSettingsWithAccessPointsAsDefault() {
+        // Arrange
+        doReturn(NavigationMenu.CHANNEL_GRAPH)
+            .whenever(settings)
+            .selectedMenu(NavigationMenu.entries, NavigationMenu.ACCESS_POINTS)
+        // Act
+        val actual = fixture.selectedMenu()
+        // Assert
+        assertThat(actual).isEqualTo(NavigationMenu.CHANNEL_GRAPH)
+        verify(settings).selectedMenu(NavigationMenu.entries, NavigationMenu.ACCESS_POINTS)
+    }
+
+    @Test
+    fun accessPointsSelectedWhenAccessPointsIsCurrent() {
+        // Act
+        val actual = fixture.accessPointsSelected()
+        // Assert
+        assertThat(actual).isTrue
+    }
+
+    @Test
+    fun accessPointsSelectedIsFalseWhenAnotherMenuIsCurrent() {
+        // Arrange
+        doReturn(title).whenever(activity).getString(R.string.action_vendors)
+        fixture.selectNavigationMenu(activity, NavigationMenu.VENDORS)
+        // Act
+        val actual = fixture.accessPointsSelected()
+        // Assert
+        assertThat(actual).isFalse
+        verify(activity).getString(R.string.action_vendors)
+        verify(activity).title = title
     }
 }

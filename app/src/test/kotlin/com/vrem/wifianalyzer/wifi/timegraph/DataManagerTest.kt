@@ -20,24 +20,27 @@ package com.vrem.wifianalyzer.wifi.timegraph
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vrem.wifianalyzer.RobolectricUtil
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.graphutils.DataPoint
 import com.vrem.wifianalyzer.wifi.graphutils.GraphWrapper
-import com.vrem.wifianalyzer.wifi.graphutils.MAX_SCAN_COUNT
-import com.vrem.wifianalyzer.wifi.graphutils.MAX_Y
+import com.vrem.wifianalyzer.wifi.graphutils.PLACEHOLDER_DETAIL
 import com.vrem.wifianalyzer.wifi.model.WiFiAdditional
 import com.vrem.wifianalyzer.wifi.model.WiFiConnection
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.annotation.Config
+
+private const val LEVEL_MAX = 0
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
@@ -59,7 +62,10 @@ class DataManagerTest {
         // Assert
         assertThat(fixture.scanCount).isEqualTo(0)
         assertThat(fixture.xValue).isEqualTo(0)
-        verify(graphWrapper).reset()
+        inOrder(graphWrapper) {
+            verify(graphWrapper).updateSeries(PLACEHOLDER_DETAIL, emptyList(), false)
+            verify(graphWrapper).reset()
+        }
         verify(timeGraphCache).reset()
     }
 
@@ -68,7 +74,7 @@ class DataManagerTest {
         // Arrange
         assertThat(fixture.xValue).isEqualTo(0)
         // Act
-        fixture.addSeriesData(graphWrapper, listOf(), MAX_Y)
+        fixture.addSeriesData(graphWrapper, listOf(), LEVEL_MAX)
         // Assert
         assertThat(fixture.xValue).isEqualTo(1)
     }
@@ -78,18 +84,29 @@ class DataManagerTest {
         // Arrange
         assertThat(fixture.scanCount).isEqualTo(0)
         // Act
-        fixture.addSeriesData(graphWrapper, listOf(), MAX_Y)
+        fixture.addSeriesData(graphWrapper, listOf(), LEVEL_MAX)
         // Assert
         assertThat(fixture.scanCount).isEqualTo(1)
     }
 
     @Test
+    fun addSeriesDataAddsPointToPlaceholder() {
+        // Arrange
+        fixture.scanCount = 2
+        fixture.xValue = 3
+        // Act
+        fixture.addSeriesData(graphWrapper, listOf(), LEVEL_MAX)
+        // Assert
+        verify(graphWrapper).appendToSeries(PLACEHOLDER_DETAIL, DataPoint(3, -110), 2, false)
+    }
+
+    @Test
     fun addSeriesDataCallsAddDataAndAdjustData() {
         // Arrange
-        val wiFiDetails = makeWiFiDetails()
+        val wiFiDetails = withWiFiDetails()
         val wiFiDetailsSet = wiFiDetails.toSet()
         // Act
-        fixture.addSeriesData(graphWrapper, wiFiDetails, MAX_Y)
+        fixture.addSeriesData(graphWrapper, wiFiDetails, LEVEL_MAX)
         // Assert
         wiFiDetailsSet.forEach {
             verify(graphWrapper).newSeries(it)
@@ -101,23 +118,26 @@ class DataManagerTest {
     @Test
     fun addSeriesDoesNotIncreasesScanCountWhenLimitIsReached() {
         // Arrange
-        fixture.scanCount = MAX_SCAN_COUNT
+        fixture.scanCount = 200
         // Act
-        fixture.addSeriesData(graphWrapper, listOf(), MAX_Y)
+        fixture.addSeriesData(graphWrapper, listOf(), LEVEL_MAX)
         // Assert
-        assertThat(fixture.scanCount).isEqualTo(MAX_SCAN_COUNT)
+        assertThat(fixture.scanCount).isEqualTo(200)
     }
 
     @Test
     fun adjustDataTracksDisappearedNetworks() {
         // Arrange
+        fixture.scanCount = 2
+        fixture.xValue = 3
         val wiFiDetails: Set<WiFiDetail> = setOf()
-        val difference = makeWiFiDetails()
-        whenever(graphWrapper.differenceSeries(wiFiDetails)).thenReturn(difference)
+        val difference = withWiFiDetails()
+        doReturn(difference).whenever(graphWrapper).differenceSeries(wiFiDetails)
         // Act
         fixture.adjustData(graphWrapper, wiFiDetails)
         // Assert
         difference.forEach {
+            verify(graphWrapper).appendPoint(it, DataPoint(3, -110), 2)
             verify(timeGraphCache).add(it)
         }
         verify(timeGraphCache).clear()
@@ -126,9 +146,9 @@ class DataManagerTest {
     @Test
     fun newSeries() {
         // Arrange
-        val wiFiDetails = makeWiFiDetails().toSet()
-        val moreWiFiDetails = makeMoreWiFiDetails().toSet()
-        whenever(timeGraphCache.active()).thenReturn(moreWiFiDetails)
+        val wiFiDetails = withWiFiDetails().toSet()
+        val moreWiFiDetails = withMoreWiFiDetails().toSet()
+        doReturn(moreWiFiDetails).whenever(timeGraphCache).active()
         // Act
         val actual = fixture.newSeries(wiFiDetails)
         // Assert
@@ -142,11 +162,11 @@ class DataManagerTest {
         // Arrange
         val scanCount = fixture.scanCount
         val xValue = fixture.xValue
-        val wiFiDetail = makeWiFiDetail("SSID")
+        val wiFiDetail = withWiFiDetail("SSID")
         val dataPoint = DataPoint(xValue, level)
-        whenever(graphWrapper.newSeries(wiFiDetail)).thenReturn(false)
+        doReturn(false).whenever(graphWrapper).newSeries(wiFiDetail)
         // Act
-        fixture.addData(graphWrapper, wiFiDetail, MAX_Y)
+        fixture.addData(graphWrapper, wiFiDetail, LEVEL_MAX)
         // Assert
         verify(graphWrapper).newSeries(wiFiDetail)
         verify(graphWrapper).appendToSeries(
@@ -164,9 +184,9 @@ class DataManagerTest {
         val expectedLevel = level - 10
         val scanCount = fixture.scanCount
         val xValue = fixture.xValue
-        val wiFiDetail = makeWiFiDetail("SSID")
+        val wiFiDetail = withWiFiDetail("SSID")
         val dataPoint = DataPoint(xValue, expectedLevel)
-        whenever(graphWrapper.newSeries(wiFiDetail)).thenReturn(false)
+        doReturn(false).whenever(graphWrapper).newSeries(wiFiDetail)
         // Act
         fixture.addData(graphWrapper, wiFiDetail, expectedLevel)
         // Assert
@@ -184,9 +204,9 @@ class DataManagerTest {
         val xValue = fixture.xValue
         val wiFiDetail = makeWiFiDetailConnected("SSID")
         val dataPoint = DataPoint(xValue, level)
-        whenever(graphWrapper.newSeries(wiFiDetail)).thenReturn(true)
+        doReturn(true).whenever(graphWrapper).newSeries(wiFiDetail)
         // Act
-        fixture.addData(graphWrapper, wiFiDetail, MAX_Y)
+        fixture.addData(graphWrapper, wiFiDetail, LEVEL_MAX)
         // Assert
         verify(graphWrapper).newSeries(wiFiDetail)
         verify(timeGraphCache).reset(wiFiDetail)
@@ -201,16 +221,16 @@ class DataManagerTest {
         val wiFiIdentifier = WiFiIdentifier(ssid, bssid)
         val wiFiConnection = WiFiConnection(wiFiIdentifier, "IPADDRESS", 11)
         val wiFiAdditional = WiFiAdditional("VendorName", wiFiConnection)
-        return WiFiDetail(wiFiIdentifier, WiFiSecurity.EMPTY, makeWiFiSignal(), wiFiAdditional)
+        return WiFiDetail(wiFiIdentifier, WiFiSecurity.EMPTY, withWiFiSignal(), wiFiAdditional)
     }
 
-    private fun makeWiFiSignal(): WiFiSignal = WiFiSignal(2455, 2455, WiFiWidth.MHZ_20, level)
+    private fun withWiFiSignal(): WiFiSignal = WiFiSignal(2455, 2455, WiFiWidth.MHZ_20, level)
 
-    private fun makeWiFiDetail(ssid: String): WiFiDetail =
-        WiFiDetail(WiFiIdentifier(ssid, bssid), WiFiSecurity.EMPTY, makeWiFiSignal())
+    private fun withWiFiDetail(ssid: String): WiFiDetail =
+        WiFiDetail(WiFiIdentifier(ssid, bssid), WiFiSecurity.EMPTY, withWiFiSignal())
 
-    private fun makeWiFiDetails(): List<WiFiDetail> =
-        listOf(makeWiFiDetailConnected("SSID1"), makeWiFiDetail("SSID2"), makeWiFiDetail("SSID3"))
+    private fun withWiFiDetails(): List<WiFiDetail> =
+        listOf(makeWiFiDetailConnected("SSID1"), withWiFiDetail("SSID2"), withWiFiDetail("SSID3"))
 
-    private fun makeMoreWiFiDetails(): List<WiFiDetail> = listOf(makeWiFiDetail("SSID4"), makeWiFiDetail("SSID5"))
+    private fun withMoreWiFiDetails(): List<WiFiDetail> = listOf(withWiFiDetail("SSID4"), withWiFiDetail("SSID5"))
 }

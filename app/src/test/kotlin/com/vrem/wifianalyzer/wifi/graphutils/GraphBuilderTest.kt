@@ -18,95 +18,73 @@
 package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.os.Build
-import android.view.View
-import android.view.ViewGroup
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianValueFormatter
-import com.vrem.wifianalyzer.RobolectricUtil
+import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModel
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.common.component.TextComponent
+import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.settings.ThemeStyle
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class GraphBuilderTest {
-    private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
+    private val model: CartesianChartModel = mock()
 
     @Test
-    fun buildCreatesChartView() {
+    fun buildCreatesGraphAxes() {
         // Arrange
-        val fixture = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK)
+        val fixture = GraphBuilder(ThemeStyle.DARK, R.string.graph_time_axis_x)
         // Act
-        val actual = fixture.build(mainActivity, false)
+        val actual = fixture.build()
         // Assert
-        assertThat(actual).isNotNull()
-        assertThat(actual.visibility).isEqualTo(View.GONE)
-        assertThat(actual.layoutParams.width).isEqualTo(ViewGroup.LayoutParams.MATCH_PARENT)
-        assertThat(actual.layoutParams.height).isEqualTo(ViewGroup.LayoutParams.MATCH_PARENT)
+        assertThat(actual.yAxisFormatter).isSameAs(signalYAxisFormatter)
+        assertThat(actual.horizontalTitleResource).isEqualTo(R.string.graph_time_axis_x)
+        assertThat(actual.getXStep(model, 0.0, 0.0)).isEqualTo(1.0)
+        assertThat(actual.label).usingRecursiveComparison().isEqualTo(TextComponent(withTextStyle(10)))
+        assertThat(actual.titleComponent).usingRecursiveComparison().isEqualTo(TextComponent(withTextStyle(11)))
     }
 
     @Test
-    fun buildWithScalable() {
+    fun buildWithXStep() {
         // Arrange
-        val fixture = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK)
+        val fixture = GraphBuilder(ThemeStyle.DARK, R.string.graph_time_axis_x, 5.0)
         // Act
-        val actual = fixture.build(mainActivity, true)
+        val actual = fixture.build()
         // Assert
-        assertThat(actual).isNotNull()
+        assertThat(actual.getXStep(model, 0.0, 0.0)).isEqualTo(5.0)
     }
 
     @Test
     fun buildWithCustomFormatters() {
         // Arrange
         val xFormatter = CartesianValueFormatter { _, value, _ -> value.toInt().toString() }
+        val itemPlacer = HorizontalAxis.ItemPlacer.aligned(spacing = { 2 })
         val fixture =
-            GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK)
+            GraphBuilder(ThemeStyle.DARK, R.string.graph_channel_axis_x)
                 .setXAxisFormatter(xFormatter)
-                .setVerticalTitle("Y Title")
-                .setHorizontalTitle("X Title")
+                .setItemPlacer(itemPlacer)
         // Act
-        val actual = fixture.build(mainActivity, false)
+        val actual = fixture.build()
         // Assert
-        assertThat(actual).isNotNull()
+        assertThat(actual.xAxisFormatter).isSameAs(xFormatter)
+        assertThat(actual.xItemPlacer).isSameAs(itemPlacer)
+        assertThat(actual.horizontalTitleResource).isEqualTo(R.string.graph_channel_axis_x)
     }
 
-    @Test
-    fun getNumVerticalLabels() {
-        // Arrange
-        val expected = 9
-        val fixture = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK)
-        // Act
-        val actual = fixture.numVerticalLabels
-        // Assert
-        assertThat(actual).isEqualTo(expected)
-    }
-
-    @Test
-    fun getMaximumYLimits() {
-        validateMaximumY(1, MAX_Y_DEFAULT)
-        validateMaximumY(0, 0)
-        validateMaximumY(-50, -50)
-        validateMaximumY(-51, MAX_Y_DEFAULT)
-    }
-
-    @Test
-    fun getLayoutParamsMatchesParent() {
-        // Arrange
-        val fixture = GraphBuilder(MAX_Y_DEFAULT, ThemeStyle.DARK)
-        // Act
-        val actual = fixture.layoutParams
-        // Assert
-        assertThat(actual.width).isEqualTo(ViewGroup.LayoutParams.MATCH_PARENT)
-        assertThat(actual.height).isEqualTo(ViewGroup.LayoutParams.MATCH_PARENT)
-    }
-
-    private fun validateMaximumY(
-        maximumY: Int,
-        expected: Int,
-    ) {
-        val fixture = GraphBuilder(maximumY, ThemeStyle.DARK)
-        assertThat(fixture.maximumPortY).isEqualTo(expected)
-    }
+    private fun withTextStyle(fontSize: Int): TextStyle =
+        TextStyle(
+            color = Color(0xFFFFFFFF),
+            fontSize = fontSize.sp,
+            textDirection = TextDirection.ContentOrLtr,
+        )
 }

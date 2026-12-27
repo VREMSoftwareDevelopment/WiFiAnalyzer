@@ -17,11 +17,11 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.model.WiFiIdentifier
 import com.vrem.wifianalyzer.wifi.model.WiFiSecurity
 import com.vrem.wifianalyzer.wifi.model.WiFiSignal
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -55,7 +55,7 @@ class SeriesCacheTest {
     @Test
     fun getReturnsNullWhenAbsent() {
         // Act
-        val actual = fixture[makeWiFiDetail("unknown")]
+        val actual = fixture[withWiFiDetail("unknown")]
         // Assert
         assertThat(actual).isNull()
     }
@@ -148,7 +148,7 @@ class SeriesCacheTest {
     fun removeNonExistingOne() {
         // Arrange
         val expected = withData()
-        val toRemove = listOf(makeWiFiDetail("SSID-999"))
+        val toRemove = listOf(withWiFiDetail("SSID-999"))
         // Act
         val actual = fixture.remove(toRemove)
         // Assert
@@ -197,8 +197,8 @@ class SeriesCacheTest {
         // Arrange
         val withPoints = SeriesData(listOf(DataPoint(1, -50)))
         val withoutPoints = SeriesData()
-        val detailWithPoints = makeWiFiDetail("WITH")
-        val detailWithoutPoints = makeWiFiDetail("WITHOUT")
+        val detailWithPoints = withWiFiDetail("WITH")
+        val detailWithoutPoints = withWiFiDetail("WITHOUT")
         fixture.put(detailWithPoints, withPoints)
         fixture.put(detailWithoutPoints, withoutPoints)
         // Act
@@ -222,8 +222,8 @@ class SeriesCacheTest {
         // Arrange
         val withPoints = SeriesData(listOf(DataPoint(1, -50)))
         val withoutPoints = SeriesData()
-        fixture.put(makeWiFiDetail("WITH"), withPoints)
-        fixture.put(makeWiFiDetail("WITHOUT"), withoutPoints)
+        fixture.put(withWiFiDetail("WITH"), withPoints)
+        fixture.put(withWiFiDetail("WITHOUT"), withoutPoints)
         // Act
         val actual = fixture.populatedData()
         // Assert
@@ -244,7 +244,7 @@ class SeriesCacheTest {
         }
     }
 
-    private fun makeWiFiDetail(ssid: String): WiFiDetail =
+    private fun withWiFiDetail(ssid: String): WiFiDetail =
         WiFiDetail(
             WiFiIdentifier(ssid, "BSSID"),
             WiFiSecurity.EMPTY,
@@ -254,7 +254,7 @@ class SeriesCacheTest {
     private fun withData(): List<WiFiDetail> {
         val results: MutableList<WiFiDetail> = mutableListOf()
         for (i in seriesList.indices) {
-            val wiFiDetail = makeWiFiDetail("SSID$i")
+            val wiFiDetail = withWiFiDetail("SSID$i")
             results.add(wiFiDetail)
             fixture.put(wiFiDetail, seriesList[i])
         }

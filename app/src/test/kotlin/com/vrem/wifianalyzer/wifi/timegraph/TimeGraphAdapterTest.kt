@@ -39,11 +39,13 @@ class TimeGraphAdapterTest {
     }
 
     @Test
-    fun graphs() {
+    fun graphWrapper() {
         // Arrange
         RobolectricUtil.INSTANCE.mainActivity
         val fixture = TimeGraphAdapter()
-        // Act & Assert
-        assertThat(fixture.graphs()).hasSize(WiFiBand.entries.size)
+        // Act
+        val actual = WiFiBand.entries.map { fixture.graphWrapper(it) }
+        // Assert
+        assertThat(actual).doesNotHaveDuplicates().hasSize(WiFiBand.entries.size)
     }
 }

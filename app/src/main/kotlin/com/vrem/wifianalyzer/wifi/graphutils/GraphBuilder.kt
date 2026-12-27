@@ -17,48 +17,65 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.content.Context
-import android.graphics.Color
-import android.view.View
-import android.view.ViewGroup
-import com.patrykandpatrick.vico.views.cartesian.CartesianChart
-import com.patrykandpatrick.vico.views.cartesian.CartesianChartView
-import com.patrykandpatrick.vico.views.cartesian.ScrollHandler
-import com.patrykandpatrick.vico.views.cartesian.ZoomHandler
-import com.patrykandpatrick.vico.views.cartesian.axis.HorizontalAxis
-import com.patrykandpatrick.vico.views.cartesian.axis.VerticalAxis
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianLayerRangeProvider
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianValueFormatter
-import com.patrykandpatrick.vico.views.cartesian.layer.LineCartesianLayer
-import com.patrykandpatrick.vico.views.common.Fill
-import com.patrykandpatrick.vico.views.common.component.LineComponent
-import com.patrykandpatrick.vico.views.common.component.TextComponent
-import com.vrem.util.EMPTY
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModel
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.component.LineComponent
+import com.patrykandpatrick.vico.compose.common.component.TextComponent
 import com.vrem.wifianalyzer.settings.ThemeStyle
 
+private const val Y_AXIS_STEP = 10.0
+private val AXIS_LABEL_TEXT_SIZE = 10.sp
+private val AXIS_LINE_THICKNESS = 1.dp
+private val AXIS_TITLE_TEXT_SIZE = 11.sp
+private val GUIDELINE_THICKNESS = 0.5.dp
+
+class GraphAxes(
+    val line: LineComponent,
+    val label: TextComponent,
+    val titleComponent: TextComponent,
+    val guideline: LineComponent,
+    val yAxisFormatter: CartesianValueFormatter,
+    val yItemPlacer: VerticalAxis.ItemPlacer,
+    val xAxisFormatter: CartesianValueFormatter,
+    val xItemPlacer: HorizontalAxis.ItemPlacer,
+    @get:StringRes @param:StringRes val horizontalTitleResource: Int,
+    val getXStep: (CartesianChartModel, Double, Double) -> Double,
+)
+
+fun graphTextStyle(
+    color: Color,
+    fontSize: TextUnit,
+    fontWeight: FontWeight? = null,
+): TextStyle =
+    TextStyle(
+        color = color,
+        fontSize = fontSize,
+        fontWeight = fontWeight,
+        textDirection = TextDirection.ContentOrLtr,
+    )
+
 class GraphBuilder(
-    private val maximumY: Int,
     private val themeStyle: ThemeStyle,
-    private val xStep: Double? = null,
+    @param:StringRes private val horizontalTitleResource: Int,
+    private val xStep: Double = 1.0,
 ) {
     private var xAxisFormatter = CartesianValueFormatter.decimal()
     private var yAxisFormatter: CartesianValueFormatter = signalYAxisFormatter
-    private var verticalTitle = String.EMPTY
-    private var horizontalTitle = String.EMPTY
     private var itemPlacer = HorizontalAxis.ItemPlacer.aligned(shiftExtremeLines = false)
 
     fun setXAxisFormatter(formatter: CartesianValueFormatter): GraphBuilder {
         this.xAxisFormatter = formatter
-        return this
-    }
-
-    fun setVerticalTitle(verticalTitle: String): GraphBuilder {
-        this.verticalTitle = verticalTitle
-        return this
-    }
-
-    fun setHorizontalTitle(horizontalTitle: String): GraphBuilder {
-        this.horizontalTitle = horizontalTitle
         return this
     }
 
@@ -67,87 +84,19 @@ class GraphBuilder(
         return this
     }
 
-    fun build(
-        context: Context,
-        scalable: Boolean,
-    ): CartesianChartView {
-        val chartView = CartesianChartView(context)
-        chartView.layoutParams = layoutParams
-        chartView.visibility = View.GONE
-        chartView.animateIn = false
-        chartView.setAnimationDuration(0)
-
-        val textColor = themeStyle.colorGraphText
-        val labelTextSizeSp = 12f * TEXT_SIZE_ADJUSTMENT
-        val titleTextSizeSp = 12f * AXIS_TEXT_SIZE_ADJUSTMENT
-
-        val labelComponent = TextComponent(color = textColor, textSizeSp = labelTextSizeSp)
-        val titleComponent = TextComponent(color = textColor, textSizeSp = titleTextSizeSp)
-        val guideline = LineComponent(Fill(Color.GRAY), thicknessDp = 0.5f)
-
-        val axisLine = LineComponent(Fill(Color.GRAY), thicknessDp = 1f)
-
-        val startAxis =
-            VerticalAxis.start(
-                line = axisLine,
-                label = labelComponent,
-                valueFormatter = yAxisFormatter,
-                guideline = guideline,
-                itemPlacer = VerticalAxis.ItemPlacer.step({ 10.0 }),
-                titleComponent = titleComponent,
-                title = { verticalTitle },
-            )
-
-        val endAxis =
-            VerticalAxis.end(
-                line = axisLine,
-            )
-
-        val bottomAxis =
-            HorizontalAxis.bottom(
-                line = axisLine,
-                label = labelComponent,
-                valueFormatter = xAxisFormatter,
-                guideline = guideline,
-                itemPlacer = itemPlacer,
-                titleComponent = titleComponent,
-                title = { horizontalTitle },
-            )
-
-        val defaultLine =
-            LineCartesianLayer.Line(
-                fill = LineCartesianLayer.LineFill.single(Fill(Color.TRANSPARENT)),
-            )
-        val lineLayer =
-            LineCartesianLayer(
-                lineProvider = LineCartesianLayer.LineProvider.series(defaultLine),
-                rangeProvider =
-                    CartesianLayerRangeProvider.fixed(
-                        minY = MIN_Y.toDouble(),
-                        maxY = maximumPortY.toDouble(),
-                    ),
-                drawingModelInterpolator = SnapshotLineDrawingModelInterpolator(),
-            )
-
-        val chart =
-            CartesianChart(
-                lineLayer,
-                startAxis = startAxis,
-                endAxis = endAxis,
-                bottomAxis = bottomAxis,
-            )
-        chartView.chart = xStep?.let { value -> chart.copy(getXStep = { _, _, _ -> value }) } ?: chart
-
-        chartView.scrollHandler = ScrollHandler(scrollEnabled = true)
-        chartView.zoomHandler = ZoomHandler(zoomEnabled = scalable)
-
-        return chartView
+    fun build(): GraphAxes {
+        val textColor = Color(themeStyle.colorGraphText)
+        return GraphAxes(
+            line = LineComponent(Fill(Color.Gray), thickness = AXIS_LINE_THICKNESS),
+            label = TextComponent(graphTextStyle(textColor, AXIS_LABEL_TEXT_SIZE)),
+            titleComponent = TextComponent(graphTextStyle(textColor, AXIS_TITLE_TEXT_SIZE)),
+            guideline = LineComponent(Fill(Color.Gray), thickness = GUIDELINE_THICKNESS),
+            yAxisFormatter = yAxisFormatter,
+            yItemPlacer = VerticalAxis.ItemPlacer.step({ Y_AXIS_STEP }),
+            xAxisFormatter = xAxisFormatter,
+            xItemPlacer = itemPlacer,
+            horizontalTitleResource = horizontalTitleResource,
+            getXStep = { _, _, _ -> xStep },
+        )
     }
-
-    val numVerticalLabels: Int get() = (maximumPortY - MIN_Y) / 10 + 1
-
-    val maximumPortY: Int get() = if (maximumY in MIN_Y_HALF..MAX_Y) maximumY else MAX_Y_DEFAULT
-
-    val layoutParams: ViewGroup.LayoutParams =
-        ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 }

@@ -17,16 +17,16 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import com.patrykandpatrick.vico.views.common.Point
+import com.patrykandpatrick.vico.compose.common.Point
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import kotlin.math.hypot
 
-internal data class MarkerPoint(
+data class MarkerPoint(
     val entry: DataPoint,
     val canvasY: Float,
 )
 
-internal fun Point.distanceTo(
+fun Point.distanceTo(
     canvasX: Float,
     canvasY: Float,
 ): Float {
@@ -35,13 +35,13 @@ internal fun Point.distanceTo(
     return hypot(distX, distY)
 }
 
-internal fun Point.withinProximity(
+fun Point.withinProximity(
     canvasX: Float,
     canvasY: Float,
     thresholdPx: Float,
 ): Boolean = distanceTo(canvasX, canvasY) < thresholdPx
 
-internal fun matchDetails(
+fun matchDetails(
     points: List<MarkerPoint>,
     canvasX: Float,
     touch: Point,

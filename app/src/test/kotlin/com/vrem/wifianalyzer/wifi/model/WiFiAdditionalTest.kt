@@ -26,7 +26,7 @@ class WiFiAdditionalTest {
     @Test
     fun wiFiAdditionalWithWiFiConnection() {
         // Arrange
-        val wiFiConnection = WiFiConnection(WiFiIdentifier("SSID", "BSSID"), "192.168.1.10", 22)
+        val wiFiConnection = WiFiConnection(WiFiIdentifier("SSID", "BSSID"), "192.0.2.10", 22)
         // Act
         val fixture = WiFiAdditional(vendorName, wiFiConnection)
         // Assert

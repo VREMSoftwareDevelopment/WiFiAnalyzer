@@ -19,7 +19,7 @@ package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.data.LineCartesianLayerDrawingModel
+import com.patrykandpatrick.vico.compose.cartesian.data.LineCartesianLayerDrawingModel
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
@@ -42,7 +42,7 @@ class SnapshotLineDrawingModelInterpolatorTest {
     @Test
     fun transformAtFractionOneYieldsNewModelValues() {
         // Arrange
-        val new = drawingModel("a" to mapOf(0.0 to 0.2f, 1.0 to 0.4f))
+        val new = withDrawingModel("a" to mapOf(0.0 to 0.2f, 1.0 to 0.4f))
         fixture.setModels(old = null, new = new)
         // Act
         val actual = runBlocking { fixture.transform(1f) }!!
@@ -55,8 +55,8 @@ class SnapshotLineDrawingModelInterpolatorTest {
     @Test
     fun transformInterpolatesBetweenOldAndNewForMatchingKeys() {
         // Arrange
-        val old = drawingModel("a" to mapOf(0.0 to 0.0f))
-        val new = drawingModel("a" to mapOf(0.0 to 1.0f))
+        val old = withDrawingModel("a" to mapOf(0.0 to 0.0f))
+        val new = withDrawingModel("a" to mapOf(0.0 to 1.0f))
         fixture.setModels(old = old, new = new)
         // Act
         val actual = runBlocking { fixture.transform(0.5f) }!!
@@ -65,11 +65,22 @@ class SnapshotLineDrawingModelInterpolatorTest {
     }
 
     @Test
+    fun transformFadesInWithoutOldModel() {
+        // Arrange
+        fixture.setModels(old = null, new = withDrawingModel("a" to mapOf(0.0 to 1.0f)))
+        // Act
+        val actual = runBlocking { fixture.transform(0.5f) }!!
+        // Assert
+        assertThat(actual.opacity).isEqualTo(0.5f)
+        assertThat(actual[0][0.0]?.y).isEqualTo(0.5f)
+    }
+
+    @Test
     fun transformAfterSeriesCountChangeMatchesLatestModel() {
         // Arrange
-        fixture.setModels(old = null, new = drawingModel("a" to mapOf(0.0 to 0.1f), "b" to mapOf(0.0 to 0.2f)))
+        fixture.setModels(old = null, new = withDrawingModel("a" to mapOf(0.0 to 0.1f), "b" to mapOf(0.0 to 0.2f)))
         val latest =
-            drawingModel(
+            withDrawingModel(
                 "a" to mapOf(0.0 to 0.1f),
                 "b" to mapOf(0.0 to 0.2f),
                 "c" to mapOf(0.0 to 0.3f),
@@ -85,8 +96,8 @@ class SnapshotLineDrawingModelInterpolatorTest {
     @Test
     fun transformDropsPointAbsentFromNewModel() {
         // Arrange
-        val old = drawingModel("a" to mapOf(0.0 to 0.2f, 1.0 to 0.4f))
-        val new = drawingModel("a" to mapOf(0.0 to 0.6f))
+        val old = withDrawingModel("a" to mapOf(0.0 to 0.2f, 1.0 to 0.4f))
+        val new = withDrawingModel("a" to mapOf(0.0 to 0.6f))
         fixture.setModels(old = old, new = new)
         // Act
         val actual = runBlocking { fixture.transform(1f) }!!
@@ -95,7 +106,7 @@ class SnapshotLineDrawingModelInterpolatorTest {
         assertThat(actual[0][0.0]?.y).isEqualTo(0.6f)
     }
 
-    private fun drawingModel(vararg series: Pair<Any, Map<Double, Float>>): LineCartesianLayerDrawingModel =
+    private fun withDrawingModel(vararg series: Pair<Any, Map<Double, Float>>): LineCartesianLayerDrawingModel =
         LineCartesianLayerDrawingModel(
             series.map { (_, points) -> points.mapValues { (_, y) -> LineCartesianLayerDrawingModel.Entry(y) } },
             series.map { it.first },

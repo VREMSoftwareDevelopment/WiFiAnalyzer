@@ -17,59 +17,71 @@
  */
 package com.vrem.wifianalyzer.wifi.filter
 
-import android.content.DialogInterface
 import android.os.Build
-import android.view.View
-import android.widget.TextView
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextDirection
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.vrem.wifianalyzer.MainActivity
-import com.vrem.wifianalyzer.MainContext
-import com.vrem.wifianalyzer.MainContextHelper
-import com.vrem.wifianalyzer.R
-import com.vrem.wifianalyzer.RobolectricUtil
-import com.vrem.wifianalyzer.navigation.NavigationMenu
+import com.vrem.wifianalyzer.ui.WiFiAnalyzerTheme
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
-import com.vrem.wifianalyzer.wifi.filter.Filter.Companion.build
-import com.vrem.wifianalyzer.wifi.filter.adapter.FiltersAdapter
 import com.vrem.wifianalyzer.wifi.model.Security
 import com.vrem.wifianalyzer.wifi.model.Strength
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.doNothing
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.spy
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val APPLY = "Apply"
+private const val CLOSE = "Close"
+private const val DISMISS = "Dismiss"
+private const val RESET = "Reset"
+private const val SECURITY = "Security"
+private const val SSID = "SSID (case sensitive)"
+private const val WI_FI_BAND = "Wi-Fi Band"
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FilterTest {
-    private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
-    private val fixture = build(mainActivity = mainActivity)
+    @get:Rule
+    val composeTestRule = createComposeRule()
 
-    @Before
-    fun setUp() {
-        RobolectricUtil.INSTANCE.clearLooper()
-    }
+    private val filtersAdapter: FiltersAdapter = mock()
+    private val fixture = Filter(filtersAdapter)
+    private val selected = mutableListOf<String>()
 
     @After
     fun tearDown() {
-        mainActivity.currentNavigationMenu(NavigationMenu.ACCESS_POINTS)
-        MainContextHelper.INSTANCE.restore()
+        verifyNoMoreInteractions(filtersAdapter)
     }
 
     @Test
-    fun alertDialog() {
+    fun filtersAdapter() {
         // Act
-        val actual = fixture.alertDialog!!
+        val actual = fixture.filtersAdapter()
         // Assert
-        assertThat(actual.isShowing).isFalse
+        assertThat(actual).isSameAs(filtersAdapter)
+    }
+
+    @Test
+    fun visible() {
+        // Act
+        val actual = fixture.visible().value
+        // Assert
+        assertThat(actual).isFalse
     }
 
     @Test
@@ -77,209 +89,120 @@ class FilterTest {
         // Act
         fixture.show()
         // Assert
-        assertThat(fixture.alertDialog!!.isShowing).isTrue
+        assertThat(fixture.visible().value).isTrue
     }
 
     @Test
-    fun title() {
+    fun dismiss() {
         // Arrange
-        val expected = mainActivity.getString(R.string.filter_title)
         fixture.show()
         // Act
-        val actual = fixture.alertDialog!!.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text
+        fixture.dismiss()
         // Assert
-        assertThat(actual.toString()).isEqualTo(expected)
+        assertThat(fixture.visible().value).isFalse
     }
 
     @Test
-    fun positiveButton() {
+    fun close() {
         // Arrange
-        val filtersAdapter = withFiltersAdapter()
-        val mainActivity: MainActivity = mock()
-        val fixture = build(filtersAdapter = filtersAdapter, mainActivity = mainActivity)
         fixture.show()
-        val button = fixture.alertDialog!!.getButton(DialogInterface.BUTTON_POSITIVE)
         // Act
-        button.performClick()
+        fixture.close()
         // Assert
-        RobolectricUtil.INSTANCE.clearLooper()
-        assertThat(fixture.alertDialog.isShowing).isFalse
-        verify(filtersAdapter).save()
-        verify(mainActivity).update()
-    }
-
-    @Test
-    fun negativeButton() {
-        // Arrange
-        val filtersAdapter = withFiltersAdapter()
-        val mainActivity: MainActivity = mock()
-        val fixture = build(filtersAdapter = filtersAdapter, mainActivity = mainActivity)
-        fixture.show()
-        val button = fixture.alertDialog!!.getButton(DialogInterface.BUTTON_NEGATIVE)
-        // Act
-        button.performClick()
-        // Assert
-        RobolectricUtil.INSTANCE.clearLooper()
-        assertThat(fixture.alertDialog.isShowing).isFalse
-        verify(filtersAdapter).reset()
-        verify(mainActivity).update()
-    }
-
-    @Test
-    fun neutralButton() {
-        // Arrange
-        val filtersAdapter = withFiltersAdapter()
-        val mainActivity: MainActivity = mock()
-        val fixture = build(filtersAdapter = filtersAdapter, mainActivity = mainActivity)
-        fixture.show()
-        val button = fixture.alertDialog!!.getButton(DialogInterface.BUTTON_NEUTRAL)
-        // Act
-        button.performClick()
-        // Assert
-        RobolectricUtil.INSTANCE.clearLooper()
-        assertThat(fixture.alertDialog.isShowing).isFalse
+        assertThat(fixture.visible().value).isFalse
         verify(filtersAdapter).reload()
-        verify(mainActivity, never()).update()
     }
 
     @Test
-    fun sSIDFilterViewIsVisible() {
+    fun apply() {
         // Arrange
         fixture.show()
         // Act
-        val actual = fixture.alertDialog!!.findViewById<View>(R.id.filterSSID)!!.visibility
+        fixture.apply()
         // Assert
-        assertThat(actual).isEqualTo(View.VISIBLE)
+        assertThat(fixture.visible().value).isFalse
+        verify(filtersAdapter).save()
     }
 
     @Test
-    fun wiFiBandFilterViewIsVisible() {
+    fun reset() {
         // Arrange
         fixture.show()
         // Act
-        val actual = fixture.alertDialog!!.findViewById<View>(R.id.filterWiFiBand)!!.visibility
+        fixture.reset()
         // Assert
-        assertThat(actual).isEqualTo(View.VISIBLE)
+        assertThat(fixture.visible().value).isFalse
+        verify(filtersAdapter).reset()
     }
 
     @Test
-    fun wiFiBandFilterMapping() {
-        // Arrange
-        val expected = WiFiBand.entries.toSet()
-        fixture.show()
+    fun filterDialog() {
         // Act
-        val actual: Map<WiFiBand, Int> = fixture.wiFiBandFilter!!.ids
+        setFilterDialog(WiFiBandAdapter(WiFiBand.entries.toSet()))
         // Assert
-        assertThat(actual).hasSize(expected.size)
-        expected.forEach { assertThat(actual[it]).isNotNull() }
+        listOf("Filter", SSID, WI_FI_BAND, "Signal Strength", SECURITY, APPLY, CLOSE, RESET)
+            .forEach { composeTestRule.onNodeWithText(it).assertExists() }
     }
 
     @Test
-    fun securityFilterViewIsVisible() {
-        // Arrange
-        fixture.show()
+    fun filterDialogWithoutWiFiBand() {
         // Act
-        val actual = fixture.alertDialog!!.findViewById<View>(R.id.filterSecurity)!!.visibility
+        setFilterDialog(null)
         // Assert
-        assertThat(actual).isEqualTo(View.VISIBLE)
+        composeTestRule.onNodeWithText(SECURITY).assertExists()
+        composeTestRule.onNodeWithText(WI_FI_BAND).assertDoesNotExist()
     }
 
     @Test
-    fun securityFilterMapping() {
+    fun filterDialogButtons() {
         // Arrange
-        val expected = Security.entries.toSet()
-        fixture.show()
+        setFilterDialog(null)
         // Act
-        val actual: Map<Security, Int> = fixture.securityFilter!!.ids
+        listOf(RESET, CLOSE, APPLY).forEach { composeTestRule.onNodeWithText(it).performClick() }
         // Assert
-        assertThat(actual).hasSize(expected.size)
-        expected.forEach { assertThat(actual[it]).isNotNull() }
+        assertThat(selected).containsExactly(RESET, CLOSE, APPLY)
     }
 
     @Test
-    fun strengthFilterViewIsVisible() {
+    fun filterDialogBackDismisses() {
         // Arrange
-        fixture.show()
+        setFilterDialog(null)
         // Act
-        val actual = fixture.alertDialog!!.findViewById<View>(R.id.filterStrength)!!.visibility
+        Espresso.pressBack()
         // Assert
-        assertThat(actual).isEqualTo(View.VISIBLE)
+        assertThat(selected).containsExactly(DISMISS)
     }
 
     @Test
-    fun strengthFilterMapping() {
+    fun filterDialogTextDirectionIsContent() {
         // Arrange
-        val expected = Strength.entries.toSet()
-        fixture.show()
+        setFilterDialog(null)
+        val textLayoutResults = mutableListOf<TextLayoutResult>()
         // Act
-        val actual: Map<Strength, Int> = fixture.strengthFilter!!.ids
+        composeTestRule
+            .onNodeWithText(SSID)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(textLayoutResults) }
         // Assert
-        assertThat(actual).hasSize(expected.size)
-        expected.forEach { assertThat(actual[it]).isNotNull() }
+        val textLayoutResult = textLayoutResults.single()
+        assertThat(textLayoutResult.layoutInput.style.textDirection).isEqualTo(TextDirection.Content)
     }
 
-    @Test
-    fun showWhenDialogIsNull() {
-        // Arrange
-        val fixture = Filter(null)
-        // Act
-        fixture.show()
-        // Assert
-        assertThat(fixture.wiFiBandFilter).isNull()
-        assertThat(fixture.strengthFilter).isNull()
-        assertThat(fixture.securityFilter).isNull()
-    }
-
-    @Test
-    fun wiFiBandFilterViewIsGone() {
-        // Arrange
-        mainActivity.currentNavigationMenu(NavigationMenu.CHANNEL_RATING)
-        fixture.show()
-        // Act
-        val actual = fixture.alertDialog!!.findViewById<View>(R.id.filterWiFiBand)!!.visibility
-        // Assert
-        assertThat(actual).isEqualTo(View.GONE)
-    }
-
-    @Test
-    fun showWhenAlreadyShowing() {
-        // Arrange
-        fixture.show()
-        // Act
-        fixture.show()
-        // Assert
-        assertThat(fixture.alertDialog!!.isShowing).isTrue
-    }
-
-    @Test
-    fun buildReturnsNullDialogWhenActivityIsFinishing() {
-        // Arrange
-        val mainActivity = MainContextHelper.INSTANCE.mainActivity
-        doReturn(true).whenever(mainActivity).isFinishing
-        // Act
-        val actual = build()
-        // Assert
-        assertThat(actual.alertDialog).isNull()
-        verify(mainActivity).isFinishing
-    }
-
-    @Test
-    fun buildUsesInjectedMainActivityRatherThanMainContext() {
-        // Arrange
-        val injected: MainActivity = mock()
-        doReturn(true).whenever(injected).isFinishing
-        // Act
-        val actual = build(mainActivity = injected)
-        // Assert
-        assertThat(actual.alertDialog).isNull()
-        verify(injected).isFinishing
-    }
-
-    private fun withFiltersAdapter(): FiltersAdapter {
-        val filtersAdapter = spy(MainContext.INSTANCE.filtersAdapter)
-        doNothing().whenever(filtersAdapter).save()
-        doNothing().whenever(filtersAdapter).reset()
-        doNothing().whenever(filtersAdapter).reload()
-        return filtersAdapter
+    private fun setFilterDialog(wiFiBandAdapter: WiFiBandAdapter?) {
+        val dialogFiltersAdapter: FiltersAdapter = mock()
+        doReturn(SSIDAdapter(setOf("HOME"))).whenever(dialogFiltersAdapter).ssidAdapter()
+        doReturn(wiFiBandAdapter).whenever(dialogFiltersAdapter).wiFiBandAdapter()
+        doReturn(StrengthAdapter(Strength.entries.toSet())).whenever(dialogFiltersAdapter).strengthAdapter()
+        doReturn(SecurityAdapter(Security.entries.toSet())).whenever(dialogFiltersAdapter).securityAdapter()
+        composeTestRule.setContent {
+            WiFiAnalyzerTheme {
+                FilterDialog(
+                    dialogFiltersAdapter,
+                    onReset = { selected.add(RESET) },
+                    onClose = { selected.add(CLOSE) },
+                    onApply = { selected.add(APPLY) },
+                    onDismiss = { selected.add(DISMISS) },
+                )
+            }
+        }
     }
 }

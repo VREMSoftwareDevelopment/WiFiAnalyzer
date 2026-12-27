@@ -21,14 +21,18 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
+import com.vrem.wifianalyzer.navigation.NavigationMenuController
+import com.vrem.wifianalyzer.navigation.OptionMenu
 import com.vrem.wifianalyzer.permission.PermissionService
 import com.vrem.wifianalyzer.settings.AppLocales
-import com.vrem.wifianalyzer.settings.Repository
 import com.vrem.wifianalyzer.settings.Settings
-import com.vrem.wifianalyzer.vendor.model.VendorService
-import com.vrem.wifianalyzer.wifi.filter.adapter.FiltersAdapter
+import com.vrem.wifianalyzer.settings.makeRepository
+import com.vrem.wifianalyzer.ui.MessageRequest
+import com.vrem.wifianalyzer.vendor.VendorService
+import com.vrem.wifianalyzer.wifi.filter.Filter
+import com.vrem.wifianalyzer.wifi.filter.FiltersAdapter
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
+import com.vrem.wifianalyzer.wifi.manager.WiFiSwitch
 import com.vrem.wifianalyzer.wifi.scanner.ScannerService
 import com.vrem.wifianalyzer.wifi.scanner.makeScannerService
 import kotlinx.coroutines.CoroutineScope
@@ -40,41 +44,42 @@ enum class MainContext {
     ;
 
     lateinit var settings: Settings
-    lateinit var mainActivity: MainActivity
     lateinit var wiFiManagerWrapper: WiFiManagerWrapper
     lateinit var permissionService: PermissionService
     lateinit var scannerService: ScannerService
     lateinit var vendorService: VendorService
-    lateinit var configuration: Configuration
+    lateinit var navigationMenuController: NavigationMenuController
     lateinit var filtersAdapter: FiltersAdapter
+    lateinit var filter: Filter
     lateinit var coroutineScope: CoroutineScope
+    lateinit var messageRequest: MessageRequest
+    lateinit var optionMenu: OptionMenu
+    lateinit var applicationContext: Context
 
-    val context: Context get() = mainActivity.applicationContext
-
-    val layoutInflater: LayoutInflater get() = mainActivity.layoutInflater
-
-    private val wiFiManager: WifiManager get() = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
-
-    fun initialize(
-        activity: MainActivity,
-        largeScreen: Boolean,
-    ) {
-        mainActivity = activity
-        configuration = Configuration(largeScreen)
-        settings = Settings(Repository(context), AppLocales(context))
+    fun initialize(activity: MainActivity) {
+        applicationContext = activity.applicationContext
+        val repository = makeRepository(applicationContext)
+        val appLocales = AppLocales(applicationContext)
+        val wiFiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val wiFiSwitch = WiFiSwitch(wiFiManager, activity)
+        settings = Settings(repository, appLocales)
         vendorService = VendorService(activity.resources)
-        wiFiManagerWrapper = WiFiManagerWrapper(wiFiManager)
+        wiFiManagerWrapper = WiFiManagerWrapper(wiFiManager, applicationContext.contentResolver, wiFiSwitch)
         permissionService = PermissionService(activity)
+        // Not Dispatchers.Main: its async messages skip the frame's sync barrier, so a scan lays out mid-layout.
         coroutineScope = CoroutineScope(SupervisorJob() + Handler(Looper.getMainLooper()).asCoroutineDispatcher())
         scannerService =
             makeScannerService(
-                mainActivity,
+                activity,
                 wiFiManagerWrapper,
                 permissionService,
                 coroutineScope,
                 settings,
-                configuration,
             )
-        filtersAdapter = FiltersAdapter(settings)
+        navigationMenuController = NavigationMenuController(settings)
+        filtersAdapter = FiltersAdapter(settings, navigationMenuController::accessPointsSelected)
+        optionMenu = OptionMenu()
+        filter = Filter(filtersAdapter)
+        messageRequest = MessageRequest()
     }
 }

@@ -26,7 +26,7 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsTrueOnFirstCall() {
         // Arrange
-        val seriesData = listOf(seriesData(primary = 0xFF0000))
+        val seriesData = listOf(withSeriesData(primary = 0xFF0000))
         // Act
         val actual = fixture.changed(seriesData)
         // Assert
@@ -36,7 +36,7 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsFalseWhenStylesIdentical() {
         // Arrange
-        val seriesData = listOf(seriesData(primary = 0xFF0000))
+        val seriesData = listOf(withSeriesData(primary = 0xFF0000))
         fixture.changed(seriesData)
         // Act
         val actual = fixture.changed(seriesData)
@@ -47,8 +47,8 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsTrueWhenPrimaryColorChanged() {
         // Arrange
-        val seriesData1 = listOf(seriesData(primary = 0xFF0000))
-        val seriesData2 = listOf(seriesData(primary = 0x00FF00))
+        val seriesData1 = listOf(withSeriesData(primary = 0xFF0000))
+        val seriesData2 = listOf(withSeriesData(primary = 0x00FF00))
         fixture.changed(seriesData1)
         // Act
         val actual = fixture.changed(seriesData2)
@@ -59,8 +59,8 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsTrueWhenConnectedChanged() {
         // Arrange
-        val seriesData1 = listOf(seriesData(connected = false))
-        val seriesData2 = listOf(seriesData(connected = true))
+        val seriesData1 = listOf(withSeriesData(connected = false))
+        val seriesData2 = listOf(withSeriesData(connected = true))
         fixture.changed(seriesData1)
         // Act
         val actual = fixture.changed(seriesData2)
@@ -71,8 +71,8 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsTrueWhenDrawBackgroundChanged() {
         // Arrange
-        val seriesData1 = listOf(seriesData(drawBackground = false))
-        val seriesData2 = listOf(seriesData(drawBackground = true))
+        val seriesData1 = listOf(withSeriesData(drawBackground = false))
+        val seriesData2 = listOf(withSeriesData(drawBackground = true))
         fixture.changed(seriesData1)
         // Act
         val actual = fixture.changed(seriesData2)
@@ -83,8 +83,8 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsTrueWhenSeriesCountChanged() {
         // Arrange
-        val seriesData1 = listOf(seriesData())
-        val seriesData2 = listOf(seriesData(), seriesData())
+        val seriesData1 = listOf(withSeriesData())
+        val seriesData2 = listOf(withSeriesData(), withSeriesData())
         fixture.changed(seriesData1)
         // Act
         val actual = fixture.changed(seriesData2)
@@ -95,7 +95,7 @@ class LineStyleTrackerTest {
     @Test
     fun resetForcesChangedToReturnTrue() {
         // Arrange
-        val seriesData = listOf(seriesData())
+        val seriesData = listOf(withSeriesData())
         fixture.changed(seriesData)
         fixture.reset()
         // Act
@@ -115,8 +115,8 @@ class LineStyleTrackerTest {
     @Test
     fun changedReturnsFalseOnCallAfterColorChangeSettles() {
         // Arrange
-        val seriesData1 = listOf(seriesData(primary = 0xFF0000))
-        val seriesData2 = listOf(seriesData(primary = 0x00FF00))
+        val seriesData1 = listOf(withSeriesData(primary = 0xFF0000))
+        val seriesData2 = listOf(withSeriesData(primary = 0x00FF00))
         fixture.changed(seriesData1)
         assertThat(fixture.changed(seriesData2)).isTrue
         // Act
@@ -125,7 +125,7 @@ class LineStyleTrackerTest {
         assertThat(actual).isFalse
     }
 
-    private fun seriesData(
+    private fun withSeriesData(
         primary: Int = 0xFF0000,
         background: Int = 0x00FF00,
         connected: Boolean = false,

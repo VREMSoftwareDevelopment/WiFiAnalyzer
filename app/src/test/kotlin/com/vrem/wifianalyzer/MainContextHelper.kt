@@ -17,10 +17,14 @@
  */
 package com.vrem.wifianalyzer
 
+import android.content.Context
+import com.vrem.wifianalyzer.navigation.NavigationMenuController
 import com.vrem.wifianalyzer.permission.PermissionService
 import com.vrem.wifianalyzer.settings.Settings
-import com.vrem.wifianalyzer.vendor.model.VendorService
-import com.vrem.wifianalyzer.wifi.filter.adapter.FiltersAdapter
+import com.vrem.wifianalyzer.ui.MessageRequest
+import com.vrem.wifianalyzer.vendor.VendorService
+import com.vrem.wifianalyzer.wifi.filter.Filter
+import com.vrem.wifianalyzer.wifi.filter.FiltersAdapter
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
 import com.vrem.wifianalyzer.wifi.scanner.ScannerService
 import org.mockito.kotlin.mock
@@ -60,18 +64,11 @@ enum class MainContextHelper {
             return mainContext.scannerService
         }
 
-    val mainActivity: MainActivity
+    val applicationContext: Context
         get() {
-            runCatching { saved[MainActivity::class.java] = mainContext.mainActivity }
-            mainContext.mainActivity = mock()
-            return mainContext.mainActivity
-        }
-
-    val configuration: Configuration
-        get() {
-            runCatching { saved[Configuration::class.java] = mainContext.configuration }
-            mainContext.configuration = mock()
-            return mainContext.configuration
+            runCatching { saved[Context::class.java] = mainContext.applicationContext }
+            mainContext.applicationContext = mock()
+            return mainContext.applicationContext
         }
 
     val filterAdapter: FiltersAdapter
@@ -88,6 +85,27 @@ enum class MainContextHelper {
             return mainContext.wiFiManagerWrapper
         }
 
+    val messageRequest: MessageRequest
+        get() {
+            runCatching { saved[MessageRequest::class.java] = mainContext.messageRequest }
+            mainContext.messageRequest = mock()
+            return mainContext.messageRequest
+        }
+
+    val navigationMenuController: NavigationMenuController
+        get() {
+            runCatching { saved[NavigationMenuController::class.java] = mainContext.navigationMenuController }
+            mainContext.navigationMenuController = mock()
+            return mainContext.navigationMenuController
+        }
+
+    val filter: Filter
+        get() {
+            runCatching { saved[Filter::class.java] = mainContext.filter }
+            mainContext.filter = mock()
+            return mainContext.filter
+        }
+
     fun restore() {
         saved.entries.forEach {
             when (it.key) {
@@ -95,10 +113,13 @@ enum class MainContextHelper {
                 VendorService::class.java -> mainContext.vendorService = it.value as VendorService
                 PermissionService::class.java -> mainContext.permissionService = it.value as PermissionService
                 ScannerService::class.java -> mainContext.scannerService = it.value as ScannerService
-                MainActivity::class.java -> mainContext.mainActivity = it.value as MainActivity
-                Configuration::class.java -> mainContext.configuration = it.value as Configuration
+                Context::class.java -> mainContext.applicationContext = it.value as Context
                 FiltersAdapter::class.java -> mainContext.filtersAdapter = it.value as FiltersAdapter
                 WiFiManagerWrapper::class.java -> mainContext.wiFiManagerWrapper = it.value as WiFiManagerWrapper
+                MessageRequest::class.java -> mainContext.messageRequest = it.value as MessageRequest
+                NavigationMenuController::class.java ->
+                    mainContext.navigationMenuController = it.value as NavigationMenuController
+                Filter::class.java -> mainContext.filter = it.value as Filter
             }
         }
         saved.clear()

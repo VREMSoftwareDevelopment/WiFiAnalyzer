@@ -17,11 +17,13 @@
  */
 package com.vrem.wifianalyzer.wifi.channelgraph
 
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import com.vrem.wifianalyzer.wifi.graphutils.roundAwayFromZero
 
-internal fun channelXAxisFormatter(wiFiBand: WiFiBand) =
+private const val ZERO_WIDTH_SPACE = "\u200B"
+
+fun channelXAxisFormatter(wiFiBand: WiFiBand) =
     CartesianValueFormatter { _, value, _ ->
-        wiFiBand.wiFiChannels.graphChannelByFrequency(value.roundAwayFromZero()).ifEmpty { "\u200B" }
+        wiFiBand.wiFiChannels.graphChannelByFrequency(value.roundAwayFromZero()).ifEmpty { ZERO_WIDTH_SPACE }
     }

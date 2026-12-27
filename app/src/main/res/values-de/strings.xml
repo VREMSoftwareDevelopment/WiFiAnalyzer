@@ -46,7 +46,7 @@
     <string name="channel_rating_best_none">"Keine"</string>
     <string name="channel_rating_heading_count">"Anzahl Access Points"</string>
     <string name="channel_rating_heading_number">"Kanal"</string>
-    <string name="channel_rating_heading_rating">"Kanalbewertung"</string>
+    <string name="channel_rating_heading_rating">"Bewertung"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Kompakt"</string>
     <string name="connection_view_complete">"Komplett"</string>
@@ -75,17 +75,19 @@
     <string name="language_system_default">"Standardeinstellung des Systems"</string>
     <string name="language_title">"Sprache"</string>
     <string name="location_msg">"Wenn diese App verwendet wird, kann sie über die Standortdienste deinen genauen Standort ermitteln. Damit das funktioniert, müssen die Standortdienste auf deinem Gerät aktiviert sein. Das kann den Akkuverbrauch erhöhen."</string>
-    <string name="navigation_drawer_close">"Navigationsleiste schließen"</string>
+    <string name="location_turn_on">"Standort einschalten"</string>
     <string name="navigation_drawer_open">"Navigationsleiste öffnen"</string>
     <string name="no_data">"Keine Daten"</string>
     <string name="no_data_msg">"Bitte besuchen Sie den Abschnitt zu häufig gestellten Fragen auf unserer Website."</string>
     <string name="permission_msg">"In Android Marshmallow ist es erforderlich, die Standortdienste zu aktivieren, um WLAN-Scans durchzuführen. Sie werden aufgefordert, die Standortdienste-Berechtigung zu erteilen. Da diese App keine Internetverbindung benötigt, können Sie sicher sein, dass die App Ihren Standort nicht übermitteln kann!"</string>
+    <string name="reset_confirmation_title">"Alle Einstellungen zurücksetzen?"</string>
     <string name="reset_title">"Zurücksetzen"</string>
     <string name="scan_speed_summary">"%s Sekunden zwischen den Scans"</string>
     <string name="scan_speed_title">"Scan-Intervall"</string>
     <string name="scanner_message">"Wird gescannt &#8230;"</string>
     <string name="scanner_pause">"Pausieren"</string>
     <string name="scanner_play">"Wiedergeben"</string>
+    <string name="search_clear">"Suchanfrage löschen"</string>
     <string name="security_none">"Keiner"</string>
     <string name="sort_by_channel">"Kanal"</string>
     <string name="sort_by_signal_strength">"Signalstärke"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"WLAN beim Verlassen deaktivieren"</string>
     <string name="wifi_throttling_off">"Die WLAN-Scan-Drosselung ist deaktiviert"</string>
     <string name="wifi_throttling_on">"Die WLAN-Scan-Drosselung ist aktiviert"</string>
+    <string name="wifi_turn_on">"WLAN einschalten"</string>
 </resources>

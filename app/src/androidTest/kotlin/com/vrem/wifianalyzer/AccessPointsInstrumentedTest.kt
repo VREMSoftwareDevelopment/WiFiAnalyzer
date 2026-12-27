@@ -17,42 +17,44 @@
  */
 package com.vrem.wifianalyzer
 
-import androidx.test.espresso.Espresso.onData
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.swipeDown
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import org.hamcrest.Matchers.allOf
-import org.hamcrest.Matchers.anything
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 
-internal class AccessPointsInstrumentedTest : Runnable {
+class AccessPointsInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
-        verifyToolbarTitle("Access Points")
+        composeTestRule.verifyToolbarTitle("Access Points")
         verifyListDisplayed()
-        verifyCurrentConnectionDisplayed()
+        composeTestRule.verifyCurrentConnectionDisplayed()
         verifySwipeRefresh()
         verifyAccessPointPopup()
     }
 
     private fun verifyListDisplayed() {
-        onView(withId(R.id.accessPointsView)).check(matches(isDisplayed()))
+        composeTestRule.onNode(hasScrollAction() and !inDrawer).assertIsDisplayed()
     }
 
     private fun verifySwipeRefresh() {
-        onView(withId(R.id.accessPointsRefresh)).check(matches(isDisplayed()))
-        onView(withId(R.id.accessPointsRefresh)).perform(swipeDown())
+        composeTestRule.onNode(hasScrollAction() and !inDrawer).performTouchInput { swipeDown() }
         pauseShort()
-        onView(withId(R.id.accessPointsView)).check(matches(isDisplayed()))
+        composeTestRule.onNode(hasScrollAction() and !inDrawer).assertIsDisplayed()
     }
 
     private fun verifyAccessPointPopup() {
-        onData(anything())
-            .inAdapterView(allOf(withId(R.id.accessPointsView), isDisplayed()))
-            .atPosition(0)
-            .perform(click())
-        pauseShort()
-        dismissPopup()
+        composeTestRule
+            .onAllNodes(hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+            .onFirst()
+            .performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.dismissPopup()
     }
 }

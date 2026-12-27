@@ -17,45 +17,38 @@
  */
 package com.vrem.wifianalyzer.navigation
 
-import android.view.Menu
-import android.view.MenuItem
-import androidx.core.view.forEach
-import androidx.core.view.get
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.navigation.NavigationView
+import android.app.Activity
 import com.vrem.annotation.OpenClass
-import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.settings.Settings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 @OpenClass
 class NavigationMenuController(
-    navigationMenuControl: NavigationMenuControl,
-    val drawerNavigationView: NavigationView = navigationMenuControl.findViewById(R.id.nav_drawer),
-    val bottomNavigationView: BottomNavigationView = navigationMenuControl.findViewById(R.id.nav_bottom),
+    private val settings: Settings,
 ) {
-    private lateinit var currentNavigationMenu: NavigationMenu
+    private val navigationMenuState = MutableStateFlow(NavigationMenu.ACCESS_POINTS)
 
-    fun currentMenuItem(): MenuItem = drawerNavigationView.menu[currentNavigationMenu.ordinal]
+    fun currentNavigationMenu(): NavigationMenu = navigationMenuState.value
 
-    fun currentNavigationMenu(): NavigationMenu = currentNavigationMenu
+    fun navigationMenu(): StateFlow<NavigationMenu> = navigationMenuState
 
-    fun currentNavigationMenu(navigationMenu: NavigationMenu) {
-        currentNavigationMenu = navigationMenu
-        setChecked(drawerNavigationView.menu, navigationMenu.idDrawer)
-        setChecked(bottomNavigationView.menu, navigationMenu.idBottom)
-    }
-
-    private fun setChecked(
-        menu: Menu,
-        id: Int,
+    fun selectNavigationMenu(
+        activity: Activity,
+        navigationMenu: NavigationMenu,
     ) {
-        if (id != -1) {
-            menu.forEach { it.isChecked = false }
-            menu.findItem(id)!!.isChecked = true
-        }
+        navigationMenuState.value = navigationMenu
+        saveSelectedMenu(navigationMenu)
+        activity.title = activity.getString(navigationMenu.title)
     }
 
-    init {
-        drawerNavigationView.setNavigationItemSelectedListener(navigationMenuControl)
-        bottomNavigationView.setOnItemSelectedListener(navigationMenuControl)
+    fun selectedMenu(): NavigationMenu = settings.selectedMenu(NavigationMenu.entries, NavigationMenu.ACCESS_POINTS)
+
+    fun accessPointsSelected(): Boolean = NavigationMenu.ACCESS_POINTS == currentNavigationMenu()
+
+    private fun saveSelectedMenu(navigationMenu: NavigationMenu) {
+        if (navigationMenu.mainNavigation()) {
+            settings.saveSelectedMenu(navigationMenu)
+        }
     }
 }

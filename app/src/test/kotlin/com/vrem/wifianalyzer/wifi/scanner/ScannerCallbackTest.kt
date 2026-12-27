@@ -22,6 +22,7 @@ import android.net.wifi.WifiInfo
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
 import org.junit.After
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
@@ -37,16 +38,14 @@ class ScannerCallbackTest {
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(cache)
-        verifyNoMoreInteractions(scanner)
-        verifyNoMoreInteractions(wiFiManagerWrapper)
+        verifyNoMoreInteractions(cache, scanner, wiFiManagerWrapper)
     }
 
     @Test
     fun onSuccess() {
         // Arrange
-        whenever(wiFiManagerWrapper.scanResults()).thenReturn(scanResults)
-        whenever(wiFiManagerWrapper.wiFiInfo()).thenReturn(wifiInfo)
+        doReturn(scanResults).whenever(wiFiManagerWrapper).scanResults()
+        doReturn(wifiInfo).whenever(wiFiManagerWrapper).wiFiInfo()
         // Act
         fixture.onSuccess()
         // Assert

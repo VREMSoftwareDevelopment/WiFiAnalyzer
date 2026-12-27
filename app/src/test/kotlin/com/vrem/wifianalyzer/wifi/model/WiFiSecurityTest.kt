@@ -33,7 +33,7 @@ class WiFiSecurityTest {
     @Test
     fun wiFiSecurityTypes() {
         // Arrange
-        val fixture = WiFiSecurity(securityTypes = WiFiSecurityTypeTest.All)
+        val fixture = WiFiSecurity(securityTypes = WiFiSecurityTypeTest.ALL)
         val expected = WiFiSecurityType.entries.toSet()
         // Act
         val actual: Set<WiFiSecurityType> = fixture.wiFiSecurityTypes
@@ -42,9 +42,27 @@ class WiFiSecurityTest {
     }
 
     @Test
+    fun securitiesDisplay() {
+        // Arrange
+        val fixture = WiFiSecurity("[WPS-capabilities][WPA2-XYZ][XYZ-FT]", WiFiSecurityTypeTest.ALL)
+        // Act
+        val actual = fixture.securitiesDisplay()
+        // Assert
+        assertThat(actual).isEqualTo("[WPS WEP WPA2 WPA3]")
+    }
+
+    @Test
+    fun securitiesDisplayWithNoSecurity() {
+        // Act
+        val actual = WiFiSecurity.EMPTY.securitiesDisplay()
+        // Assert
+        assertThat(actual).isEqualTo("[NONE]")
+    }
+
+    @Test
     fun wiFiSecurityTypesDisplay() {
         // Arrange
-        val fixture = WiFiSecurity(securityTypes = WiFiSecurityTypeTest.All)
+        val fixture = WiFiSecurity(securityTypes = WiFiSecurityTypeTest.ALL)
         val expected =
             "[DPP EAP OPEN OSEN PASSPOINT_R1_R2 PASSPOINT_R3 PSK WAPI_CERT WAPI_PSK WEP EAP_WPA3_ENTERPRISE EAP_WPA3_ENTERPRISE_192_BIT OWE SAE]"
         // Act

@@ -17,20 +17,21 @@
  */
 package com.vrem.wifianalyzer.wifi.model
 
-import com.vrem.wifianalyzer.vendor.model.VendorService
+import com.vrem.wifianalyzer.vendor.VendorService
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
-import com.vrem.wifianalyzer.wifi.predicate.Predicate
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import com.vrem.wifianalyzer.wifi.predicate.predicate
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 
 class WiFiDataTest {
-    private val ipAddress = "21.205.91.7"
+    private val ipAddress = "192.0.2.10"
     private val vendorName = "VendorName+"
     private val linkSpeed = 21
     private val ssid1 = "SSID1"
@@ -62,7 +63,7 @@ class WiFiDataTest {
     @Test
     fun connection() {
         // Arrange
-        whenever(vendorService.findVendorName(bssid1)).thenReturn(vendorName)
+        doReturn(vendorName).whenever(vendorService).findVendorName(bssid1)
         // Act
         val actual = fixture.connection()
         // Assert
@@ -313,9 +314,9 @@ class WiFiDataTest {
 
     private fun withVendorNames() {
         wiFiDetails.forEach {
-            whenever(vendorService.findVendorName(it.wiFiIdentifier.bssid)).thenReturn(
-                vendorName + it.wiFiIdentifier.bssid,
-            )
+            doReturn(vendorName + it.wiFiIdentifier.bssid)
+                .whenever(vendorService)
+                .findVendorName(it.wiFiIdentifier.bssid)
         }
     }
 

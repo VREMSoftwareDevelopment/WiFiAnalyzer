@@ -17,27 +17,24 @@
  */
 package com.vrem.wifianalyzer
 
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.compose.ui.test.junit4.ComposeTestRule
 
-internal class ChannelGraphInstrumentedTest : Runnable {
+private const val CHANNEL_GRAPH = "Channel Graph"
+
+class ChannelGraphInstrumentedTest(
+    private val composeTestRule: ComposeTestRule,
+) : Runnable {
     override fun run() {
-        navigateToBottomNav(R.id.nav_bottom_channel_graph)
-        verifyToolbarTitle("Channel Graph")
-        verifyGraphDisplayed()
-        verifyCurrentConnectionDisplayed()
+        composeTestRule.navigateToBottomNav(CHANNEL_GRAPH)
+        composeTestRule.verifyToolbarTitle(CHANNEL_GRAPH)
+        composeTestRule.verifyGraphDisplayed()
+        composeTestRule.verifyCurrentConnectionDisplayed()
         verifyGraphPopup()
     }
 
-    private fun verifyGraphDisplayed() {
-        onView(withId(R.id.graphFlipper)).check(matches(isDisplayed()))
-    }
-
     private fun verifyGraphPopup() {
-        onView(withId(R.id.graphFlipper)).perform(clickAtPosition(0.49f, 0.36f))
-        pauseShort()
-        dismissPopup()
+        composeTestRule.clickGraphAt(0.49f)
+        composeTestRule.waitForIdle()
+        composeTestRule.dismissPopup()
     }
 }

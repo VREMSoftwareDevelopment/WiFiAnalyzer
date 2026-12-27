@@ -19,6 +19,7 @@ package com.vrem.wifianalyzer.wifi.model
 
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import com.vrem.wifianalyzer.wifi.band.WiFiChannel
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.Locale
@@ -166,6 +167,30 @@ class WiFiSignalTest {
     fun hashCodeUsingPrimaryFrequencyAndWidth() {
         // Act & Assert
         assertThat(other.hashCode()).isEqualTo(fixture.hashCode())
+    }
+
+    @Test
+    fun levelDisplay() {
+        // Act
+        val actual = fixture.levelDisplay()
+        // Assert
+        assertThat(actual).isEqualTo("-65dBm")
+    }
+
+    @Test
+    fun primaryFrequencyDisplay() {
+        // Act
+        val actual = fixture.primaryFrequencyDisplay()
+        // Assert
+        assertThat(actual).isEqualTo("2432MHz")
+    }
+
+    @Test
+    fun frequencyRangeDisplay() {
+        // Act
+        val actual = fixture.frequencyRangeDisplay()
+        // Assert
+        assertThat(actual).isEqualTo("2417 - 2457")
     }
 
     @Test

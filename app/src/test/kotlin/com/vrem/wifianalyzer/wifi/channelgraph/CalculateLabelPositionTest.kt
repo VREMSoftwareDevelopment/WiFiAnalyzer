@@ -17,16 +17,15 @@
  */
 package com.vrem.wifianalyzer.wifi.channelgraph
 
-import android.graphics.Paint
-import android.graphics.RectF
 import android.os.Build
+import androidx.compose.ui.geometry.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.CartesianDrawingContext
-import com.patrykandpatrick.vico.views.cartesian.data.MutableCartesianChartRanges
-import com.patrykandpatrick.vico.views.cartesian.layer.MutableCartesianLayerDimensions
+import com.patrykandpatrick.vico.compose.cartesian.CartesianDrawingContext
+import com.patrykandpatrick.vico.compose.cartesian.data.MutableCartesianChartRanges
+import com.patrykandpatrick.vico.compose.cartesian.layer.MutableCartesianLayerDimensions
+import com.patrykandpatrick.vico.compose.common.Position
 import com.vrem.wifianalyzer.wifi.graphutils.DataPoint
 import com.vrem.wifianalyzer.wifi.graphutils.GraphColor
-import com.vrem.wifianalyzer.wifi.graphutils.MIN_Y
 import com.vrem.wifianalyzer.wifi.graphutils.SeriesData
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
@@ -44,7 +43,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class CalculateLabelPositionTest {
     private val context: CartesianDrawingContext = mock()
-    private val layerBounds = RectF(0f, 0f, 500f, 200f)
+    private val layerBounds = Rect(0f, 0f, 500f, 200f)
 
     @After
     fun tearDown() {
@@ -74,7 +73,7 @@ class CalculateLabelPositionTest {
     @Test
     fun minYReturnsNull() {
         // Arrange
-        val series = withSeriesData(y = MIN_Y)
+        val series = withSeriesData(y = -100)
         // Act
         val actual = calculateLabelPosition(context, series)
         // Assert
@@ -85,7 +84,7 @@ class CalculateLabelPositionTest {
     fun zeroXStepReturnsNull() {
         // Arrange
         val series = withSeriesData()
-        stubContext(xStep = 0.0)
+        withContext(xStep = 0.0)
         // Act
         val actual = calculateLabelPosition(context, series)
         // Assert
@@ -97,7 +96,7 @@ class CalculateLabelPositionTest {
     fun unavailableYRangeReturnsNull() {
         // Arrange
         val series = withSeriesData()
-        stubContext(populated = false)
+        withContext(populated = false)
         // Act
         val actual = calculateLabelPosition(context, series)
         // Assert
@@ -117,25 +116,23 @@ class CalculateLabelPositionTest {
                 DataPoint(2440, -45),
             )
         val series = withSeriesData(dataPoints = dataPoints)
-        stubContext()
+        withContext()
         // Act
         val actual = calculateLabelPosition(context, series)!!
         // Assert
-        // middle point is index 2: DataPoint(2420, -60)
-        // canvasX = 0 + 1 * 2 * ((2420 - 2400) / 1) = 40
         assertThat(actual.x).isEqualTo(40f)
         verifyContext()
     }
 
     @Test
-    fun textAlignIsCenter() {
+    fun horizontalPositionIsCenter() {
         // Arrange
         val series = withSeriesData()
-        stubContext()
+        withContext()
         // Act
         val actual = calculateLabelPosition(context, series)!!
         // Assert
-        assertThat(actual.textAlign).isEqualTo(Paint.Align.CENTER)
+        assertThat(actual.horizontalPosition).isEqualTo(Position.Horizontal.Center)
         verifyContext()
     }
 
@@ -143,12 +140,10 @@ class CalculateLabelPositionTest {
     fun canvasYIsCalculated() {
         // Arrange
         val series = withSeriesData()
-        stubContext()
+        withContext()
         // Act
         val actual = calculateLabelPosition(context, series)!!
         // Assert
-        // canvasY = bottom - ((y - minY) / length) * height
-        // = 200 - ((-50 - -100) / 100) * 200 = 100
         assertThat(actual.y).isEqualTo(100f)
         verifyContext()
     }
@@ -157,12 +152,10 @@ class CalculateLabelPositionTest {
     fun singleDataPoint() {
         // Arrange
         val series = withSeriesData(dataPoints = listOf(DataPoint(2420, -50)))
-        stubContext()
+        withContext()
         // Act
         val actual = calculateLabelPosition(context, series)!!
         // Assert
-        // middle index = 0/2 = 0, point = DataPoint(2420, -50)
-        // canvasX = 0 + 1 * 2 * ((2420 - 2400) / 1) = 40
         assertThat(actual.x).isEqualTo(40f)
         verifyContext()
     }
@@ -171,12 +164,10 @@ class CalculateLabelPositionTest {
     fun rtlUsesRightBound() {
         // Arrange
         val series = withSeriesData(dataPoints = listOf(DataPoint(2420, -50)))
-        stubContext(isLtr = false)
+        withContext(isLtr = false)
         // Act
         val actual = calculateLabelPosition(context, series)!!
         // Assert
-        // boundsStart = layerBounds.right = 500
-        // canvasX = 500 + (-1) * 0 - 0 + (-1) * 2 * ((2420 - 2400) / 1) = 500 - 40 = 460
         assertThat(actual.x).isEqualTo(460f)
         verifyContext()
     }
@@ -190,7 +181,7 @@ class CalculateLabelPositionTest {
         verify(context, atLeastOnce()).scroll
     }
 
-    private fun stubContext(
+    private fun withContext(
         xStep: Double = 1.0,
         isLtr: Boolean = true,
         populated: Boolean = true,

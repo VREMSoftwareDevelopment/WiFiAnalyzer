@@ -17,6 +17,25 @@
  */
 package com.vrem.wifianalyzer.settings
 
+import com.vrem.util.EMPTY
+import com.vrem.util.specialTrim
+import java.text.Normalizer
+
+private val DIACRITICS = "\\p{Mn}+".toRegex()
+
+private fun String.withoutDiacritics(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFD).replace(DIACRITICS, String.EMPTY)
+
+private fun Data.matches(query: String): Boolean =
+    query.isEmpty() ||
+        name.withoutDiacritics().contains(query, ignoreCase = true) ||
+        code.contains(query, ignoreCase = true)
+
+fun List<Data>.search(query: String): List<Data> {
+    val normalizedQuery = query.specialTrim().withoutDiacritics()
+    return filter { it.matches(normalizedQuery) }
+}
+
 data class Data(
     val code: String,
     val name: String,

@@ -19,6 +19,7 @@ package com.vrem.wifianalyzer.wifi.channelgraph
 
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.RobolectricUtil
 import com.vrem.wifianalyzer.settings.ThemeStyle
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
@@ -33,11 +34,11 @@ class ChannelGraphFactoryTest {
     private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
 
     @Test
-    fun makeGraph() {
+    fun makeGraphTitlesTheHorizontalAxis() {
         // Act
-        val actual = makeGraph(mainActivity, 10, ThemeStyle.DARK, WiFiBand.GHZ2, false)
+        val actual = makeGraph(ThemeStyle.DARK, WiFiBand.GHZ2)
         // Assert
-        assertThat(actual).isNotNull()
+        assertThat(actual.horizontalTitleResource).isEqualTo(R.string.graph_channel_axis_x)
     }
 
     @Test

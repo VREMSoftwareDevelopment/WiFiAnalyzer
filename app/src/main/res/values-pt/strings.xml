@@ -45,7 +45,7 @@
     <string name="channel_rating_best_alternative">"%1$s, tente a frequência de %2$s"</string>
     <string name="channel_rating_best_none">"Nenhum"</string>
     <string name="channel_rating_heading_count">"Contagem de pontos de acesso"</string>
-    <string name="channel_rating_heading_number">"Número"</string>
+    <string name="channel_rating_heading_number">"Canal"</string>
     <string name="channel_rating_heading_rating">"Avaliação"</string>
     <string name="channel_short_name">"CN"</string>
     <string name="connection_view_compact">"Compacta"</string>
@@ -74,18 +74,20 @@
     <string name="keep_screen_on_title">"Manter o ecrã ligado"</string>
     <string name="language_system_default">"Predefinição do sistema"</string>
     <string name="language_title">"Idioma"</string>
-    <string name="location_msg">"Essa app pode obter seu local exato dos serviços de localização enquanto está em uso. Os serviços de localização do seu aparelho devem estar ativados para obter uma localização. Isso pode aumentar o uso da bateria."</string>
-    <string name="navigation_drawer_close">"Fechar gaveta de navegação"</string>
+    <string name="location_msg">"Esta app pode obter a sua localização exata a partir dos Serviços de localização enquanto a app está a ser utilizada. Os Serviços de localização para o dispositivo têm de estar ativados para a app obter a localização. Isto pode aumentar a utilização da bateria."</string>
+    <string name="location_turn_on">"Ligar a localização"</string>
     <string name="navigation_drawer_open">"Abrir gaveta de navegação"</string>
     <string name="no_data">"Não há dados"</string>
     <string name="no_data_msg">"Por favor visite a secção de perguntas frequentes no nosso site."</string>
     <string name="permission_msg">"Desde o Android Marshmallow, as permissões de localização são necessárias para executar uma procura de Wi-Fi. Receberá uma solicitação para ativar as permissões/serviços de localização. Como essa app não tem acesso à internet, pode ter certeza que não pode transmitir a sua localização!"</string>
+    <string name="reset_confirmation_title">"Repor todas as definições?"</string>
     <string name="reset_title">"Redefinir"</string>
     <string name="scan_speed_summary">"%s segundos para cada procura"</string>
     <string name="scan_speed_title">"Intervalo de procura"</string>
     <string name="scanner_message">"Procurando &#8230;"</string>
     <string name="scanner_pause">"Pausar"</string>
     <string name="scanner_play">"Iniciar"</string>
+    <string name="search_clear">"Limpar consulta"</string>
     <string name="security_none">"Nenhuma"</string>
     <string name="sort_by_channel">"Canal"</string>
     <string name="sort_by_signal_strength">"Intensidade do sinal"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"Desligar o Wi-Fi ao sair"</string>
     <string name="wifi_throttling_off">"A limitação da procura de Wi-Fi está desativada"</string>
     <string name="wifi_throttling_on">"A limitação da procura de Wi-Fi está ativada"</string>
+    <string name="wifi_turn_on">"Ligar o Wi-Fi"</string>
 </resources>

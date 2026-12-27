@@ -17,24 +17,25 @@
  */
 package com.vrem.wifianalyzer.wifi.channelgraph
 
-import com.patrykandpatrick.vico.views.cartesian.CartesianDrawingContext
-import com.patrykandpatrick.vico.views.cartesian.CartesianMeasuringContext
-import com.patrykandpatrick.vico.views.cartesian.axis.HorizontalAxis
-import com.patrykandpatrick.vico.views.cartesian.layer.CartesianLayerDimensions
+import com.patrykandpatrick.vico.compose.cartesian.CartesianDrawingContext
+import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
+import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
+import com.patrykandpatrick.vico.compose.cartesian.layer.CartesianLayerDimensions
 import com.vrem.wifianalyzer.wifi.band.FREQUENCY_SPREAD
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
 import kotlin.math.max
 
 private const val LINE_FREQUENCY_GHZ2 = FREQUENCY_SPREAD
 private const val LINE_FREQUENCY_OTHER = FREQUENCY_SPREAD * 4
+private const val MEASUREMENT_LABEL_COUNT = 3
 
-internal fun channelItemPlacer(wiFiBand: WiFiBand): HorizontalAxis.ItemPlacer {
+fun channelItemPlacer(wiFiBand: WiFiBand): HorizontalAxis.ItemPlacer {
     val wiFiChannels = wiFiBand.wiFiChannels
     val labelFrequencies =
         wiFiChannels.graphChannels.keys
             .map { wiFiChannels.wiFiChannelByChannel(it).frequency.toDouble() }
             .sorted()
-    val measurementLabels = labelFrequencies.take(3)
+    val measurementLabels = labelFrequencies.take(MEASUREMENT_LABEL_COUNT)
     return object : HorizontalAxis.ItemPlacer {
         override fun getLabelValues(
             context: CartesianDrawingContext,

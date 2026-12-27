@@ -24,6 +24,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
@@ -36,16 +37,24 @@ class GraphColorsTest {
 
     @Before
     fun setUp() {
-        whenever(context.resources).thenReturn(resources)
-        whenever(resources.getStringArray(R.array.graph_colors)).thenReturn(withColors())
+        doReturn(resources).whenever(context).resources
+        doReturn(withColors()).whenever(resources).getStringArray(R.array.graph_colors)
     }
 
     @After
     fun tearDown() {
         verify(context).resources
         verify(resources).getStringArray(R.array.graph_colors)
-        verifyNoMoreInteractions(context)
-        verifyNoMoreInteractions(resources)
+        verifyNoMoreInteractions(context, resources)
+    }
+
+    @Test
+    fun connectedColorIsSelectedBlueOutsideTheAvailablePool() {
+        // Act
+        val actual = fixture.connectedColor
+        // Assert
+        assertThat(actual).isEqualTo(GraphColor(0xFF2196F3.toInt(), 0x332196F3))
+        assertThat(fixture.graphColor()).isNotEqualTo(actual)
     }
 
     @Test

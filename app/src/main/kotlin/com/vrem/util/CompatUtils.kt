@@ -28,6 +28,7 @@ import java.security.MessageDigest
 
 private const val SIGNATURE_ALGORITHM = "SHA-256"
 private const val SIGNATURE_BYTES = 3
+private const val QUOTE = "\""
 
 fun Context.packageInfo(): PackageInfo =
     if (buildMinVersionT()) {
@@ -58,7 +59,7 @@ fun ScanResult.ssid(): String =
         ssidAndroidT()
     } else {
         ssidLegacy()
-    }.removeSurrounding("\"")
+    }.removeSurrounding(QUOTE)
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun ScanResult.ssidAndroidT(): String = String.nullToEmpty(wifiSsid?.toString())

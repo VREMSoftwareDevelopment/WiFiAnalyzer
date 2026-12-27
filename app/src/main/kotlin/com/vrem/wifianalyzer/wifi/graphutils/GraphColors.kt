@@ -19,12 +19,18 @@ package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.content.Context
 import androidx.annotation.ColorInt
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.toArgb
 import com.vrem.annotation.OpenClass
 import com.vrem.wifianalyzer.MainContext
 import com.vrem.wifianalyzer.R
+import com.vrem.wifianalyzer.ui.COLOR_SELECTED
+import com.vrem.wifianalyzer.ui.COLOR_SELECTED_BACKGROUND
 
-private fun String.toColor(): Int = this.substring(1).toLong(16).toInt()
+private const val COLOR_PREFIX = "#"
+private const val HEX_RADIX = 16
+private const val GRAPH_COLOR_PAIR = 2
+
+private fun String.toColor(): Int = removePrefix(COLOR_PREFIX).toLong(HEX_RADIX).toInt()
 
 data class GraphColor(
     @param:ColorInt val primary: Int,
@@ -33,21 +39,17 @@ data class GraphColor(
 
 @OpenClass
 class GraphColors(
-    private val context: Context = MainContext.INSTANCE.context,
+    private val context: Context = MainContext.INSTANCE.applicationContext,
 ) {
     private val availableGraphColors: List<GraphColor> by lazy {
         context.resources
             .getStringArray(R.array.graph_colors)
             .filterNotNull()
-            .chunked(2) { GraphColor(it[0].toColor(), it[1].toColor()) }
+            .chunked(GRAPH_COLOR_PAIR) { GraphColor(it[0].toColor(), it[1].toColor()) }
             .reversed()
     }
     private val currentGraphColors = ArrayDeque<GraphColor>()
-    val connectedColor: GraphColor by lazy {
-        val primary = ContextCompat.getColor(context, R.color.selected)
-        val background = ContextCompat.getColor(context, R.color.selected_background)
-        GraphColor(primary, background)
-    }
+    val connectedColor: GraphColor = GraphColor(COLOR_SELECTED.toArgb(), COLOR_SELECTED_BACKGROUND.toArgb())
 
     fun graphColor(): GraphColor {
         if (currentGraphColors.isEmpty()) {

@@ -45,8 +45,8 @@
     <string name="channel_rating_best_alternative">"%1$s，嘗試其他 Wi-Fi 頻段 %2$s"</string>
     <string name="channel_rating_best_none">"無"</string>
     <string name="channel_rating_heading_count">"存取點計數"</string>
-    <string name="channel_rating_heading_number">"頻道數"</string>
-    <string name="channel_rating_heading_rating">"頻道評分"</string>
+    <string name="channel_rating_heading_number">"頻道"</string>
+    <string name="channel_rating_heading_rating">"評分"</string>
     <string name="channel_short_name">"頻道"</string>
     <string name="connection_view_compact">"精簡"</string>
     <string name="connection_view_complete">"完整"</string>
@@ -75,17 +75,19 @@
     <string name="language_system_default">"系統預設"</string>
     <string name="language_title">"語言"</string>
     <string name="location_msg">"只有在你使用時，這個應用程式才能透過定位服務取得你的精確位置。你必須在裝置上開啟定位服務，這個應用程式才能取得位置資訊。這麼做可能會增加電池用量。"</string>
-    <string name="navigation_drawer_close">"關閉導覽欄"</string>
+    <string name="location_turn_on">"開啟定位服務"</string>
     <string name="navigation_drawer_open">"開啟導覽欄"</string>
     <string name="no_data">"無資料"</string>
     <string name="no_data_msg">"請造訪我們網站上的「常見問題」一節。"</string>
     <string name="permission_msg">"從 Android Marshmallow 開始，執行 Wi-Fi 掃描需要位置權限。系統將會提示您啟用位置服務／權限。因為本應用程式並不需要網路存取的權限，所以您可以相信本應用程式不會傳輸您的位置！"</string>
+    <string name="reset_confirmation_title">"要重設所有設定嗎？"</string>
     <string name="reset_title">"重設"</string>
     <string name="scan_speed_summary">"每次掃描間隔%s秒"</string>
     <string name="scan_speed_title">"掃描間隔"</string>
     <string name="scanner_message">"正在掃描 &#8230;"</string>
     <string name="scanner_pause">"暫停"</string>
     <string name="scanner_play">"播放"</string>
+    <string name="search_clear">"清除查詢"</string>
     <string name="security_none">"無"</string>
     <string name="sort_by_channel">"頻道"</string>
     <string name="sort_by_signal_strength">"訊號強度"</string>
@@ -99,4 +101,5 @@
     <string name="wifi_off_on_exit_title">"退出時關閉 Wi-Fi"</string>
     <string name="wifi_throttling_off">"Wi-Fi 掃描限制已停用"</string>
     <string name="wifi_throttling_on">"Wi-Fi 掃描限制已啟用"</string>
+    <string name="wifi_turn_on">"開啟 Wi-Fi"</string>
 </resources>

@@ -17,9 +17,7 @@
  */
 package com.vrem.wifianalyzer.wifi.band
 
-import com.vrem.wifianalyzer.wifi.model.WiFiWidth
-
-private val expectedETSICountries =
+private val EXPECTED_COUNTRIES_ETSI =
     listOf(
         "AT",
         "BE",
@@ -53,16 +51,16 @@ private val expectedETSICountries =
         "IL",
     )
 
-private val expectedNACountries =
+private val EXPECTED_COUNTRIES_NA =
     listOf("AS", "CA", "CO", "DO", "FM", "GT", "GU", "MP", "MX", "PA", "PR", "UM", "US", "UZ", "VI")
 
-private val expectedGHZ6Countries = listOf("JP", "RU", "NZ", "AU", "GL", "AE", "GB", "SG", "HK", "MO", "PH")
+private val EXPECTED_COUNTRIES_GHZ6 = listOf("JP", "RU", "NZ", "AU", "GL", "AE", "GB", "SG", "HK", "MO", "PH")
 
-private val expectedChannelExcludeGHZ2: List<Map<String, List<Int>>> =
-    expectedNACountries.map { mapOf(it to listOf(12, 13)) }
+private val EXPECTED_EXCLUDE_GHZ2: List<Map<String, List<Int>>> =
+    EXPECTED_COUNTRIES_NA.map { mapOf(it to listOf(12, 13)) }
 
-private val expectedChannelExcludeGHZ5: List<Map<String, List<Int>>> =
-    expectedETSICountries.map { mapOf(it to listOf(177)) } +
+private val EXPECTED_EXCLUDE_GHZ5: List<Map<String, List<Int>>> =
+    EXPECTED_COUNTRIES_ETSI.map { mapOf(it to listOf(177)) } +
         listOf(
             "AU" to (120..128).toList() + listOf(177),
             "CA" to (169..177).toList(),
@@ -85,22 +83,22 @@ private val expectedChannelExcludeGHZ5: List<Map<String, List<Int>>> =
             "PH" to (173..177).toList(),
         ).map { mapOf(it.first to it.second) }
 
-private val expectedChannelExcludeGHZ6: List<Map<String, List<Int>>> =
-    (expectedETSICountries + expectedGHZ6Countries)
+private val EXPECTED_EXCLUDE_GHZ6: List<Map<String, List<Int>>> =
+    (EXPECTED_COUNTRIES_ETSI + EXPECTED_COUNTRIES_GHZ6)
         .map { mapOf(it to (97..233).toList()) }
 
 private val expectedRatingChannelsGHZ2: RatingChannels = { wiFiBand, countryCode ->
-    val excludedChannels = expectedChannelExcludeGHZ2.flatMap { it[countryCode] ?: emptyList() }
+    val excludedChannels = EXPECTED_EXCLUDE_GHZ2.flatMap { it[countryCode] ?: emptyList() }
     wiFiBand.wiFiChannels.availableChannels.filterNot { it in excludedChannels }
 }
 
 private val expectedRatingChannelsGHZ5: RatingChannels = { wiFiBand, countryCode ->
-    val excludedChannels = expectedChannelExcludeGHZ5.flatMap { it[countryCode] ?: emptyList() }
+    val excludedChannels = EXPECTED_EXCLUDE_GHZ5.flatMap { it[countryCode] ?: emptyList() }
     wiFiBand.wiFiChannels.availableChannels.filterNot { it in excludedChannels }
 }
 
 private val expectedRatingChannelsGHZ6: RatingChannels = { wiFiBand, countryCode ->
-    val excludedChannels = expectedChannelExcludeGHZ6.flatMap { it[countryCode] ?: emptyList() }
+    val excludedChannels = EXPECTED_EXCLUDE_GHZ6.flatMap { it[countryCode] ?: emptyList() }
     wiFiBand.wiFiChannels.availableChannels.filterNot { it in excludedChannels }
 }
 
@@ -120,29 +118,53 @@ data class ExpectedWiFiInfo(
         expectedActiveChannels[wiFiWidth].orEmpty().filter { it in expectedRatingChannels(wiFiBand, countryCode) }
 }
 
+private val EXPECTED_ACTIVE_GHZ2 =
+    mapOf(
+        WiFiWidth.MHZ_20 to (1..13).toList(),
+        WiFiWidth.MHZ_40 to listOf(3, 7, 11),
+    )
+
 val expectedWiFiInfoGHZ2 =
     ExpectedWiFiInfo(
         (-1..15).map { WiFiChannel(it, 2407 + it * FREQUENCY_SPREAD) },
         17,
-        mapOf(
-            WiFiWidth.MHZ_20 to (1..13).toList(),
-            WiFiWidth.MHZ_40 to listOf(3, 7, 11),
-        ),
+        EXPECTED_ACTIVE_GHZ2,
         (1..13).associateWith { "$it" },
-        (1..13).toList(),
+        EXPECTED_ACTIVE_GHZ2.values
+            .flatten()
+            .toSortedSet()
+            .toList(),
         expectedRatingChannelsGHZ2,
+    )
+
+private val EXPECTED_ACTIVE_GHZ5 =
+    mapOf(
+        WiFiWidth.MHZ_20 to
+            listOf(
+                32..68 step WiFiWidth.MHZ_20.step,
+                96..144 step WiFiWidth.MHZ_20.step,
+                149..177 step WiFiWidth.MHZ_20.step,
+            ).flatten(),
+        WiFiWidth.MHZ_40 to
+            listOf(
+                38..62 step WiFiWidth.MHZ_40.step,
+                102..142 step WiFiWidth.MHZ_40.step,
+                151..175 step WiFiWidth.MHZ_40.step,
+            ).flatten(),
+        WiFiWidth.MHZ_80 to
+            listOf(
+                42..58 step WiFiWidth.MHZ_80.step,
+                106..138 step WiFiWidth.MHZ_80.step,
+                155..171 step WiFiWidth.MHZ_80.step,
+            ).flatten(),
+        WiFiWidth.MHZ_160 to listOf(50, 114, 163),
     )
 
 val expectedWiFiInfoGHZ5 =
     ExpectedWiFiInfo(
         (30..184).map { WiFiChannel(it, 5150 + (it - 30) * FREQUENCY_SPREAD) },
         77,
-        mapOf(
-            (WiFiWidth.MHZ_20 to ((32..144 step WiFiWidth.MHZ_20.step) + (149..177 step WiFiWidth.MHZ_20.step))),
-            (WiFiWidth.MHZ_40 to ((38..142 step WiFiWidth.MHZ_40.step) + (151..175 step WiFiWidth.MHZ_40.step))),
-            (WiFiWidth.MHZ_80 to ((42..138 step WiFiWidth.MHZ_80.step) + (155..171 step WiFiWidth.MHZ_80.step))),
-            (WiFiWidth.MHZ_160 to ((50..114 step WiFiWidth.MHZ_160.step) + 163)),
-        ),
+        EXPECTED_ACTIVE_GHZ5,
         listOf(34, 50, 66, 82, 98, 113, 129, 147, 163, 178).associateWith {
             when (it) {
                 113 -> "114"
@@ -151,27 +173,27 @@ val expectedWiFiInfoGHZ5 =
                 else -> "$it"
             }
         },
-        (
-            (32..144 step WiFiWidth.MHZ_20.step) + (149..177 step WiFiWidth.MHZ_20.step) +
-                (38..142 step WiFiWidth.MHZ_40.step) + (151..175 step WiFiWidth.MHZ_40.step) +
-                (42..138 step WiFiWidth.MHZ_80.step) + (155..171 step WiFiWidth.MHZ_80.step) +
-                (50..114 step WiFiWidth.MHZ_160.step) + 163
-        ).toSortedSet()
+        EXPECTED_ACTIVE_GHZ5.values
+            .flatten()
+            .toSortedSet()
             .toList(),
         expectedRatingChannelsGHZ5,
+    )
+
+private val EXPECTED_ACTIVE_GHZ6 =
+    mapOf(
+        WiFiWidth.MHZ_20 to (1..233 step WiFiWidth.MHZ_20.step).toList(),
+        WiFiWidth.MHZ_40 to (3..227 step WiFiWidth.MHZ_40.step).toList(),
+        WiFiWidth.MHZ_80 to (7..215 step WiFiWidth.MHZ_80.step).toList(),
+        WiFiWidth.MHZ_160 to (15..207 step WiFiWidth.MHZ_160.step).toList(),
+        WiFiWidth.MHZ_320 to (31..191 step WiFiWidth.MHZ_320.step).toList(),
     )
 
 val expectedWiFiInfoGHZ6 =
     ExpectedWiFiInfo(
         (-5..235).map { WiFiChannel(it, 5950 + it * FREQUENCY_SPREAD) },
         120,
-        mapOf(
-            (WiFiWidth.MHZ_20 to (1..233 step WiFiWidth.MHZ_20.step).toList()),
-            (WiFiWidth.MHZ_40 to (3..227 step WiFiWidth.MHZ_40.step).toList()),
-            (WiFiWidth.MHZ_80 to (7..215 step WiFiWidth.MHZ_80.step).toList()),
-            (WiFiWidth.MHZ_160 to (15..207 step WiFiWidth.MHZ_160.step).toList()),
-            (WiFiWidth.MHZ_320 to (31..191 step WiFiWidth.MHZ_320.step).toList()),
-        ),
+        EXPECTED_ACTIVE_GHZ6,
         listOf(1, 31, 63, 95, 128, 160, 192, 222).associateWith {
             when (it) {
                 128 -> "127"
@@ -181,13 +203,9 @@ val expectedWiFiInfoGHZ6 =
                 else -> "$it"
             }
         },
-        (
-            (1..233 step WiFiWidth.MHZ_20.step) +
-                (3..227 step WiFiWidth.MHZ_40.step) +
-                (7..215 step WiFiWidth.MHZ_80.step) +
-                (15..207 step WiFiWidth.MHZ_160.step) +
-                (31..191 step WiFiWidth.MHZ_320.step)
-        ).toSortedSet()
+        EXPECTED_ACTIVE_GHZ6.values
+            .flatten()
+            .toSortedSet()
             .toList(),
         expectedRatingChannelsGHZ6,
     )

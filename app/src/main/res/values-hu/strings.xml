@@ -44,8 +44,8 @@
     <string name="channel_rating_best_alternative">"%1$s, próbálja meg a másik Wi‑Fi sávot: %2$s"</string>
     <string name="channel_rating_best_none">"Nincs"</string>
     <string name="channel_rating_heading_count">"Hozzáférési pontok száma"</string>
-    <string name="channel_rating_heading_number">"Csatorna száma"</string>
-    <string name="channel_rating_heading_rating">"Csatorna értékelése"</string>
+    <string name="channel_rating_heading_number">"Csatorna"</string>
+    <string name="channel_rating_heading_rating">"Értékelés"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Kompakt"</string>
     <string name="connection_view_complete">"Részletes"</string>
@@ -73,18 +73,20 @@
     <string name="keep_screen_on_title">"Képernyő bekapcsolva tartása"</string>
     <string name="language_system_default">"Rendszerbeállítás"</string>
     <string name="language_title">"Nyelv"</string>
-    <string name="location_msg">"Ez az alkalmazás a pontos helyzetét kaphatja meg a helymeghatározó szolgáltatásoktól, miközben használja az alkalmazást. A készülék helymeghatározó szolgáltatásait be kell kapcsolni az alkalmazás használatához. Ez megnövelheti az akkumulátorhasználatot."</string>
-    <string name="navigation_drawer_close">"Navigációs menü bezárása"</string>
+    <string name="location_msg">"Ez az alkalmazás megkaphatja a pontos tartózkodási helyet a helyszolgáltatásoktól, amikor használatban van. Csak akkor juthat hozzá a tartózkodási helyhez, ha a helyszolgáltatások be vannak kapcsolva az eszközön. Ez növelheti az akkumulátorhasználatot."</string>
+    <string name="location_turn_on">"Helyadatok bekapcsolása"</string>
     <string name="navigation_drawer_open">"Navigációs menü megnyitása"</string>
     <string name="no_data">"Nincs adat"</string>
     <string name="no_data_msg">"Kérjük, nézze meg a weboldalunk GYIK szekcióját."</string>
     <string name="permission_msg">"Android Marshmallow óta a helymeghatározási engedélyek szükségesek a Wi‑Fi vizsgálathoz. Arra kérik majd, hogy engedélyezze a helymeghatározást. Mivel ez az alkalmazás nem igényel internet-hozzáférést, biztos lehet benne, hogy az alkalmazás nem továbbítja a helyzetét!"</string>
+    <string name="reset_confirmation_title">"Visszaállítja az összes beállítást?"</string>
     <string name="reset_title">"Visszaállítás"</string>
     <string name="scan_speed_summary">"%s másodpercenként egy vizsgálat"</string>
     <string name="scan_speed_title">"Vizsgálati intervallum"</string>
     <string name="scanner_message">"Keresés &#8230;"</string>
     <string name="scanner_pause">"Szünet"</string>
     <string name="scanner_play">"Indítás"</string>
+    <string name="search_clear">"Lekérdezés törlése"</string>
     <string name="security_none">"Nincs"</string>
     <string name="sort_by_channel">"Csatorna"</string>
     <string name="sort_by_signal_strength">"Jelerősség"</string>
@@ -98,5 +100,6 @@
     <string name="wifi_off_on_exit_title">"Wi‑Fi kikapcsolása kilépéskor"</string>
     <string name="wifi_throttling_off">"A Wi‑Fi szkennelés korlátozása tiltva"</string>
     <string name="wifi_throttling_on">"A Wi‑Fi szkennelés korlátozása engedélyezve"</string>
+    <string name="wifi_turn_on">"Wi‑Fi bekapcsolása"</string>
 </resources>
 

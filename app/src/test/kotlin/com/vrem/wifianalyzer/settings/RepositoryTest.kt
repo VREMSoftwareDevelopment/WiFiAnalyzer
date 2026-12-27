@@ -18,28 +18,46 @@
 package com.vrem.wifianalyzer.settings
 
 import android.content.Context
-import android.content.SharedPreferences
-import android.content.SharedPreferences.Editor
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.content.res.Resources
 import android.os.Build
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vrem.wifianalyzer.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.atLeastOnce
-import org.mockito.kotlin.doNothing
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.spy
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 import org.robolectric.annotation.Config
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import kotlin.time.Duration.Companion.milliseconds
+
+private val DELAY_WRITE = 100.milliseconds
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
@@ -47,320 +65,388 @@ class RepositoryTest {
     private val keyIndex = R.string.app_full_name
     private val keyValue = "xyz"
     private val context: Context = mock()
-    private val sharedPreferences: SharedPreferences = mock()
-    private val onSharedPreferenceChangeListener: OnSharedPreferenceChangeListener = mock()
-    private val editor: Editor = mock()
-    private val resources: Resources = mock()
-    private val fixture = spy(Repository(context))
-
-    @Before
-    fun setUp() {
-        doReturn(sharedPreferences).whenever(fixture).defaultSharedPreferences(context)
-    }
+    private val coroutineScope = CoroutineScope(Dispatchers.Unconfined)
+    private val dataStoreFile = File(Files.createTempDirectory("repository").toFile(), "settings.preferences_pb")
+    private val dataStore = PreferenceDataStoreFactory.create(scope = coroutineScope) { dataStoreFile }
+    private val fixture = Repository(context, dataStore, coroutineScope)
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(resources)
         verifyNoMoreInteractions(context)
-        verifyNoMoreInteractions(sharedPreferences)
-        verifyNoMoreInteractions(onSharedPreferenceChangeListener)
-        verifyNoMoreInteractions(editor)
     }
 
     @Test
-    fun initializeDefaultValues() {
+    fun changesSkipsTheInitialEmission() {
         // Arrange
-        doNothing().whenever(fixture).defaultValues(context, R.xml.settings, false)
+        val actual = mutableListOf<Preferences>()
         // Act
-        fixture.initializeDefaultValues()
+        val job = collectChanges(actual)
         // Assert
-        verify(fixture).defaultValues(context, R.xml.settings, false)
+        assertThat(actual).isEmpty()
+        job.cancel()
+    }
+
+    @Test
+    fun changesEmitsWhenValueIsSaved() {
+        // Arrange
+        val value = "1111"
+        val actual = mutableListOf<Preferences>()
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        val job = collectChanges(actual)
+        // Act
+        fixture.save(keyIndex, value)
+        // Assert
+        assertThat(actual).hasSize(1)
+        assertThat(actual.single()[stringPreferencesKey(keyValue)]).isEqualTo(value)
+        verify(context).getString(keyIndex)
+        job.cancel()
+    }
+
+    @Test
+    fun changesSkipsSaveOfIgnoredKey() {
+        // Arrange
+        val actual = mutableListOf<Preferences>()
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        val job = coroutineScope.launch { fixture.changes(keyIndex).toList(actual) }
+        // Act
+        fixture.save(keyIndex, "1111")
+        // Assert
+        assertThat(actual).isEmpty()
+        verify(context, times(3)).getString(keyIndex)
+        job.cancel()
+    }
+
+    @Test
+    fun changesEmitsWhenOtherThanIgnoredKeyIsSaved() {
+        // Arrange
+        val value = "1111"
+        val ignoredKeyIndex = R.string.selected_menu_key
+        val actual = mutableListOf<Preferences>()
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        doReturn("abc").whenever(context).getString(ignoredKeyIndex)
+        val job = coroutineScope.launch { fixture.changes(ignoredKeyIndex).toList(actual) }
+        fixture.save(ignoredKeyIndex, "2222")
+        // Act
+        fixture.save(keyIndex, value)
+        // Assert
+        assertThat(actual).hasSize(1)
+        assertThat(actual.single()[stringPreferencesKey(keyValue)]).isEqualTo(value)
+        verify(context).getString(keyIndex)
+        verify(context, times(4)).getString(ignoredKeyIndex)
+        job.cancel()
     }
 
     @Test
     fun saveString() {
         // Arrange
         val value = "1111"
-        withSave(value)
+        doReturn(keyValue).whenever(context).getString(keyIndex)
         // Act
         fixture.save(keyIndex, value)
         // Assert
-        verifySave(value)
-        verifyPreferenceManager()
+        assertThat(fixture.string(keyIndex, "2222")).isEqualTo(value)
+        assertThat(persisted()[stringPreferencesKey(keyValue)]).isEqualTo(value)
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
     fun saveInteger() {
         // Arrange
         val value = 1111
-        withSave(value.toString())
+        doReturn(keyValue).whenever(context).getString(keyIndex)
         // Act
         fixture.save(keyIndex, value)
         // Assert
-        verifySave(value.toString())
-        verifyPreferenceManager()
+        assertThat(fixture.string(keyIndex, "2222")).isEqualTo(value.toString())
+        assertThat(persisted()[stringPreferencesKey(keyValue)]).isEqualTo(value.toString())
+        verify(context, times(2)).getString(keyIndex)
+    }
+
+    @Test
+    fun saveBoolean() {
+        // Arrange
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        // Act
+        fixture.save(keyIndex, true)
+        // Assert
+        assertThat(fixture.boolean(keyIndex, false)).isTrue
+        assertThat(persisted()[booleanPreferencesKey(keyValue)]).isTrue
+        verify(context, times(2)).getString(keyIndex)
+    }
+
+    @Test
+    fun saveStringSet() {
+        // Arrange
+        val values = setOf("123")
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        // Act
+        fixture.saveStringSet(keyIndex, values)
+        // Assert
+        assertThat(fixture.stringSet(keyIndex, setOf("567"))).isEqualTo(values)
+        assertThat(persisted()[stringSetPreferencesKey(keyValue)]).isEqualTo(values)
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
     fun remove() {
         // Arrange
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(editor).whenever(sharedPreferences).edit()
-        doReturn(editor).whenever(editor).remove(keyValue)
-        doNothing().whenever(editor).apply()
+        fixture.save(keyIndex, "1111")
         // Act
         fixture.remove(keyIndex)
         // Assert
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).edit()
-        verify(editor).remove(keyValue)
-        verify(editor).apply()
-        verifyPreferenceManager()
+        assertThat(fixture.string(keyIndex, "2222")).isEqualTo("2222")
+        assertThat(persisted()[stringPreferencesKey(keyValue)]).isNull()
+        verify(context, times(3)).getString(keyIndex)
+    }
+
+    @Test
+    fun clear() {
+        // Arrange
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        fixture.save(keyIndex, "1111")
+        // Act
+        fixture.clear()
+        // Assert
+        assertThat(fixture.string(keyIndex, "2222")).isEqualTo("2222")
+        assertThat(persisted().asMap()).isEmpty()
+        verify(context, times(2)).getString(keyIndex)
+    }
+
+    @Test
+    fun clearWaitsForTheWrite() {
+        // Arrange
+        val delayedWriteDataStore = DelayedWriteDataStore()
+        val fixture = Repository(context, delayedWriteDataStore, coroutineScope)
+        // Act
+        fixture.clear()
+        // Assert
+        assertThat(delayedWriteDataStore.written).isTrue
     }
 
     @Test
     fun string() {
         // Arrange
         val value = "1111"
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        fixture.save(keyIndex, value)
+        // Act
+        val actual = fixture.string(keyIndex, "2222")
+        // Assert
+        assertThat(actual).isEqualTo(value)
+        verify(context, times(2)).getString(keyIndex)
+    }
+
+    @Test
+    fun stringWithoutStoredValue() {
+        // Arrange
         val defaultValue = "2222"
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(value).whenever(sharedPreferences).getString(keyValue, defaultValue)
         // Act
         val actual = fixture.string(keyIndex, defaultValue)
         // Assert
-        assertThat(actual).isEqualTo(value)
+        assertThat(actual).isEqualTo(defaultValue)
+        assertThat(persisted()[stringPreferencesKey(keyValue)]).isNull()
         verify(context).getString(keyIndex)
-        verify(sharedPreferences).getString(keyValue, "" + defaultValue)
-        verifyPreferenceManager()
+    }
+
+    @Test
+    fun stringWithWrongTypeStoredValue() {
+        // Arrange
+        val defaultValue = "2222"
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        fixture.save(keyIndex, true)
+        // Act
+        val actual = fixture.string(keyIndex, defaultValue)
+        // Assert
+        assertThat(actual).isEqualTo(defaultValue)
+        assertThat(persisted()[stringPreferencesKey(keyValue)]).isEqualTo(defaultValue)
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
     fun stringAsInteger() {
         // Arrange
         val value = 1111
-        val defaultValue = 2222
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(value.toString()).whenever(sharedPreferences).getString(keyValue, defaultValue.toString())
+        fixture.save(keyIndex, value.toString())
         // Act
-        val actual = fixture.stringAsInteger(keyIndex, defaultValue)
+        val actual = fixture.stringAsInteger(keyIndex, 2222)
         // Assert
         assertThat(actual).isEqualTo(value)
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).getString(keyValue, defaultValue.toString())
-        verifyPreferenceManager()
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
-    fun stringAsIntegerThrowsException() {
+    fun stringAsIntegerWithNonNumericStoredValue() {
         // Arrange
-        val defaultValue = 2222
-        val defaultValueAsString = defaultValue.toString()
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doThrow(RuntimeException()).whenever(sharedPreferences).getString(keyValue, defaultValueAsString)
-        withSave(defaultValueAsString)
+        fixture.save(keyIndex, "dark")
         // Act
-        val actual = fixture.stringAsInteger(keyIndex, defaultValue)
+        val actual = fixture.stringAsInteger(keyIndex, 2222)
         // Assert
-        assertThat(actual).isEqualTo(defaultValue)
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).getString(keyValue, defaultValueAsString)
-        verifySave(defaultValueAsString)
-        verifyPreferenceManager()
-    }
-
-    @Test
-    fun integer() {
-        // Arrange
-        val value = 1111
-        val defaultValue = 2222
-        doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(value).whenever(sharedPreferences).getInt(keyValue, defaultValue)
-        // Act
-        val actual = fixture.integer(keyIndex, defaultValue)
-        // Assert
-        assertThat(actual).isEqualTo(value)
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).getInt(keyValue, defaultValue)
-        verifyPreferenceManager()
-    }
-
-    @Test
-    fun integerThrowsException() {
-        // Arrange
-        val defaultValue = 2222
-        doReturn(keyValue).whenever(context).getString(keyIndex)
-        doThrow(RuntimeException()).whenever(sharedPreferences).getInt(keyValue, defaultValue)
-        withSave(defaultValue.toString())
-        // Act
-        val actual = fixture.integer(keyIndex, defaultValue)
-        // Assert
-        assertThat(actual).isEqualTo(defaultValue)
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).getInt(keyValue, defaultValue)
-        verifySave(defaultValue.toString())
-        verifyPreferenceManager()
-    }
-
-    @Test
-    fun resourceBoolean() {
-        // Arrange
-        val keyIndex = R.bool.wifi_off_on_exit_default
-        doReturn(resources).whenever(context).resources
-        doReturn(true).whenever(resources).getBoolean(keyIndex)
-        // Act
-        val actual = fixture.resourceBoolean(keyIndex)
-        // Assert
-        assertThat(actual).isTrue
-        verify(context).resources
-        verify(resources).getBoolean(keyIndex)
+        assertThat(actual).isEqualTo(2222)
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
     fun boolean() {
         // Arrange
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(true).whenever(sharedPreferences).getBoolean(keyValue, false)
+        fixture.save(keyIndex, true)
         // Act
         val actual = fixture.boolean(keyIndex, false)
         // Assert
         assertThat(actual).isTrue
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).getBoolean(keyValue, false)
-        verifyPreferenceManager()
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
-    fun booleanThrowsException() {
+    fun booleanWithoutStoredValue() {
         // Arrange
-        val defaultValue = true
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doThrow(RuntimeException()).whenever(sharedPreferences).getBoolean(keyValue, defaultValue)
-        withSave()
         // Act
-        val actual = fixture.boolean(keyIndex, defaultValue)
+        val actual = fixture.boolean(keyIndex, true)
         // Assert
         assertThat(actual).isTrue
+        assertThat(persisted()[booleanPreferencesKey(keyValue)]).isNull()
         verify(context).getString(keyIndex)
-        verify(sharedPreferences).getBoolean(keyValue, defaultValue)
-        verifySave()
-        verifyPreferenceManager()
     }
 
     @Test
-    fun registerOnSharedPreferenceChangeListener() {
+    fun booleanWithWrongTypeStoredValue() {
         // Arrange
-        doNothing()
-            .whenever(sharedPreferences)
-            .registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        fixture.save(keyIndex, "1111")
         // Act
-        fixture.registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
+        val actual = fixture.boolean(keyIndex, true)
         // Assert
-        verify(sharedPreferences).registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener)
-        verifyPreferenceManager()
+        assertThat(actual).isTrue
+        assertThat(persisted()[booleanPreferencesKey(keyValue)]).isTrue
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
     fun stringSet() {
         // Arrange
         val expected = setOf("123")
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        fixture.saveStringSet(keyIndex, expected)
+        // Act
+        val actual = fixture.stringSet(keyIndex, setOf("567"))
+        // Assert
+        assertThat(actual).isEqualTo(expected)
+        verify(context, times(2)).getString(keyIndex)
+    }
+
+    @Test
+    fun stringSetWithoutStoredValue() {
+        // Arrange
         val defaultValues = setOf("567")
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(expected).whenever(sharedPreferences).getStringSet(keyValue, defaultValues)
         // Act
         val actual = fixture.stringSet(keyIndex, defaultValues)
         // Assert
-        assertThat(actual).isEqualTo(expected)
+        assertThat(actual).isEqualTo(defaultValues)
+        assertThat(persisted()[stringSetPreferencesKey(keyValue)]).isNull()
         verify(context).getString(keyIndex)
-        verify(sharedPreferences).getStringSet(keyValue, defaultValues)
-        verifyPreferenceManager()
     }
 
     @Test
-    fun stringSetThrowsException() {
+    fun stringSetWithWrongTypeStoredValue() {
         // Arrange
-        val expected = setOf("567")
-        doThrow(RuntimeException()).whenever(sharedPreferences).getStringSet(keyValue, expected)
-        withSave(expected)
+        val defaultValues = setOf("567")
+        doReturn(keyValue).whenever(context).getString(keyIndex)
+        fixture.save(keyIndex, "1111")
         // Act
-        val actual = fixture.stringSet(keyIndex, expected)
+        val actual = fixture.stringSet(keyIndex, defaultValues)
         // Assert
-        assertThat(actual).isEqualTo(expected)
-        verify(sharedPreferences).getStringSet(keyValue, expected)
-        verifySave(expected)
-        verifyPreferenceManager()
+        assertThat(actual).isEqualTo(defaultValues)
+        assertThat(persisted()[stringSetPreferencesKey(keyValue)]).isEqualTo(defaultValues)
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
-    fun saveStringSet() {
+    fun readsDefaultsWhenDataStoreIsUnreadable() {
         // Arrange
-        val keyIndex = R.string.app_full_name
-        val values = setOf("123")
-        withSave(values)
+        val unreadableDataStore = ReadFailureDataStore(IOException("unreadable"))
+        doReturn(keyValue).whenever(context).getString(keyIndex)
         // Act
-        fixture.saveStringSet(keyIndex, values)
+        val fixture = Repository(context, unreadableDataStore, coroutineScope)
         // Assert
-        verifySave(values)
-        verifyPreferenceManager()
+        assertThat(fixture.string(keyIndex, "2222")).isEqualTo("2222")
+        assertThat(fixture.boolean(keyIndex, true)).isTrue
+        verify(context, times(2)).getString(keyIndex)
     }
 
     @Test
-    fun stringWhenGetStringReturnsNull() {
+    fun changesEmitsNothingWhenDataStoreIsUnreadable() {
         // Arrange
-        val keyValue = "123"
-        val defaultValue = "default value"
-        doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(null).whenever(sharedPreferences).getString(keyValue, defaultValue)
+        val actual = mutableListOf<Preferences>()
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val fixture = Repository(context, ReadFailureDataStore(IOException("unreadable")), scope)
         // Act
-        val actual = fixture.string(keyIndex, defaultValue)
+        scope.launch { fixture.changes().toList(actual) }
         // Assert
-        assertThat(actual).isEqualTo(defaultValue)
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).getString(keyValue, defaultValue)
+        assertThat(actual).isEmpty()
+        assertThat(scope.isActive).isTrue
     }
 
-    private fun verifySave(values: Set<String>) {
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).edit()
-        verify(editor).putStringSet(keyValue, values)
-        verify(editor).apply()
+    @Test
+    fun constructionFailsWhenDataStoreThrowsNonIOException() {
+        // Arrange
+        val unreadableDataStore = ReadFailureDataStore(IllegalStateException("unexpected"))
+        // Act & Assert
+        assertThatThrownBy { Repository(context, unreadableDataStore, coroutineScope) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessage("unexpected")
     }
 
-    private fun verifySave(value: String) {
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).edit()
-        verify(editor).putString(keyValue, value)
-        verify(editor).apply()
-    }
-
-    private fun verifySave() {
-        verify(context).getString(keyIndex)
-        verify(sharedPreferences).edit()
-        verify(editor).putBoolean(keyValue, true)
-        verify(editor).apply()
-    }
-
-    private fun withSave(value: String) {
+    @Test
+    fun saveKeepsValueInMemoryWhenDataStoreWriteFails() {
+        // Arrange
+        val value = "1111"
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val fixture = Repository(context, WriteFailureDataStore(IOException("unwritable")), scope)
         doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(editor).whenever(sharedPreferences).edit()
-        doReturn(editor).whenever(editor).putString(keyValue, value)
-        doNothing().whenever(editor).apply()
+        // Act
+        fixture.save(keyIndex, value)
+        // Assert
+        assertThat(fixture.string(keyIndex, "2222")).isEqualTo(value)
+        assertThat(scope.isActive).isTrue
+        verify(context, times(2)).getString(keyIndex)
     }
 
-    private fun withSave() {
-        doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(editor).whenever(sharedPreferences).edit()
-        doReturn(editor).whenever(editor).putBoolean(keyValue, true)
-        doNothing().whenever(editor).apply()
-    }
+    private fun collectChanges(changes: MutableList<Preferences>): Job =
+        coroutineScope.launch { fixture.changes().toList(changes) }
 
-    private fun withSave(value: Set<String>) {
-        doReturn(keyValue).whenever(context).getString(keyIndex)
-        doReturn(editor).whenever(sharedPreferences).edit()
-        doReturn(editor).whenever(editor).putStringSet(keyValue, value)
-        doNothing().whenever(editor).apply()
-    }
+    private fun persisted(): Preferences = runBlocking { dataStore.data.first() }
+}
 
-    private fun verifyPreferenceManager() {
-        verify(fixture, atLeastOnce()).defaultSharedPreferences(context)
+private class ReadFailureDataStore(
+    private val failure: Throwable,
+) : DataStore<Preferences> {
+    override val data: Flow<Preferences> = flow { throw failure }
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences = emptyPreferences()
+}
+
+private class WriteFailureDataStore(
+    private val failure: IOException,
+) : DataStore<Preferences> {
+    override val data: Flow<Preferences> = flowOf(emptyPreferences())
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences = throw failure
+}
+
+private class DelayedWriteDataStore : DataStore<Preferences> {
+    var written = false
+
+    override val data: Flow<Preferences> = flowOf(emptyPreferences())
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+        delay(DELAY_WRITE)
+        written = true
+        return emptyPreferences()
     }
 }

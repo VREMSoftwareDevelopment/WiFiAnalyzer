@@ -19,26 +19,14 @@ package com.vrem.wifianalyzer
 
 import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.settings.ThemeStyle
-import com.vrem.wifianalyzer.wifi.accesspoint.ConnectionViewType
 
 class MainReload(
     settings: Settings,
 ) {
     var themeStyle: ThemeStyle
         private set
-    var connectionViewType: ConnectionViewType
-        private set
 
-    fun shouldReload(settings: Settings): Boolean = themeChanged(settings) || connectionViewTypeChanged(settings)
-
-    private fun connectionViewTypeChanged(settings: Settings): Boolean {
-        val currentConnectionViewType = settings.connectionViewType()
-        val connectionViewTypeChanged = connectionViewType != currentConnectionViewType
-        if (connectionViewTypeChanged) {
-            connectionViewType = currentConnectionViewType
-        }
-        return connectionViewTypeChanged
-    }
+    fun shouldReload(settings: Settings): Boolean = themeChanged(settings)
 
     private fun themeChanged(settings: Settings): Boolean {
         val settingThemeStyle = settings.themeStyle()
@@ -51,6 +39,5 @@ class MainReload(
 
     init {
         themeStyle = settings.themeStyle()
-        connectionViewType = settings.connectionViewType()
     }
 }

@@ -18,8 +18,10 @@
 package com.vrem.wifianalyzer.wifi.graphutils
 
 import android.os.Build
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,8 +32,8 @@ import org.robolectric.annotation.Config
 class LineLayerFactoryTest {
     private val rangeProvider: CartesianLayerRangeProvider =
         CartesianLayerRangeProvider.fixed(
-            minY = MIN_Y.toDouble(),
-            maxY = MAX_Y_DEFAULT.toDouble(),
+            minY = -100.0,
+            maxY = -20.0,
         )
 
     private val fixture = LineLayerFactory()
@@ -39,14 +41,14 @@ class LineLayerFactoryTest {
     @Test
     fun linesMapsSeriesDataToLineProperties() {
         // Arrange
-        val seriesData = withSeriesData()
-        val expectedThickness = listOf(THICKNESS_CONNECTED_DP, THICKNESS_REGULAR_DP, THICKNESS_CONNECTED_DP)
-        val expectedColors = listOf(0xFF0000, 0x00FF00, 0x0000FF)
+        val seriesData = withMixedSeriesStyles()
+        val expectedThickness = listOf(4.dp, 2.dp, 4.dp)
+        val expectedColors = listOf(Color(0xFFFF0000), Color(0xFF00FF00), Color(0xFF0000FF))
         // Act
         val actual = fixture.lines(seriesData)
         // Assert
         assertThat(actual).hasSize(3)
-        assertThat(actual.map { it.stroke.thicknessDp }).containsExactlyElementsOf(expectedThickness)
+        assertThat(actual.map { it.stroke.thickness }).containsExactlyElementsOf(expectedThickness)
         assertThat(actual.map { it.fillColor }).containsExactlyElementsOf(expectedColors)
     }
 
@@ -61,14 +63,14 @@ class LineLayerFactoryTest {
     @Test
     fun createReturnsLayer() {
         // Arrange
-        val seriesData = listOf(seriesData(), seriesData(), seriesData())
+        val seriesData = listOf(withSeriesData(), withSeriesData(), withSeriesData())
         // Act
         val actual = fixture.create(seriesData, rangeProvider)
         // Assert
         assertThat(actual).isNotNull
     }
 
-    private fun seriesData(
+    private fun withSeriesData(
         primary: Int = 0xFF0000,
         background: Int = 0x00FF00,
         connected: Boolean = false,
@@ -81,10 +83,10 @@ class LineLayerFactoryTest {
             drawBackground = drawBackground,
         )
 
-    private fun withSeriesData(): List<SeriesData> =
+    private fun withMixedSeriesStyles(): List<SeriesData> =
         listOf(
-            seriesData(primary = 0xFF0000, connected = true),
-            seriesData(primary = 0x00FF00, connected = false),
-            seriesData(primary = 0x0000FF, connected = true, drawBackground = true),
+            withSeriesData(primary = 0xFFFF0000.toInt(), connected = true),
+            withSeriesData(primary = 0xFF00FF00.toInt(), connected = false),
+            withSeriesData(primary = 0xFF0000FF.toInt(), connected = true, drawBackground = true),
         )
 }

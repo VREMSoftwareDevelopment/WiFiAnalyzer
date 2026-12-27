@@ -17,17 +17,19 @@
  */
 package com.vrem.wifianalyzer.wifi.graphutils
 
-import android.graphics.Color
 import android.os.Build
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.patrykandpatrick.vico.views.cartesian.marker.CartesianMarker
-import com.patrykandpatrick.vico.views.cartesian.marker.DefaultCartesianMarker
-import com.patrykandpatrick.vico.views.cartesian.marker.Interaction
-import com.patrykandpatrick.vico.views.common.Fill
-import com.patrykandpatrick.vico.views.common.Point
-import com.patrykandpatrick.vico.views.common.component.ShapeComponent
-import com.patrykandpatrick.vico.views.common.component.TextComponent
-import com.patrykandpatrick.vico.views.common.shape.CorneredShape
+import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.marker.Interaction
+import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.Point
+import com.patrykandpatrick.vico.compose.common.component.ShapeComponent
+import com.patrykandpatrick.vico.compose.common.component.TextComponent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,11 +46,21 @@ class CreateMarkerTest {
         // Arrange
         val expected =
             DefaultCartesianMarker(
-                label = TextComponent(color = Color.TRANSPARENT, textSizeSp = 0f),
-                indicator = { color -> ShapeComponent(fill = Fill(color), shape = CorneredShape.Pill) },
+                label = TextComponent(TextStyle(color = Color.Transparent, fontSize = 0.sp)),
+                indicator = markerIndicator,
             )
         // Act
         val actual = createMarker()
+        // Assert
+        assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
+    }
+
+    @Test
+    fun markerIndicatorBuildsCircleFilledWithColor() {
+        // Arrange
+        val expected = ShapeComponent(fill = Fill(Color.Red), shape = CircleShape)
+        // Act
+        val actual = markerIndicator(Color.Red)
         // Assert
         assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }

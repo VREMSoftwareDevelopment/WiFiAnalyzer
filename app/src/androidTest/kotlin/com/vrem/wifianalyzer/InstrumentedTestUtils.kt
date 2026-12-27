@@ -20,47 +20,33 @@ package com.vrem.wifianalyzer
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
-import androidx.appcompat.widget.Toolbar
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.GeneralClickAction
 import androidx.test.espresso.action.Press
 import androidx.test.espresso.action.Tap
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.DrawerActions
-import androidx.test.espresso.contrib.RecyclerViewActions
-import androidx.test.espresso.matcher.BoundedMatcher
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
-import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
-import org.hamcrest.Description
-import org.hamcrest.Matcher
-import org.hamcrest.Matchers.allOf
+import com.vrem.wifianalyzer.wifi.graphutils.MIN_Y
 
 private const val PAUSE_1_SECOND = 1000L
 private const val PAUSE_20_SECONDS = 20000L
-
-/**
- * Returns a matcher that matches a Toolbar with the given title.
- * @param expectedTitle The expected toolbar title.
- * @return Matcher for Toolbar with the specified title.
- */
-internal fun withToolbarTitle(expectedTitle: CharSequence): Matcher<View> =
-    object : BoundedMatcher<View, Toolbar>(Toolbar::class.java) {
-        override fun describeTo(description: Description) {
-            description.appendText("with toolbar title: $expectedTitle")
-        }
-
-        override fun matchesSafely(toolbar: Toolbar): Boolean = toolbar.title == expectedTitle
-    }
+private const val PLOT_TOP_PERCENT = 0.015f
+private const val PLOT_HEIGHT_PERCENT = 0.92f
 
 /**
  * Custom Espresso ViewAction to wait for a given duration.
@@ -82,30 +68,40 @@ fun waitFor(delay: Long): ViewAction =
 /**
  * Pauses the test execution for a short duration (1 second) using Espresso ViewAction.
  */
-internal fun pauseShort() {
+fun pauseShort() {
     onView(isRoot()).perform(waitFor(PAUSE_1_SECOND))
 }
 
 /**
  * Pauses the test execution for a long duration (20 seconds) using Espresso ViewAction.
  */
-internal fun pauseLong() {
+fun pauseLong() {
     onView(isRoot()).perform(waitFor(PAUSE_20_SECONDS))
 }
 
+const val CURRENT_CONNECTION = "Current connection"
+const val PAUSE = "Pause"
+const val PLAY = "Play"
+const val FILTER = "Filter"
+const val RESET = "Reset"
+const val APPLY = "Apply"
+const val UNMATCHED_SSID = "zzzqqq"
+
+val inDrawer = hasAnyAncestor(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Navigation menu"))
+
 /**
- * Verifies that the current connection view is displayed.
+ * Verifies that the current connection header is displayed.
  */
-internal fun verifyCurrentConnectionDisplayed() {
-    onView(withId(R.id.connection)).check(matches(isDisplayed()))
+fun ComposeTestRule.verifyCurrentConnectionDisplayed() {
+    onNodeWithText(CURRENT_CONNECTION).assertIsDisplayed()
 }
 
 /**
- * Navigates to a bottom navigation item by its ID and pauses briefly.
- * @param navId The resource ID of the navigation item.
+ * Navigates to a bottom navigation item by its label and pauses briefly.
+ * @param title The label of the navigation item.
  */
-internal fun navigateToBottomNav(navId: Int) {
-    onView(allOf(withId(navId), isDisplayed())).perform(click())
+fun ComposeTestRule.navigateToBottomNav(title: String) {
+    onNode(hasText(title) and !isHeading() and !inDrawer).performClick()
     pauseShort()
 }
 
@@ -113,27 +109,28 @@ internal fun navigateToBottomNav(navId: Int) {
  * Verifies that the toolbar displays the expected title.
  * @param expectedTitle The expected toolbar title.
  */
-internal fun verifyToolbarTitle(expectedTitle: String) {
-    onView(isAssignableFrom(Toolbar::class.java)).check(matches(withToolbarTitle(expectedTitle)))
+fun ComposeTestRule.verifyToolbarTitle(expectedTitle: String) {
+    onNode(hasText(expectedTitle) and isHeading()).assertIsDisplayed()
 }
 
 /**
- * Dismisses a popup dialog with an "OK" button and verifies it is no longer displayed.
+ * Dismisses a Compose dialog with an "OK" button and verifies it is no longer displayed.
  */
-internal fun dismissPopup() {
-    onView(withText("OK")).check(matches(isDisplayed()))
-    onView(withText("OK")).perform(click())
-    pauseShort()
-    onView(withText("OK")).check(doesNotExist())
+fun ComposeTestRule.dismissPopup() {
+    onNodeWithText("OK").assertIsDisplayed().performClick()
+    waitForIdle()
+    onNodeWithText("OK").assertDoesNotExist()
 }
 
 /**
- * Returns a ViewAction that clicks at a specific percentage position within a view.
+ * Returns a ViewAction that clicks at a specific percentage position within window bounds.
+ * @param bounds The bounds, in window coordinates, the percentages apply to.
  * @param xPercent The X position as a percentage (0.0 to 1.0).
  * @param yPercent The Y position as a percentage (0.0 to 1.0).
  * @return ViewAction that performs the click.
  */
-internal fun clickAtPosition(
+private fun clickAtPosition(
+    bounds: Rect,
     xPercent: Float,
     yPercent: Float,
 ): ViewAction =
@@ -142,8 +139,8 @@ internal fun clickAtPosition(
         { view ->
             val screenPos = IntArray(2)
             view.getLocationOnScreen(screenPos)
-            val x = screenPos[0] + view.width * xPercent
-            val y = screenPos[1] + view.height * yPercent
+            val x = screenPos[0] + bounds.left + bounds.width * xPercent
+            val y = screenPos[1] + bounds.top + bounds.height * yPercent
             floatArrayOf(x, y)
         },
         Press.FINGER,
@@ -152,46 +149,76 @@ internal fun clickAtPosition(
     )
 
 /**
- * Selects a navigation drawer menu item by its resource ID and verifies the toolbar title.
- * @param menuItemId The resource ID of the menu item in the drawer.
- * @param expectedTitle The expected toolbar title after selection.
+ * Verifies that the graph is displayed.
  */
-internal fun selectMenuItem(
-    menuItemId: Int,
-    expectedTitle: String,
-) {
-    onView(withId(R.id.drawer_layout)).perform(DrawerActions.open())
-    onView(allOf(withId(menuItemId), isDisplayed())).check(matches(isDisplayed())).perform(click())
-    onView(isAssignableFrom(Toolbar::class.java)).check(matches(withToolbarTitle(expectedTitle)))
+fun ComposeTestRule.verifyGraphDisplayed() {
+    graphNode().assertIsDisplayed()
 }
 
 /**
- * Scrolls to a specific item in a RecyclerView and verifies it is displayed.
- * @param text The text of the item to scroll to.
- * @param recyclerViewId The resource ID of the RecyclerView (default is preference recycler view).
+ * Finds the graph's pull-to-refresh container, the outermost scrollable node outside the drawer.
+ * @return The graph node.
  */
-internal fun scrollToAndVerify(
-    text: String,
-    recyclerViewId: Int = androidx.preference.R.id.recycler_view,
-) {
-    onView(withId(recyclerViewId))
-        .perform(RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText(text))))
-    onView(withText(text)).check(matches(isDisplayed()))
+private fun ComposeTestRule.graphNode() = onAllNodes(hasScrollAction() and !inDrawer).onFirst()
+
+/**
+ * Returns the height of the connected access point's series line within the graph node.
+ * @return The Y position as a percentage (0.0 to 1.0).
+ */
+private fun seriesLineHeightPercent(): Float {
+    val mainContext = MainContext.INSTANCE
+    val maximumY = mainContext.settings.graphMaximumY()
+    val level =
+        mainContext.scannerService
+            .wiFiData()
+            .value
+            .connection()
+            .wiFiSignal.level
+            .coerceAtMost(maximumY)
+    return PLOT_TOP_PERCENT + PLOT_HEIGHT_PERCENT * (maximumY - level) / (maximumY - MIN_Y)
 }
 
 /**
- * Resets the app settings to default using the Settings screen.
+ * Presses the connected access point's series line, with a real press because only that opens the marker.
+ * @param xPercent The X position as a percentage (0.0 to 1.0).
  */
-internal fun resetSettings() {
-    selectMenuItem(R.id.nav_drawer_settings, "Settings")
-    scrollToAndVerify("Reset")
-    onView(withText("Reset")).perform(click())
-    pressBack()
+fun ComposeTestRule.clickGraphAt(xPercent: Float) {
+    val bounds = graphNode().fetchSemanticsNode().boundsInWindow
+    onView(isRoot()).perform(clickAtPosition(bounds, xPercent, seriesLineHeightPercent()))
+}
+
+/**
+ * Presses the bottom edge of the graph's plot.
+ * @param xPercent The X position as a percentage (0.0 to 1.0).
+ */
+fun ComposeTestRule.clickGraphBottomEdgeAt(xPercent: Float) {
+    val bounds = graphNode().fetchSemanticsNode().boundsInWindow
+    onView(isRoot()).perform(clickAtPosition(bounds, xPercent, PLOT_TOP_PERCENT + PLOT_HEIGHT_PERCENT))
+}
+
+/**
+ * Opens the navigation drawer, selects an item by its title and verifies the toolbar title.
+ * @param title The title of the menu item, also the expected toolbar title.
+ */
+fun ComposeTestRule.selectMenuItem(title: String) {
+    onNodeWithContentDescription("Open navigation drawer").performClick()
+    waitForIdle()
+    onNode(hasText(title) and inDrawer).performClick()
+    waitForIdle()
+    verifyToolbarTitle(title)
+}
+
+/**
+ * Scrolls to a node with the given text and verifies it is displayed.
+ * @param text The text of the node to scroll to.
+ */
+fun ComposeTestRule.scrollToAndVerify(text: String) {
+    onNodeWithText(text).performScrollTo().assertIsDisplayed()
 }
 
 /**
  * Navigates to the Access Points (home) screen.
  */
-internal fun returnToHome() {
-    navigateToBottomNav(R.id.nav_bottom_access_points)
+fun ComposeTestRule.returnToHome() {
+    navigateToBottomNav("Access Points")
 }

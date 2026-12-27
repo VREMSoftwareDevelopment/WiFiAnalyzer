@@ -36,7 +36,7 @@
     <string name="action_settings">"Paramètres"</string>
     <string name="action_time_graph">"Historique"</string>
     <string name="action_vendors">"Fabricants"</string>
-    <string name="ap_view_compact">"Simplifié"</string>
+    <string name="ap_view_compact">"Compact"</string>
     <string name="ap_view_complete">"Détaillé"</string>
     <string name="ap_view_title">"Vue du point d'accés"</string>
     <string name="app_copyright">"Tous droits réservés \u00A9 2015 \u002D "</string>
@@ -44,8 +44,8 @@
     <string name="channel_rating_best_alternative">"%1$s, essayez une autre fréquence %2$s"</string>
     <string name="channel_rating_best_none">"Aucun"</string>
     <string name="channel_rating_heading_count">"Nombre de points d'accès"</string>
-    <string name="channel_rating_heading_number">"Numéro de canal"</string>
-    <string name="channel_rating_heading_rating">"Qualité du canal"</string>
+    <string name="channel_rating_heading_number">"Canal"</string>
+    <string name="channel_rating_heading_rating">"Qualité"</string>
     <string name="channel_short_name">"CH"</string>
     <string name="connection_view_compact">"Compact"</string>
     <string name="connection_view_complete">"Détaillé"</string>
@@ -74,17 +74,19 @@
     <string name="language_system_default">"Paramètre système par défaut"</string>
     <string name="language_title">"Langue"</string>
     <string name="location_msg">"Cette application peut accéder à votre position précise via les services de localisation lorsque vous l'utilisez. Pour cela, vous devez activer les services de localisation sur votre appareil au préalable. Cela risque de solliciter davantage la batterie."</string>
-    <string name="navigation_drawer_close">"Masquer le volet de navigation"</string>
+    <string name="location_turn_on">"Activer la localisation"</string>
     <string name="navigation_drawer_open">"Afficher le volet de navigation"</string>
     <string name="no_data">"Aucune donnée"</string>
     <string name="no_data_msg">"Veuillez visiter la section FAQ de notre site Web."</string>
     <string name="permission_msg">"À partir de Android Marshmallow, les autorisations de localisation sont requises pour effectuer un scan Wi-Fi. Vous serez donc invités à activer les services de localisation. Cette application ne nécessitant pas d'accès Internet, vous pouvez être sûr qu'elle ne transmet pas votre position !"</string>
+    <string name="reset_confirmation_title">"Réinitialiser tous les paramètres ?"</string>
     <string name="reset_title">"Réinitialiser"</string>
     <string name="scan_speed_summary">"%s secondes entre chaque analyse"</string>
     <string name="scan_speed_title">"Fréquence d'analyse"</string>
     <string name="scanner_message">"Analyse en cours &#8230;"</string>
     <string name="scanner_pause">"Mettre en pause"</string>
     <string name="scanner_play">"Lire"</string>
+    <string name="search_clear">"Effacer la requête"</string>
     <string name="security_none">"Aucun"</string>
     <string name="sort_by_channel">"Canal"</string>
     <string name="sort_by_signal_strength">"Force du signal"</string>
@@ -98,4 +100,5 @@
     <string name="wifi_off_on_exit_title">"Arrêter le Wi-Fi en quittant"</string>
     <string name="wifi_throttling_off">"La limitation de l'analyse Wi-Fi est désactivée"</string>
     <string name="wifi_throttling_on">"La limitation de l'analyse Wi-Fi est activée"</string>
+    <string name="wifi_turn_on">"Activer le Wi-Fi"</string>
 </resources>

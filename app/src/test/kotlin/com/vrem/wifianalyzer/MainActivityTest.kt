@@ -17,34 +17,63 @@
  */
 package com.vrem.wifianalyzer
 
-import android.content.SharedPreferences
+import android.Manifest
+import android.content.Context
+import android.graphics.Color
+import android.location.LocationManager
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Looper
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
+import android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
+import android.provider.Settings.Panel
+import android.view.WindowManager
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.android.material.navigation.NavigationView
-import com.vrem.util.EMPTY
 import com.vrem.wifianalyzer.navigation.NavigationMenu
-import com.vrem.wifianalyzer.navigation.NavigationMenuController
-import com.vrem.wifianalyzer.navigation.options.OptionMenu
-import com.vrem.wifianalyzer.wifi.accesspoint.ConnectionView
+import com.vrem.wifianalyzer.navigation.OptionAction
+import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.filter.Filter
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.Robolectric
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
+private const val BAND_6_GHZ = "6\nGHz"
+private const val CHANNEL_RATING = "Channel Rating"
+private const val MESSAGE = "Message"
+private const val OK = "OK"
+private const val OPEN_NAVIGATION_DRAWER = "Open navigation drawer"
+private const val SCANNING = "Scanning …"
+private const val VENDORS = "Vendors"
+
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class MainActivityTest {
+    @get:Rule
+    val composeTestRule = createEmptyComposeRule()
+
     private val controller =
         Robolectric
             .buildActivity(MainActivity::class.java)
@@ -54,34 +83,238 @@ class MainActivityTest {
 
     @After
     fun tearDown() {
+        controller.destroy()
         MainContextHelper.INSTANCE.restore()
     }
 
     @Test
     fun mainActivity() {
-        assertThat(MainContext.INSTANCE.scannerService.running()).isFalse
-    }
-
-    @Test
-    fun wiFiStatusVisibilityAppliesToConnectionAndWarningContainer() {
         // Act
-        fixture.wiFiStatusVisibility(View.GONE)
+        val actual = MainContext.INSTANCE.scannerService.running()
         // Assert
-        assertThat(fixture.findViewById<View>(R.id.main_connection).visibility).isEqualTo(View.GONE)
-        assertThat(fixture.findViewById<View>(R.id.main_warning_container).visibility).isEqualTo(View.GONE)
+        assertThat(actual.value).isFalse
     }
 
     @Test
-    fun collectionWillUpdateConnectionView() {
+    @Config(sdk = [Build.VERSION_CODES.UPSIDE_DOWN_CAKE])
+    @Suppress("DEPRECATION")
+    fun systemBarsEdgeToEdgeBelowApi35() {
+        // Act
+        val actual = fixture.window
+        // Assert
+        assertThat(actual.statusBarColor).isEqualTo(Color.TRANSPARENT)
+        assertThat(actual.navigationBarColor).isEqualTo(Color.argb(0x80, 0x1B, 0x1B, 0x1B))
+    }
+
+    @Test
+    fun wiFiStatusShowsWarning() {
+        // Act
+        controller.visible()
+        // Assert
+        composeTestRule.onNodeWithText(SCANNING).assertIsDisplayed()
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun wiFiStatusHidesWarningInFirstFrame() {
         // Arrange
-        val scannerService = MainContext.INSTANCE.scannerService
-        val connectionView: ConnectionView = mock()
-        fixture.connectionView = connectionView
+        val wifiManager = fixture.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        wifiManager.isWifiEnabled = true
+        val locationManager = fixture.applicationContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        Shadows.shadowOf(locationManager).setLocationEnabled(true)
+        Shadows.shadowOf(fixture.application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        composeTestRule.mainClock.autoAdvance = false
         // Act
-        controller.stop().start()
-        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        controller.visible()
         // Assert
-        verify(connectionView).update(scannerService.wiFiData().value)
+        composeTestRule.onNodeWithText(SCANNING).assertDoesNotExist()
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun wiFiStatusShowsNoDataAfterEmptyWiFiDataPublished() {
+        // Arrange
+        val wifiManager = fixture.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        wifiManager.isWifiEnabled = true
+        val locationManager = fixture.applicationContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        Shadows.shadowOf(locationManager).setLocationEnabled(true)
+        Shadows.shadowOf(fixture.application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        // Act
+        controller.visible()
+        // Assert
+        composeTestRule.onNodeWithText("No Data").assertIsDisplayed()
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun wiFiWarningEnablesWiFi() {
+        // Arrange
+        val wifiManager = fixture.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        wifiManager.isWifiEnabled = false
+        controller.visible()
+        // Act
+        composeTestRule.onNodeWithText("Turn on Wi-Fi").performClick()
+        // Assert
+        assertThat(Shadows.shadowOf(fixture).nextStartedActivity.action).isEqualTo(Panel.ACTION_WIFI)
+    }
+
+    @Test
+    fun locationWarningOpensLocationSettings() {
+        // Arrange
+        val locationManager = fixture.applicationContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        Shadows.shadowOf(locationManager).setLocationEnabled(false)
+        Shadows.shadowOf(fixture.application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        controller.visible()
+        // Act
+        composeTestRule.onNodeWithText("Turn on location").performClick()
+        // Assert
+        assertThat(Shadows.shadowOf(fixture).nextStartedActivity.action).isEqualTo(ACTION_LOCATION_SOURCE_SETTINGS)
+    }
+
+    @Test
+    fun wiFiStatusFollowsCurrentNavigationMenu() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        fixture.onNavigationMenuSelected(NavigationMenu.CHANNEL_AVAILABLE)
+        // Assert
+        composeTestRule.onNodeWithText(SCANNING).assertDoesNotExist()
+    }
+
+    @Test
+    fun screenFollowsCurrentNavigationMenu() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        fixture.onNavigationMenuSelected(NavigationMenu.VENDORS)
+        // Assert
+        composeTestRule.onNodeWithText("00:0C:41 CISCO").assertIsDisplayed()
+    }
+
+    @Test
+    fun bottomNavigationFollowsCurrentNavigationMenu() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        fixture.onNavigationMenuSelected(NavigationMenu.VENDORS)
+        // Assert
+        composeTestRule.onNode(bottomNavigationLabel(CHANNEL_RATING)).assertDoesNotExist()
+    }
+
+    @Test
+    fun bottomNavigationSelectsNavigationMenu() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        composeTestRule.onNode(bottomNavigationLabel(CHANNEL_RATING)).performClick()
+        val actual = MainContext.INSTANCE.navigationMenuController.currentNavigationMenu()
+        // Assert
+        composeTestRule.onNode(hasText(CHANNEL_RATING) and isHeading()).assertIsDisplayed()
+        assertThat(actual).isEqualTo(NavigationMenu.CHANNEL_RATING)
+    }
+
+    @Test
+    fun toolbarTitleFollowsCurrentNavigationMenu() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        fixture.onNavigationMenuSelected(NavigationMenu.VENDORS)
+        // Assert
+        composeTestRule.onNode(hasText(VENDORS) and isHeading()).assertIsDisplayed()
+    }
+
+    @Test
+    fun toolbarOpensDrawer() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        composeTestRule.onNodeWithContentDescription(OPEN_NAVIGATION_DRAWER).performClick()
+        composeTestRule.waitForIdle()
+        // Assert
+        composeTestRule.onNodeWithText("WiFiAnalyzer (open-source)").assertIsDisplayed()
+    }
+
+    @Test
+    fun drawerSelectsNavigationMenu() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithContentDescription(OPEN_NAVIGATION_DRAWER).performClick()
+        composeTestRule.waitForIdle()
+        // Act
+        composeTestRule.onNodeWithText(VENDORS).performClick()
+        composeTestRule.waitForIdle()
+        val actual = MainContext.INSTANCE.navigationMenuController.currentNavigationMenu()
+        // Assert
+        composeTestRule.onNode(hasText(VENDORS) and isHeading()).assertIsDisplayed()
+        assertThat(actual).isEqualTo(NavigationMenu.VENDORS)
+    }
+
+    @Test
+    fun snackbarShowsPublishedMessage() {
+        // Arrange
+        controller.visible()
+        composeTestRule.waitForIdle()
+        // Act
+        MainContext.INSTANCE.messageRequest.show(MESSAGE)
+        // Assert
+        composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed()
+    }
+
+    @Test
+    fun snackbarDismissesPublishedMessageAfterShown() {
+        // Arrange
+        val messageRequest = MainContext.INSTANCE.messageRequest
+        controller.visible()
+        messageRequest.show(MESSAGE)
+        composeTestRule.waitForIdle()
+        // Act
+        composeTestRule.mainClock.advanceTimeBy(5000)
+        // Assert
+        composeTestRule.onNodeWithText(MESSAGE).assertDoesNotExist()
+        assertThat(messageRequest.message().value).isNull()
+    }
+
+    @Test
+    fun returnToSelectedMenu() {
+        // Arrange
+        val navigationMenuController = MainContextHelper.INSTANCE.navigationMenuController
+        doReturn(NavigationMenu.CHANNEL_GRAPH).whenever(navigationMenuController).selectedMenu()
+        // Act
+        fixture.returnToSelectedMenu()
+        // Assert
+        verify(navigationMenuController).selectNavigationMenu(fixture, NavigationMenu.CHANNEL_GRAPH)
+    }
+
+    @Test
+    fun onOptionSelectedRunsAction() {
+        // Arrange
+        val scannerService = MainContextHelper.INSTANCE.scannerService
+        // Act
+        fixture.onOptionSelected(OptionAction.SCANNER)
+        // Assert
+        verify(scannerService).toggle()
+    }
+
+    @Test
+    fun onWiFiBandSelectedSavesBandAndUpdatesOptions() {
+        // Arrange
+        fixture.onNavigationMenuSelected(NavigationMenu.CHANNEL_RATING)
+        controller.visible()
+        composeTestRule.waitForIdle()
+        val settings = MainContextHelper.INSTANCE.settings
+        doReturn(WiFiBand.GHZ6).whenever(settings).wiFiBand()
+        // Act
+        fixture.onWiFiBandSelected(WiFiBand.GHZ6)
+        // Assert
+        composeTestRule.onNodeWithText(BAND_6_GHZ).assertIsDisplayed()
+        verify(settings).saveWiFiBand(WiFiBand.GHZ6)
     }
 
     @Test
@@ -111,32 +344,17 @@ class MainActivityTest {
     }
 
     @Test
-    fun onResumeWithPermissionGrantedAndLocationDisabledWillResumeScanner() {
+    fun onResumeWithPermissionGrantedWillResumeScanner() {
         // Arrange
         val permissionService = MainContextHelper.INSTANCE.permissionService
         val scannerService = MainContextHelper.INSTANCE.scannerService
-        whenever(permissionService.permissionGranted()).thenReturn(true)
-        whenever(permissionService.locationEnabled()).thenReturn(false)
+        doReturn(true).whenever(permissionService).permissionGranted()
         // Act
         fixture.onResume()
         // Assert
+        assertThat(Shadows.shadowOf(fixture).nextStartedActivity).isNull()
         verify(permissionService).permissionGranted()
-        verify(permissionService).locationEnabled()
-        verify(scannerService).resume()
-    }
-
-    @Test
-    fun onResumeWithPermissionGrantedAndLocationEnabledWillResumeScanner() {
-        // Arrange
-        val permissionService = MainContextHelper.INSTANCE.permissionService
-        val scannerService = MainContextHelper.INSTANCE.scannerService
-        whenever(permissionService.permissionGranted()).thenReturn(true)
-        whenever(permissionService.locationEnabled()).thenReturn(true)
-        // Act
-        fixture.onResume()
-        // Assert
-        verify(permissionService).permissionGranted()
-        verify(permissionService).locationEnabled()
+        verify(permissionService, never()).locationEnabled()
         verify(scannerService).resume()
     }
 
@@ -145,7 +363,7 @@ class MainActivityTest {
         // Arrange
         val permissionService = MainContextHelper.INSTANCE.permissionService
         val scannerService = MainContextHelper.INSTANCE.scannerService
-        whenever(permissionService.permissionGranted()).thenReturn(false)
+        doReturn(false).whenever(permissionService).permissionGranted()
         // Act
         fixture.onResume()
         // Assert
@@ -155,95 +373,105 @@ class MainActivityTest {
     }
 
     @Test
-    fun onStartWithPermissionGrantedAndLocationDisabledWillResumeScanner() {
+    fun onStartWithPermissionGrantedLeavesScannerToOnResume() {
         // Arrange
         val permissionService = MainContextHelper.INSTANCE.permissionService
         val scannerService = MainContextHelper.INSTANCE.scannerService
-        whenever(permissionService.permissionGranted()).thenReturn(true)
-        whenever(permissionService.locationEnabled()).thenReturn(false)
+        doReturn(true).whenever(permissionService).permissionGranted()
         // Act
         fixture.onStart()
         // Assert
-        verify(scannerService).resume()
+        assertThat(fixture.permissionRequest.visible().value).isFalse
         verify(permissionService).permissionGranted()
-        verify(permissionService).locationEnabled()
+        verify(permissionService, never()).locationEnabled()
+        verify(scannerService, never()).resume()
     }
 
     @Test
-    fun onStartWithPermissionGrantedAndLocationEnabledWillResumeScanner() {
+    fun onStartWithPermissionNotGrantedShowsPermissionDialog() {
         // Arrange
         val permissionService = MainContextHelper.INSTANCE.permissionService
-        val scannerService = MainContextHelper.INSTANCE.scannerService
-        whenever(permissionService.permissionGranted()).thenReturn(true)
-        whenever(permissionService.locationEnabled()).thenReturn(true)
+        doReturn(false).whenever(permissionService).permissionGranted()
+        controller.visible()
         // Act
         fixture.onStart()
         // Assert
-        verify(scannerService).resume()
-        verify(permissionService).permissionGranted()
-        verify(permissionService).locationEnabled()
-    }
-
-    @Test
-    fun onStartWithPermissionNotGrantedWillCheckPermission() {
-        // Arrange
-        val permissionService = MainContextHelper.INSTANCE.permissionService
-        whenever(permissionService.permissionGranted()).thenReturn(false)
-        // Act
-        fixture.onStart()
-        // Assert
-        verify(permissionService).check()
+        composeTestRule.onNode(hasText(OK) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         verify(permissionService).permissionGranted()
         verify(permissionService, never()).locationEnabled()
     }
 
     @Test
-    fun onCreateOptionsMenu() {
+    fun permissionDialogConfirmRequestsPermission() {
         // Arrange
-        val menu: Menu = mock()
-        val optionMenu: OptionMenu = mock()
-        fixture.optionMenu = optionMenu
+        showPermissionDialog()
         // Act
-        val actual = fixture.onCreateOptionsMenu(menu)
+        composeTestRule.onNodeWithText(OK).performClick()
         // Assert
-        assertThat(actual).isTrue
-        verify(optionMenu).create(fixture, menu)
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
+        val actual = Shadows.shadowOf(fixture).lastRequestedPermission.requestedPermissions
+        assertThat(actual).containsExactly(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
     @Test
-    fun onOptionsItemSelected() {
+    fun permissionDialogCancelFinishesActivity() {
         // Arrange
-        val menuItem: MenuItem = mock()
-        val optionMenu: OptionMenu = mock()
-        fixture.optionMenu = optionMenu
+        showPermissionDialog()
         // Act
-        val actual = fixture.onOptionsItemSelected(menuItem)
+        composeTestRule.onNodeWithText("Cancel").performClick()
         // Assert
-        assertThat(actual).isTrue
-        verify(optionMenu).select(menuItem)
+        assertThat(fixture.isFinishing).isTrue
     }
 
     @Test
-    fun onConfigurationChanged() {
+    fun permissionDialogBackDismisses() {
         // Arrange
-        val configuration = fixture.resources.configuration
-        val drawerNavigation: DrawerNavigation = mock()
-        fixture.drawerNavigation = drawerNavigation
+        showPermissionDialog()
         // Act
-        fixture.onConfigurationChanged(configuration)
+        Espresso.pressBack()
         // Assert
-        verify(drawerNavigation).onConfigurationChanged(configuration)
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
+        assertThat(fixture.isFinishing).isFalse
     }
 
     @Test
-    fun onPostCreate() {
+    fun filterDialogApplyAppliesFilter() {
         // Arrange
-        val drawerNavigation: DrawerNavigation = mock()
-        fixture.drawerNavigation = drawerNavigation
+        val filter = showFilterDialog()
         // Act
-        fixture.onPostCreate(null)
+        composeTestRule.onNodeWithText("Apply").performClick()
         // Assert
-        verify(drawerNavigation).syncState()
+        verify(filter).apply()
+    }
+
+    @Test
+    fun filterDialogResetResetsFilter() {
+        // Arrange
+        val filter = showFilterDialog()
+        // Act
+        composeTestRule.onNodeWithText("Reset").performClick()
+        // Assert
+        verify(filter).reset()
+    }
+
+    @Test
+    fun filterDialogCloseClosesFilter() {
+        // Arrange
+        val filter = showFilterDialog()
+        // Act
+        composeTestRule.onNodeWithText("Close").performClick()
+        // Assert
+        verify(filter).close()
+    }
+
+    @Test
+    fun filterDialogBackDismissesFilter() {
+        // Arrange
+        val filter = showFilterDialog()
+        // Act
+        Espresso.pressBack()
+        // Assert
+        verify(filter).dismiss()
     }
 
     @Test
@@ -257,6 +485,17 @@ class MainActivityTest {
     }
 
     @Test
+    fun onStopHidesPermissionDialog() {
+        // Arrange
+        showPermissionDialog()
+        // Act
+        fixture.onStop()
+        composeTestRule.waitForIdle()
+        // Assert
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
     fun updateShouldUpdateScanner() {
         // Arrange
         val scannerService = MainContextHelper.INSTANCE.scannerService
@@ -267,77 +506,102 @@ class MainActivityTest {
     }
 
     @Test
-    fun onSharedPreferenceChangedShouldUpdateScanner() {
+    fun updateRefreshesOptions() {
+        // Arrange
+        fixture.onNavigationMenuSelected(NavigationMenu.CHANNEL_RATING)
+        controller.visible()
+        composeTestRule.waitForIdle()
+        doReturn(WiFiBand.GHZ6).whenever(MainContextHelper.INSTANCE.settings).wiFiBand()
+        // Act
+        fixture.update()
+        // Assert
+        composeTestRule.onNodeWithText(BAND_6_GHZ).assertIsDisplayed()
+    }
+
+    @Test
+    fun onSettingsChangedShouldUpdateScanner() {
         // Arrange
         val scannerService = MainContextHelper.INSTANCE.scannerService
-        val sharedPreferences: SharedPreferences = mock()
+        val settings = MainContext.INSTANCE.settings
         // Act
-        fixture.onSharedPreferenceChanged(sharedPreferences, String.EMPTY)
+        fixture.onSettingsChanged(settings)
         // Assert
         verify(scannerService).update()
     }
 
     @Test
-    fun optionMenu() {
+    fun onSettingsChangedReloadsFilters() {
+        // Arrange
+        val filtersAdapter = MainContextHelper.INSTANCE.filterAdapter
+        val settings = MainContext.INSTANCE.settings
         // Act
-        val actual = fixture.optionMenu
+        fixture.onSettingsChanged(settings)
         // Assert
-        assertThat(actual).isNotNull()
+        verify(filtersAdapter).reload()
     }
 
     @Test
-    fun getCurrentMenuItem() {
+    fun onSettingsChangedWithReloadStopsScannerAndRecreates() {
         // Arrange
-        val menuItem: MenuItem = mock()
-        val navigationMenuController: NavigationMenuController = mock()
-        whenever(navigationMenuController.currentMenuItem()).thenReturn(menuItem)
-        fixture.navigationMenuController = navigationMenuController
+        val scannerService = MainContextHelper.INSTANCE.scannerService
+        val settings = MainContext.INSTANCE.settings
+        val mainReload: MainReload = mock()
+        doReturn(true).whenever(mainReload).shouldReload(settings)
+        fixture.mainReload = mainReload
         // Act
-        val actual = fixture.currentMenuItem()
+        fixture.onSettingsChanged(settings)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
         // Assert
-        assertThat(actual).isEqualTo(menuItem)
-        verify(navigationMenuController).currentMenuItem()
+        assertThat(controller.get()).isNotSameAs(fixture)
+        assertThat(fixture.isDestroyed).isTrue
+        verify(scannerService, times(2)).stop()
     }
 
     @Test
-    fun getCurrentNavigationMenu() {
+    fun settingsChangesReachOnSettingsChanged() {
         // Arrange
-        val navigationMenu = NavigationMenu.CHANNEL_GRAPH
-        val navigationMenuController: NavigationMenuController = mock()
-        whenever(navigationMenuController.currentNavigationMenu()).thenReturn(navigationMenu)
-        fixture.navigationMenuController = navigationMenuController
+        val settings = MainContext.INSTANCE.settings
+        val keepScreenOn = settings.keepScreenOn()
         // Act
-        val actual = fixture.currentNavigationMenu()
+        settings.saveKeepScreenOn(!keepScreenOn)
+        val toggled = awaitKeepScreenOn(!keepScreenOn)
+        settings.saveKeepScreenOn(keepScreenOn)
+        val restored = awaitKeepScreenOn(keepScreenOn)
         // Assert
-        assertThat(actual).isEqualTo(navigationMenu)
-        verify(navigationMenuController).currentNavigationMenu()
+        assertThat(toggled).isEqualTo(!keepScreenOn)
+        assertThat(restored).isEqualTo(keepScreenOn)
     }
 
-    @Test
-    fun setCurrentNavigationMenu() {
-        // Arrange
-        val settings = MainContextHelper.INSTANCE.settings
-        val navigationMenu = NavigationMenu.CHANNEL_GRAPH
-        val navigationMenuController: NavigationMenuController = mock()
-        fixture.navigationMenuController = navigationMenuController
-        // Act
-        fixture.currentNavigationMenu(navigationMenu)
-        // Assert
-        verify(navigationMenuController).currentNavigationMenu(navigationMenu)
-        verify(settings).saveSelectedMenu(navigationMenu)
+    private fun showPermissionDialog() {
+        doReturn(false).whenever(MainContextHelper.INSTANCE.permissionService).permissionGranted()
+        controller.visible()
+        fixture.onStart()
+        composeTestRule.waitForIdle()
     }
 
-    @Test
-    fun getNavigationView() {
-        // Arrange
-        val navigationMenuController: NavigationMenuController = mock()
-        val navigationView: NavigationView = mock()
-        whenever(navigationMenuController.drawerNavigationView).thenReturn(navigationView)
-        fixture.navigationMenuController = navigationMenuController
-        // Act
-        val actual = fixture.navigationView()
-        // Assert
-        assertThat(actual).isEqualTo(navigationView)
-        verify(navigationMenuController).drawerNavigationView
+    private fun showFilterDialog(): Filter {
+        val filter = MainContextHelper.INSTANCE.filter
+        doReturn(MutableStateFlow(true)).whenever(filter).visible()
+        doReturn(MainContext.INSTANCE.filtersAdapter).whenever(filter).filtersAdapter()
+        controller.visible()
+        composeTestRule.waitForIdle()
+        return filter
     }
+
+    private fun bottomNavigationLabel(title: String) =
+        hasText(title) and !isHeading() and
+            !hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle))
+
+    private fun awaitKeepScreenOn(keepScreenOn: Boolean): Boolean {
+        runCatching {
+            composeTestRule.waitUntil {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                keepScreenOnFlag() == keepScreenOn
+            }
+        }
+        return keepScreenOnFlag()
+    }
+
+    private fun keepScreenOnFlag(): Boolean =
+        fixture.window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
 }

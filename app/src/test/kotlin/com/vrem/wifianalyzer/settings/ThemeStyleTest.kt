@@ -44,4 +44,12 @@ class ThemeStyleTest {
         assertThat(ThemeStyle.SYSTEM.ordinal).isEqualTo(2)
         assertThat(ThemeStyle.BLACK.ordinal).isEqualTo(3)
     }
+
+    @Test
+    fun black() {
+        assertThat(ThemeStyle.BLACK.black).isTrue
+        assertThat(ThemeStyle.DARK.black).isFalse
+        assertThat(ThemeStyle.LIGHT.black).isFalse
+        assertThat(ThemeStyle.SYSTEM.black).isFalse
+    }
 }

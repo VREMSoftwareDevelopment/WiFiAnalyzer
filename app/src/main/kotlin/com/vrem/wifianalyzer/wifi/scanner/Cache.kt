@@ -21,23 +21,33 @@ import android.net.wifi.ScanResult
 import android.net.wifi.WifiInfo
 import com.vrem.annotation.OpenClass
 import com.vrem.util.ssid
-import com.vrem.wifianalyzer.Configuration
 import com.vrem.wifianalyzer.settings.Settings
 
-internal class CacheResult(
+private const val MINIMUM: Int = 1
+private const val MAXIMUM: Int = 4
+private const val SIZE: Int = MINIMUM + MAXIMUM
+private const val LEVEL_MINIMUM: Int = -100
+private const val LEVEL_MAXIMUM: Int = 0
+private const val FACTOR: Int = 3
+private const val DENOMINATOR: Int = 2
+private const val COUNT_MIN: Int = 2
+private const val SCAN_SPEED_FAST: Int = 2
+private const val SCAN_SPEED_MEDIUM: Int = 5
+private const val SCAN_SPEED_SLOW: Int = 10
+
+class CacheResult(
     val scanResult: ScanResult,
     val average: Int,
 )
 
-internal data class CacheKey(
+data class CacheKey(
     val bssid: String,
     val ssid: String,
 )
 
 @OpenClass
-internal class Cache(
+class Cache(
     private val settings: Settings,
-    private val configuration: Configuration,
 ) {
     private val scanResults = ArrayDeque<List<ScanResult>>(MAXIMUM)
     private var count = COUNT_MIN
@@ -65,12 +75,12 @@ internal class Cache(
     fun last(): List<ScanResult> = scanResults.last()
 
     fun size(): Int =
-        if (sizeAvailable && !settings.cacheOff()) {
+        if (settings.cacheAvailable() && !settings.cacheOff()) {
             with(settings.scanSpeed()) {
                 when {
-                    this < 2 -> MAXIMUM
-                    this < 5 -> MAXIMUM - 1
-                    this < 10 -> MAXIMUM - 2
+                    this < SCAN_SPEED_FAST -> MAXIMUM
+                    this < SCAN_SPEED_MEDIUM -> MAXIMUM - 1
+                    this < SCAN_SPEED_SLOW -> MAXIMUM - 2
                     else -> MINIMUM
                 }
             }
@@ -84,7 +94,7 @@ internal class Cache(
         accumulator: CacheResult?,
     ): Int {
         val average = if (first) element.level else (accumulator!!.average + element.level) / DENOMINATOR
-        return (if (sizeAvailable) average else average - SIZE * (count + count % FACTOR) / DENOMINATOR)
+        return (if (settings.cacheAvailable()) average else average - SIZE * (count + count % FACTOR) / DENOMINATOR)
             .coerceIn(LEVEL_MINIMUM, LEVEL_MAXIMUM)
     }
 
@@ -94,17 +104,4 @@ internal class Cache(
         compareBy<ScanResult> {
             it.BSSID
         }.thenBy { it.ssid() }.thenBy { it.level }
-
-    private val sizeAvailable: Boolean get() = configuration.sizeAvailable
-
-    companion object {
-        private const val MINIMUM: Int = 1
-        private const val MAXIMUM: Int = 4
-        private const val SIZE: Int = MINIMUM + MAXIMUM
-        private const val LEVEL_MINIMUM: Int = -100
-        private const val LEVEL_MAXIMUM: Int = 0
-        private const val FACTOR: Int = 3
-        private const val DENOMINATOR: Int = 2
-        private const val COUNT_MIN: Int = 2
-    }
 }

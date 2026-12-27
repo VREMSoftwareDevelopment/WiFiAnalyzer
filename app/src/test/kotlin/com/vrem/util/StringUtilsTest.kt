@@ -34,6 +34,28 @@ class StringUtilsTest {
     }
 
     @Test
+    fun specialTrimWithNoBreakSpace() {
+        // Arrange
+        val expected = "ABS ADF"
+        val value = "\u00A0ABS ADF\u00A0"
+        // Act
+        val actual = value.specialTrim()
+        // Assert
+        assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
+    fun specialTrimWithControlCharacter() {
+        // Arrange
+        val expected = "ABS ADF"
+        val value = "\u0000ABS ADF\u0000"
+        // Act
+        val actual = value.specialTrim()
+        // Assert
+        assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
     fun toCapitalize() {
         // Arrange
         val expected = "Value"

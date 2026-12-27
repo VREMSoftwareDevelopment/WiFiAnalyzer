@@ -21,10 +21,12 @@ import com.vrem.wifianalyzer.permission.PermissionService
 import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.wifi.manager.WiFiManagerWrapper
 import com.vrem.wifianalyzer.wifi.model.WiFiData
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -52,19 +54,21 @@ class ScannerTest {
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(settings)
-        verifyNoMoreInteractions(wiFiManagerWrapper)
-        verifyNoMoreInteractions(transformer)
-        verifyNoMoreInteractions(periodicScan)
-        verifyNoMoreInteractions(permissionService)
-        verifyNoMoreInteractions(scanResultsReceiver)
-        verifyNoMoreInteractions(scannerCallback)
+        verifyNoMoreInteractions(
+            settings,
+            wiFiManagerWrapper,
+            transformer,
+            periodicScan,
+            permissionService,
+            scanResultsReceiver,
+            scannerCallback,
+        )
     }
 
     @Test
     fun stop() {
         // Arrange
-        whenever(settings.wiFiOffOnExit()).thenReturn(false)
+        doReturn(false).whenever(settings).wiFiOffOnExit()
         // Act
         fixture.stop()
         // Assert
@@ -77,7 +81,7 @@ class ScannerTest {
     @Test
     fun stopWithDisableWiFiOnExit() {
         // Arrange
-        whenever(settings.wiFiOffOnExit()).thenReturn(true)
+        doReturn(true).whenever(settings).wiFiOffOnExit()
         // Act
         fixture.stop()
         // Assert
@@ -107,23 +111,33 @@ class ScannerTest {
     @Test
     fun running() {
         // Arrange
-        whenever(periodicScan.running).thenReturn(true)
+        val expected = MutableStateFlow(true)
+        doReturn(expected).whenever(periodicScan).running()
         // Act
         val actual = fixture.running()
         // Assert
-        assertThat(actual).isTrue
-        verify(periodicScan).running
+        assertThat(actual).isSameAs(expected)
+        verify(periodicScan).running()
+    }
+
+    @Test
+    fun wiFiDataPublishedIsFalseBeforeUpdate() {
+        // Act
+        val actual = fixture.wiFiDataPublished().value
+        // Assert
+        assertThat(actual).isFalse
     }
 
     @Test
     fun update() {
         // Arrange
-        whenever(transformer.transformToWiFiData()).thenReturn(wiFiData)
-        whenever(permissionService.enabled()).thenReturn(true)
+        doReturn(wiFiData).whenever(transformer).transformToWiFiData()
+        doReturn(true).whenever(permissionService).enabled()
         // Act
         fixture.update()
         // Assert
         assertThat(fixture.wiFiData().value).isEqualTo(wiFiData)
+        assertThat(fixture.wiFiDataPublished().value).isTrue
         verify(wiFiManagerWrapper).enableWiFi()
         verify(permissionService).enabled()
         verify(scanResultsReceiver).register()
@@ -136,14 +150,14 @@ class ScannerTest {
     fun updateShouldScanResultsOnce() {
         // Arrange
         val expected = 3
-        whenever(transformer.transformToWiFiData()).thenReturn(wiFiData)
-        whenever(permissionService.enabled()).thenReturn(true)
+        doReturn(wiFiData).whenever(transformer).transformToWiFiData()
+        doReturn(true).whenever(permissionService).enabled()
         // Act
         repeat(expected) {
             fixture.update()
         }
         // Assert
-        verify(wiFiManagerWrapper, times(expected)).enableWiFi()
+        verify(wiFiManagerWrapper).enableWiFi()
         verify(permissionService, times(expected)).enabled()
         verify(scanResultsReceiver, times(expected)).register()
         verify(wiFiManagerWrapper, times(expected)).startScan()
@@ -152,13 +166,33 @@ class ScannerTest {
     }
 
     @Test
-    fun updateWithRequirementPermissionDisabled() {
+    fun updateShouldEnableWiFiAgainAfterStop() {
         // Arrange
-        whenever(transformer.transformToWiFiData()).thenReturn(wiFiData)
-        whenever(permissionService.enabled()).thenReturn(false)
+        doReturn(wiFiData).whenever(transformer).transformToWiFiData()
+        doReturn(false).whenever(permissionService).enabled()
+        doReturn(false).whenever(settings).wiFiOffOnExit()
+        fixture.update()
+        fixture.stop()
         // Act
         fixture.update()
         // Assert
+        verify(wiFiManagerWrapper, times(2)).enableWiFi()
+        verify(permissionService, times(2)).enabled()
+        verify(transformer, times(2)).transformToWiFiData()
+        verify(settings).wiFiOffOnExit()
+        verify(periodicScan).stop()
+        verify(scanResultsReceiver).unregister()
+    }
+
+    @Test
+    fun updateWithRequirementPermissionDisabled() {
+        // Arrange
+        doReturn(wiFiData).whenever(transformer).transformToWiFiData()
+        doReturn(false).whenever(permissionService).enabled()
+        // Act
+        fixture.update()
+        // Assert
+        assertThat(fixture.wiFiDataPublished().value).isTrue
         verify(wiFiManagerWrapper).enableWiFi()
         verify(permissionService).enabled()
         verify(scanResultsReceiver, never()).register()
@@ -171,11 +205,11 @@ class ScannerTest {
     fun toggleWhenRunning() {
         // Arrange
         fixture.periodicScan = periodicScan
-        whenever(periodicScan.running).thenReturn(true)
+        doReturn(MutableStateFlow(true)).whenever(periodicScan).running()
         // Act
         fixture.toggle()
         // Assert
-        verify(periodicScan).running
+        verify(periodicScan).running()
         verify(periodicScan).stop()
     }
 
@@ -183,11 +217,11 @@ class ScannerTest {
     fun toggleWhenNotRunning() {
         // Arrange
         fixture.periodicScan = periodicScan
-        whenever(periodicScan.running).thenReturn(false)
+        doReturn(MutableStateFlow(false)).whenever(periodicScan).running()
         // Act
         fixture.toggle()
         // Assert
-        verify(periodicScan).running
+        verify(periodicScan).running()
         verify(periodicScan).start()
     }
 }

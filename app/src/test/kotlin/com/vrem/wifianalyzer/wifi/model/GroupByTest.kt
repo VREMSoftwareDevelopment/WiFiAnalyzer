@@ -17,6 +17,7 @@
  */
 package com.vrem.wifianalyzer.wifi.model
 
+import com.vrem.wifianalyzer.wifi.band.WiFiWidth
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -64,7 +65,7 @@ class GroupByTest {
         ).isTrue
         assertThat(
             GroupBy.NONE.group.javaClass
-                .isInstance(groupBySSID),
+                .isInstance(groupByIdentifier),
         ).isTrue
         assertThat(
             GroupBy.SSID.group.javaClass
@@ -87,12 +88,23 @@ class GroupByTest {
     @Test
     fun groupByKeyWithNone() {
         // Arrange
-        val expected = "SSID_TO_TEST"
-        val wiFiDetail = WiFiDetail(WiFiIdentifier(expected))
+        val wiFiDetail = WiFiDetail(WiFiIdentifier("SSID_TO_TEST", "BSSID_TO_TEST"))
+        val expected = "SSID_TO_TEST (BSSID_TO_TEST)"
         // Act
         val actual = GroupBy.NONE.group(wiFiDetail)
         // Assert
         assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
+    fun groupByKeyWithNoneKeepsHiddenApartFromItsDisplayName() {
+        // Arrange
+        val hidden = WiFiDetail(WiFiIdentifier("", "BSSID_TO_TEST"))
+        val named = WiFiDetail(WiFiIdentifier("*hidden*", "BSSID_TO_TEST"))
+        // Act
+        val actual = listOf(hidden, named).map(GroupBy.NONE.group)
+        // Assert
+        assertThat(actual).containsExactly(" (BSSID_TO_TEST)", "*hidden* (BSSID_TO_TEST)")
     }
 
     @Test

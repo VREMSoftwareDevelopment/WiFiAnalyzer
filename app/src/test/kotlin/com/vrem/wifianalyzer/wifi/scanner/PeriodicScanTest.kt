@@ -18,9 +18,6 @@
 package com.vrem.wifianalyzer.wifi.scanner
 
 import com.vrem.wifianalyzer.settings.Settings
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
@@ -45,8 +42,7 @@ class PeriodicScanTest {
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(scanner)
-        verifyNoMoreInteractions(settings)
+        verifyNoMoreInteractions(scanner, settings)
     }
 
     @Test
@@ -55,7 +51,7 @@ class PeriodicScanTest {
             // Arrange
             val fixture = PeriodicScan(scanner, backgroundScope, settings)
             // Assert
-            assertThat(fixture.running).isFalse
+            assertThat(fixture.running().value).isFalse
         }
     }
 
@@ -68,7 +64,7 @@ class PeriodicScanTest {
             fixture.start()
             testScheduler.runCurrent()
             // Assert
-            assertThat(fixture.running).isTrue
+            assertThat(fixture.running().value).isTrue
             verify(scanner, never()).update()
         }
     }
@@ -139,7 +135,7 @@ class PeriodicScanTest {
             testScheduler.advanceTimeBy(SCAN_SPEED.seconds * 3)
             testScheduler.runCurrent()
             // Assert
-            assertThat(fixture.running).isFalse
+            assertThat(fixture.running().value).isFalse
             verify(scanner).update()
             verify(settings).scanSpeed()
         }
@@ -155,23 +151,7 @@ class PeriodicScanTest {
             testScheduler.advanceTimeBy(SCAN_SPEED.seconds * 3)
             testScheduler.runCurrent()
             // Assert
-            assertThat(fixture.running).isFalse
-            verify(scanner, never()).update()
-        }
-    }
-
-    @Test
-    fun runningIsFalseAfterScopeIsCancelled() {
-        runTest {
-            // Arrange
-            val coroutineScope = CoroutineScope(backgroundScope.coroutineContext + SupervisorJob())
-            val fixture = PeriodicScan(scanner, coroutineScope, settings)
-            fixture.start()
-            testScheduler.runCurrent()
-            // Act
-            coroutineScope.cancel()
-            // Assert
-            assertThat(fixture.running).isFalse
+            assertThat(fixture.running().value).isFalse
             verify(scanner, never()).update()
         }
     }

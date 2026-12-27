@@ -20,17 +20,15 @@ package com.vrem.wifianalyzer.wifi.scanner
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiSsid
 import com.vrem.util.buildMinVersionT
-import org.mockito.kotlin.mock
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.whenever
 
-fun whenSsid(
+fun withSsid(
     scanResult: ScanResult,
     ssid: String,
 ) {
     if (buildMinVersionT()) {
-        val wifiSsid: WifiSsid = mock()
-        whenever(scanResult.wifiSsid).thenReturn(wifiSsid)
-        whenever(wifiSsid.toString()).thenReturn(ssid)
+        doReturn(WifiSsid.fromBytes(ssid.toByteArray())).whenever(scanResult).wifiSsid
     } else {
         scanResult.SSID = ssid
     }
