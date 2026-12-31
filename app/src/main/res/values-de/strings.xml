@@ -43,7 +43,7 @@
     <string name="channel_rating_best_alternative">%1$s, probiere ein anderes WLAN-Frequenzband %2$s</string>
     <string name="channel_rating_best_none">Keine</string>
     <string name="channel_rating_heading_count">Anzahl Access Points</string>
-    <string name="channel_rating_heading_number">"Kanal"</string>
+    <string name="channel_rating_heading_number">Kanal</string>
     <string name="channel_rating_heading_rating">Bewertung</string>
     <string name="channel_short_name">CH</string>
     <string name="connection_view_compact">Kompakt</string>
@@ -76,7 +76,7 @@
     <string name="location_turn_on">Standort einschalten</string>
     <string name="navigation_drawer_open">Navigationsleiste öffnen</string>
     <string name="no_data">Keine Daten</string>
-    <string name="no_data_msg">"Bitte besuchen Sie den Abschnitt zu häufig gestellten Fragen auf unserer Website."</string>
+    <string name="no_data_msg">Bitte besuchen Sie den Abschnitt zu häufig gestellten Fragen auf unserer Website.</string>
     <string name="permission_msg">In Android Marshmallow ist es erforderlich, die Standortdienste zu aktivieren, um WLAN-Scans durchzuführen. Sie werden aufgefordert, die Standortdienste-Berechtigung zu erteilen. Da diese App keine Internetverbindung benötigt, können Sie sicher sein, dass die App Ihren Standort nicht übermitteln kann!</string>
     <string name="reset_confirmation_title">Alle Einstellungen zurücksetzen?</string>
     <string name="reset_title">Zurücksetzen</string>
