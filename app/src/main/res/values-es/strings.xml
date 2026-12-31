@@ -57,7 +57,7 @@
     <string name="filter_close">Cerrar</string>
     <string name="filter_reset">Restablecer</string>
     <string name="filter_security_title">Seguridad</string>
-    <string name="filter_ssid_title">"SSID (sensible a mayúsculas)"</string>
+    <string name="filter_ssid_title">SSID (sensible a mayúsculas)</string>
     <string name="filter_strength_title">Intensidad de señal</string>
     <string name="filter_title">Filtro</string>
     <string name="filter_wifi_band_title">Banda de Wi-Fi</string>
@@ -67,7 +67,7 @@
     <string name="graph_time_axis_x">Cantidad de Exploraciones</string>
     <string name="group_by_channel">Canal</string>
     <string name="group_by_none">Ninguna</string>
-    <string name="group_by_title">"Agrupar Puntos de Acceso por:"</string>
+    <string name="group_by_title">Agrupar Puntos de Acceso por</string>
     <string name="group_by_virtual">Virtual</string>
     <string name="keep_screen_on_title">Mantener pantalla encendida</string>
     <string name="language_system_default">Predeterminado del sistema</string>
@@ -89,7 +89,7 @@
     <string name="security_none">Ninguna</string>
     <string name="sort_by_channel">Canal</string>
     <string name="sort_by_signal_strength">Intensidad de señal</string>
-    <string name="sort_by_title">"Ordenar Puntos de Acceso por:"</string>
+    <string name="sort_by_title">Ordenar Puntos de Acceso por</string>
     <string name="theme_black">Negro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_light">Claro</string>
