@@ -76,7 +76,7 @@
     <string name="location_turn_on">Konumu aç</string>
     <string name="navigation_drawer_open">Gezinti çekmecesini aç</string>
     <string name="no_data">Veri Yok</string>
-    <string name="no_data_msg">"Lütfen web sitemizdeki sıkça sorulan sorular bölümünü ziyaret edin."</string>
+    <string name="no_data_msg">Lütfen web sitemizdeki sıkça sorulan sorular bölümünü ziyaret edin.</string>
     <string name="permission_msg">Android Marshmallow\'dan itibaren Wi-Fi taraması yapmak için konum izinleri gereklidir. Konum hizmetlerini/izinlerini etkinleştirmeniz istenecektir. Bu uygulama internet erişimi gerektirmediğinden, bu uygulamanın konumunuzu iletemeyeceğinden emin olabilirsiniz!</string>
     <string name="reset_confirmation_title">Tüm ayarlar sıfırlansın mı?</string>
     <string name="reset_title">Sıfırla</string>
