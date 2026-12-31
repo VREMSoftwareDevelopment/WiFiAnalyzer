@@ -15,91 +15,186 @@
   ~
   ~ You should have received a copy of the GNU General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>
-  -->
-
-<resources>
-    <string name="about_contributor_title">"Авторы"</string>
-    <string name="about_description_text">"Оптимизация сети Wi-Fi путем проверки состояния Wi-Fi, уровня сигнала и определения переполненных каналов используя WiFiAnalyzer для Android"</string>
-    <string name="about_description_title">"Описание:"</string>
+  --><resources>
+    <string name="about_contributor_title">Авторы</string>
+    <string name="about_description_text">Оптимизация сети Wi-Fi путем проверки состояния Wi-Fi, уровня сигнала и определения переполненных каналов используя WiFiAnalyzer для Android</string>
+    <string name="about_description_title">Описание:</string>
     <string name="about_documentation">"Документация:"</string>
     <string name="about_faq">"FAQ:"</string>
     <string name="about_how_to">"Инструкция:"</string>
-    <string name="about_libraries_title">"Использованные библиотеки:"</string>
-    <string name="about_license_title">"Лицензия:"</string>
+    <string name="about_libraries_title">Использованные библиотеки:</string>
+    <string name="about_license_title">Лицензия:</string>
     <string name="about_privacy_policy">"Политика Конфиденциальности:"</string>
-    <string name="about_write_review">"Написать отзыв"</string>
-    <string name="action_about">"О Программе"</string>
-    <string name="action_access_points">"Точки доступа"</string>
-    <string name="action_channel_available">"Доступные каналы"</string>
-    <string name="action_channel_graph">"График каналов"</string>
-    <string name="action_channel_rating">"Оценка каналов"</string>
-    <string name="action_export">"Экспорт"</string>
-    <string name="action_settings">"Настройки"</string>
-    <string name="action_time_graph">"Временной график"</string>
-    <string name="action_vendors">"Поставщики"</string>
-    <string name="ap_view_compact">"Компактный"</string>
-    <string name="ap_view_complete">"Полный"</string>
-    <string name="ap_view_title">"Точка доступа"</string>
+    <string name="about_write_review">Написать отзыв</string>
+    <string name="action_about">О Программе</string>
+    <string name="action_access_points">Точки доступа</string>
+    <string name="action_channel_available">Доступные каналы</string>
+    <string name="action_channel_graph">График каналов</string>
+    <string name="action_channel_rating">Оценка каналов</string>
+    <string name="action_export">Экспорт</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_time_graph">Временной график</string>
+    <string name="action_vendors">Поставщики</string>
+    <string name="ap_view_compact">Компактный</string>
+    <string name="ap_view_complete">Полный</string>
+    <string name="ap_view_title">Точка доступа</string>
     <string name="app_copyright">"Авторские права \u00A9 2015 \u002D "</string>
-    <string name="channel_rating_best">"Лучшие каналы:"</string>
-    <string name="channel_rating_best_alternative">"%1$s, попробуйте альтернативный Wi-Fi диапазон %2$s"</string>
-    <string name="channel_rating_best_none">"Нет"</string>
-    <string name="channel_rating_heading_count">"Число точек доступа"</string>
-    <string name="channel_rating_heading_number">"Канал"</string>
-    <string name="channel_rating_heading_rating">"Оценка"</string>
-    <string name="channel_short_name">"CH"</string>
-    <string name="connection_view_compact">"Компактный"</string>
-    <string name="connection_view_complete">"Полный"</string>
-    <string name="connection_view_hide">"Скрыть"</string>
-    <string name="connection_view_title">"Дисплей соединение"</string>
-    <string name="country_code_title">"Страна"</string>
-    <string name="current_connection">"Текущее соединение"</string>
-    <string name="export_not_available">"Экспорт не доступен"</string>
-    <string name="filter_apply">"Применить"</string>
-    <string name="filter_close">"Закрыть"</string>
-    <string name="filter_reset">"Сброс"</string>
-    <string name="filter_security_title">"Безопасность"</string>
+    <string name="channel_rating_best">Лучшие каналы:</string>
+    <string name="channel_rating_best_alternative">%1$s, попробуйте альтернативный Wi-Fi диапазон %2$s</string>
+    <string name="channel_rating_best_none">Нет</string>
+    <string name="channel_rating_heading_count">Число точек доступа</string>
+    <string name="channel_rating_heading_number">Канал</string>
+    <string name="channel_rating_heading_rating">Оценка</string>
+    <string name="channel_short_name">CH</string>
+    <string name="connection_view_compact">Компактный</string>
+    <string name="connection_view_complete">Полный</string>
+    <string name="connection_view_hide">Скрыть</string>
+    <string name="connection_view_title">Дисплей соединение</string>
+    <string name="country_code_title">Страна</string>
+    <string name="current_connection">Текущее соединение</string>
+    <string name="export_not_available">Экспорт не доступен</string>
+    <string name="filter_apply">Применить</string>
+    <string name="filter_close">Закрыть</string>
+    <string name="filter_reset">Сброс</string>
+    <string name="filter_security_title">Безопасность</string>
     <string name="filter_ssid_title">"SSID (чувствительно к регистру символов)"</string>
-    <string name="filter_strength_title">"Уровень сигнала"</string>
-    <string name="filter_title">"Фильтр"</string>
-    <string name="filter_wifi_band_title">"Wi-Fi диапазон"</string>
-    <string name="graph_axis_y">"Уровень сигнала (dBm)"</string>
-    <string name="graph_channel_axis_x">"Wi-Fi каналы"</string>
-    <string name="graph_maximum_y_title">"Максимальная сила сигнала графика"</string>
-    <string name="graph_time_axis_x">"Число сканирований"</string>
-    <string name="group_by_channel">"Канал"</string>
-    <string name="group_by_none">"Нет"</string>
-    <string name="group_by_title">"Группировка"</string>
+    <string name="filter_strength_title">Уровень сигнала</string>
+    <string name="filter_title">Фильтр</string>
+    <string name="filter_wifi_band_title">Wi-Fi диапазон</string>
+    <string name="graph_axis_y">Уровень сигнала (dBm)</string>
+    <string name="graph_channel_axis_x">Wi-Fi каналы</string>
+    <string name="graph_maximum_y_title">Максимальная сила сигнала графика</string>
+    <string name="graph_time_axis_x">Число сканирований</string>
+    <string name="group_by_channel">Канал</string>
+    <string name="group_by_none">Нет</string>
+    <string name="group_by_title">Группировка</string>
     <string name="group_by_virtual">"Виртуально"</string>
-    <string name="keep_screen_on_title">"Экран всегда включен"</string>
-    <string name="language_system_default">"Системные настройки по умолчанию"</string>
-    <string name="language_title">"Язык"</string>
-    <string name="location_msg">"Приложение сможет получать сведения о вашем точном местоположении, только когда используется. Для этого на устройстве должна быть включена геолокация. Учтите, что при этом заряд батареи может расходоваться быстрее."</string>
-    <string name="location_turn_on">"Включить геолокацию"</string>
-    <string name="navigation_drawer_open">"Открыть панель навигации"</string>
-    <string name="no_data">"Нет данных"</string>
+    <string name="keep_screen_on_title">Экран всегда включен</string>
+    <string name="language_system_default">Системные настройки по умолчанию</string>
+    <string name="language_title">Язык</string>
+    <string name="location_msg">Приложение сможет получать сведения о вашем точном местоположении, только когда используется. Для этого на устройстве должна быть включена геолокация. Учтите, что при этом заряд батареи может расходоваться быстрее.</string>
+    <string name="location_turn_on">Включить геолокацию</string>
+    <string name="navigation_drawer_open">Открыть панель навигации</string>
+    <string name="no_data">Нет данных</string>
     <string name="no_data_msg">"Пожалуйста, посетите часто задаваемые вопросы на нашем сайте."</string>
-    <string name="permission_msg">"Начиная с Android Marshmallow, разрешения на размещение необходимы для выполнения сканирования Wi-Fi. Вам будет предложено включить службы определения местоположения / разрешения. Поскольку это приложение не требует доступа в Интернет, вы можете быть уверены, что это приложение не сможет передать ваше местоположение!"</string>
-    <string name="reset_confirmation_title">"Сбросить все настройки?"</string>
-    <string name="reset_title">"Сброс"</string>
-    <string name="scan_speed_summary">"%s секунд между каждым сканированием"</string>
-    <string name="scan_speed_title">"Интервал сканирования"</string>
-    <string name="scanner_message">"Сканирование &#8230;"</string>
-    <string name="scanner_pause">"Приостановить"</string>
-    <string name="scanner_play">"Воспроизвести"</string>
-    <string name="search_clear">"Удалить запрос"</string>
-    <string name="security_none">"Нет"</string>
-    <string name="sort_by_channel">"Канал"</string>
-    <string name="sort_by_signal_strength">"Уровень сигнала"</string>
-    <string name="sort_by_title">"Сортировка"</string>
-    <string name="theme_black">"Чёрная"</string>
-    <string name="theme_dark">"Тёмная"</string>
-    <string name="theme_light">"Светлая"</string>
-    <string name="theme_system">"Система"</string>
-    <string name="theme_title">"Цветовая тема"</string>
-    <string name="throttling_msg">"В Android 9 введено регулирование сканирования Wi-Fi. В Android 10 появилась новая опция разработчика, позволяющая отключить регулирование в (Настройки - Параметры разработчика - Сеть - Регулирование сканирования Wi-Fi)."</string>
-    <string name="wifi_off_on_exit_title">"Wi-Fi выключен при выходе"</string>
-    <string name="wifi_throttling_off">"Регулирование сканирования Wi-Fi отключено"</string>
-    <string name="wifi_throttling_on">"Регулирование сканирования Wi-Fi включено"</string>
-    <string name="wifi_turn_on">"Включить Wi-Fi"</string>
+    <string name="permission_msg">Начиная с Android Marshmallow, разрешения на размещение необходимы для выполнения сканирования Wi-Fi. Вам будет предложено включить службы определения местоположения / разрешения. Поскольку это приложение не требует доступа в Интернет, вы можете быть уверены, что это приложение не сможет передать ваше местоположение!</string>
+    <string name="reset_confirmation_title">Сбросить все настройки?</string>
+    <string name="reset_title">Сброс</string>
+    <string name="scan_speed_summary">%s секунд между каждым сканированием</string>
+    <string name="scan_speed_title">Интервал сканирования</string>
+    <string name="scanner_message">Сканирование …</string>
+    <string name="scanner_pause">Приостановить</string>
+    <string name="scanner_play">Воспроизвести</string>
+    <string name="search_clear">Удалить запрос</string>
+    <string name="security_none">Нет</string>
+    <string name="sort_by_channel">Канал</string>
+    <string name="sort_by_signal_strength">Уровень сигнала</string>
+    <string name="sort_by_title">Сортировка</string>
+    <string name="theme_black">Чёрная</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_system">Система</string>
+    <string name="theme_title">Цветовая тема</string>
+    <string name="throttling_msg">В Android 9 введено регулирование сканирования Wi-Fi. В Android 10 появилась новая опция разработчика, позволяющая отключить регулирование в (Настройки - Параметры разработчика - Сеть - Регулирование сканирования Wi-Fi).</string>
+    <string name="wifi_off_on_exit_title">Wi-Fi выключен при выходе</string>
+    <string name="wifi_throttling_off">Регулирование сканирования Wi-Fi отключено</string>
+    <string name="wifi_throttling_on">Регулирование сканирования Wi-Fi включено</string>
+    <string name="wifi_turn_on">Включить Wi-Fi</string>
+    <string name="security_type_eap_wpa3_enterprise" translatable="false"></string>
+    <string name="wifi_standard_be" translatable="false"></string>
+    <string name="security_type_sae" translatable="false"></string>
+    <string name="about_privacy_policy_url" translatable="false"></string>
+    <string name="wifi_width_20mhz" translatable="false"></string>
+    <string name="security_type_eap" translatable="false"></string>
+    <string name="connection_view_summary" translatable="false"></string>
+    <string name="about_library_material" translatable="false"></string>
+    <string name="wifi_band_2ghz" translatable="false"></string>
+    <string name="sort_by_ssid" translatable="false"></string>
+    <string name="group_by_summary" translatable="false"></string>
+    <string name="wifi_band_5ghz" translatable="false"></string>
+    <string name="al_url" translatable="false"></string>
+    <string name="wifi_standard_unknown" translatable="false"></string>
+    <string name="experimental_title" translatable="false"></string>
+    <string name="security_type_open" translatable="false"></string>
+    <string name="wifi_off_on_exit_key" translatable="false"></string>
+    <string name="security_type_passpoint_r3" translatable="false"></string>
+    <string name="security_wpa2" translatable="false"></string>
+    <string name="fast_roaming_v" translatable="false"></string>
+    <string name="about_documentation_url" translatable="false"></string>
+    <string name="ap_view_summary" translatable="false"></string>
+    <string name="fast_roaming_okc" translatable="false"></string>
+    <string name="channel_from_to" translatable="false"></string>
+    <string name="group_by_ssid" translatable="false"></string>
+    <string name="about_library_toolchain" translatable="false"></string>
+    <string name="app_full_name" translatable="false"></string>
+    <string name="wifi_standard_ad" translatable="false"></string>
+    <string name="cache_off_title" translatable="false"></string>
+    <string name="security_type_wapi_cert" translatable="false"></string>
+    <string name="graph_maximum_y_key" translatable="false"></string>
+    <string name="selected_menu_key" translatable="false"></string>
+    <string name="about_library_graph_url" translatable="false"></string>
+    <string name="group_by_key" translatable="false"></string>
+    <string name="fast_roaming_r" translatable="false"></string>
+    <string name="security_type_wep" translatable="false"></string>
+    <string name="filter_strength_key" translatable="false"></string>
+    <string name="language_key" translatable="false"></string>
+    <string name="cache_off_key" translatable="false"></string>
+    <string name="security_wps" translatable="false"></string>
+    <string name="wifi_width_160mhz" translatable="false"></string>
+    <string name="security_type_wapi_psk" translatable="false"></string>
+    <string name="app_url" translatable="false"></string>
+    <string name="theme_key" translatable="false"></string>
+    <string name="wifi_standard_value_ac" translatable="false"></string>
+    <string name="security_type_osen" translatable="false"></string>
+    <string name="filter_ssid_key" translatable="false"></string>
+    <string name="wifi_standard_legacy" translatable="false"></string>
+    <string name="filter_ssid_hint" translatable="false"></string>
+    <string name="country_code_key" translatable="false"></string>
+    <string name="filter_security_key" translatable="false"></string>
+    <string name="language_summary" translatable="false"></string>
+    <string name="security_type_owe" translatable="false"></string>
+    <string name="fast_roaming_k" translatable="false"></string>
+    <string name="graph_maximum_y_summary" translatable="false"></string>
+    <string name="security_wep" translatable="false"></string>
+    <string name="gpl" translatable="false"></string>
+    <string name="security_type_psk" translatable="false"></string>
+    <string name="vendor_search_hint" translatable="false"></string>
+    <string name="mc_flag" translatable="false"></string>
+    <string name="theme_summary" translatable="false"></string>
+    <string name="security_wpa" translatable="false"></string>
+    <string name="security_type_dpp" translatable="false"></string>
+    <string name="wifi_standard_value_be" translatable="false"></string>
+    <string name="connection_view_key" translatable="false"></string>
+    <string name="keep_screen_on_key" translatable="false"></string>
+    <string name="security_type_unknown" translatable="false"></string>
+    <string name="wifi_channels_list_url" translatable="false"></string>
+    <string name="country_code_summary" translatable="false"></string>
+    <string name="cache_available_key" translatable="false"></string>
+    <string name="about_library_material_url" translatable="false"></string>
+    <string name="about_library_graph" translatable="false"></string>
+    <string name="wifi_band_key" translatable="false"></string>
+    <string name="security_type_eap_wpa3_enterprise_192_bit" translatable="false"></string>
+    <string name="wifi_standard_value_n" translatable="false"></string>
+    <string name="wifi_width_80mhz" translatable="false"></string>
+    <string name="wifi_standard_ax" translatable="false"></string>
+    <string name="wifi_band_6ghz" translatable="false"></string>
+    <string name="app_company_name" translatable="false"></string>
+    <string name="wifi_width_40mhz" translatable="false"></string>
+    <string name="ap_view_key" translatable="false"></string>
+    <string name="security_type_passpoint_r1_r2" translatable="false"></string>
+    <string name="about_faq_url" translatable="false"></string>
+    <string name="sort_by_key" translatable="false"></string>
+    <string name="wifi_standard_ac" translatable="false"></string>
+    <string name="wifi_standard_n" translatable="false"></string>
+    <string name="sort_by_summary" translatable="false"></string>
+    <string name="wifi_standard_value_ax" translatable="false"></string>
+    <string name="app_name" translatable="false"></string>
+    <string name="security_wpa3" translatable="false"></string>
+    <string name="wifi_width_320mhz" translatable="false"></string>
+    <string name="no_data_url" translatable="false"></string>
+    <string name="gpl_url" translatable="false"></string>
+    <string name="al" translatable="false"></string>
+    <string name="scan_speed_key" translatable="false"></string>
+    <string name="about_how_to_url" translatable="false"></string>
+    <string name="filter_wifi_band_key" translatable="false"></string>
 </resources>
