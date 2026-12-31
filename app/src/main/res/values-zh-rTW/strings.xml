@@ -24,7 +24,7 @@
     <string name="about_how_to">操作指南：</string>
     <string name="about_libraries_title">使用的函式庫：</string>
     <string name="about_license_title">授權條款：</string>
-    <string name="about_privacy_policy">"隱私權政策："</string>
+    <string name="about_privacy_policy">隱私權政策：</string>
     <string name="about_write_review">撰寫評論</string>
     <string name="action_about">關於</string>
     <string name="action_access_points">存取點</string>
@@ -38,7 +38,7 @@
     <string name="ap_view_compact">精簡</string>
     <string name="ap_view_complete">完整</string>
     <string name="ap_view_title">顯示存取點</string>
-    <string name="app_copyright">"著作權 \u00A9 2015 \u002D "</string>
+    <string name="app_copyright">"著作權 © 2015 - "</string>
     <string name="channel_rating_best">最佳頻道：</string>
     <string name="channel_rating_best_alternative">%1$s，嘗試其他 Wi-Fi 頻段 %2$s</string>
     <string name="channel_rating_best_none">無</string>
@@ -57,7 +57,7 @@
     <string name="filter_close">關閉</string>
     <string name="filter_reset">重設</string>
     <string name="filter_security_title">安全</string>
-    <string name="filter_ssid_title">"SSID (區分大小寫)"</string>
+    <string name="filter_ssid_title">SSID (區分大小寫)</string>
     <string name="filter_strength_title">訊號強度</string>
     <string name="filter_title">過濾器</string>
     <string name="filter_wifi_band_title">Wi-Fi 頻段</string>
@@ -68,7 +68,7 @@
     <string name="group_by_channel">頻道</string>
     <string name="group_by_none">無</string>
     <string name="group_by_title">存取點分組依據</string>
-    <string name="group_by_virtual">"虛擬"</string>
+    <string name="group_by_virtual">虛擬</string>
     <string name="keep_screen_on_title">保持螢幕開啟</string>
     <string name="language_system_default">系統預設</string>
     <string name="language_title">語言</string>
@@ -94,7 +94,7 @@
     <string name="theme_dark">深色</string>
     <string name="theme_light">淺色</string>
     <string name="theme_system">系統</string>
-    <string name="theme_title">"佈景主題"</string>
+    <string name="theme_title">佈景主題</string>
     <string name="throttling_msg">Android 9 引入了 Wi-Fi 掃描限制。Android 10 有新的開發人員選項，可在「設定」-「開發人員選項」-「網路」-「Wi-Fi 掃描」下關閉限制。</string>
     <string name="wifi_off_on_exit_title">退出時關閉 Wi-Fi</string>
     <string name="wifi_throttling_off">Wi-Fi 掃描限制已停用</string>
