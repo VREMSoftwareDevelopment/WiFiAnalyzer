@@ -76,7 +76,7 @@
     <string name="location_turn_on">Увімкнути геодані</string>
     <string name="navigation_drawer_open">Відкрити панель навігації</string>
     <string name="no_data">Немає даних</string>
-    <string name="no_data_msg">"Будь ласка, відвідайте поширені запитання на нашому сайті."</string>
+    <string name="no_data_msg">Будь ласка, відвідайте поширені запитання на нашому сайті.</string>
     <string name="permission_msg">Починаючи з Android Marshmallow, дозволи на розміщення необхідні для виконання сканування Wi-Fi. Вам буде запропоновано увімкнути служби визначення місця розташування / дозволу. Оскільки ця програма не вимагає доступу в Інтернет, ви можете бути впевнені, що цей додаток не зможе передати ваше місце розташування!</string>
     <string name="reset_confirmation_title">Скинути всі налаштування?</string>
     <string name="reset_title">Скидання</string>
