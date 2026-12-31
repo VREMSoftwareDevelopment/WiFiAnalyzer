@@ -28,7 +28,7 @@
     <string name="about_privacy_policy">Política de Privacidade:</string>
     <string name="about_write_review">Escrever uma avaliação</string>
     <string name="action_about">Sobre</string>
-    <string name="action_access_points">"Pontos de acesso"</string>
+    <string name="action_access_points">Pontos de acesso</string>
     <string name="action_channel_available">Canais Disponíveis</string>
     <string name="action_channel_graph">Gráfico</string>
     <string name="action_channel_rating">Avaliações</string>
@@ -42,7 +42,7 @@
     <string name="channel_rating_best">Canais melhores:</string>
     <string name="channel_rating_best_alternative">%1$s, tente a frequência de %2$s</string>
     <string name="channel_rating_best_none">Nenhum</string>
-    <string name="channel_rating_heading_count">"Contagem de pontos de acesso"</string>
+    <string name="channel_rating_heading_count">Contagem de pontos de acesso</string>
     <string name="channel_rating_heading_number">Canal</string>
     <string name="channel_rating_heading_rating">"Avaliação"</string>
     <string name="channel_short_name">CN</string>
