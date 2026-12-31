@@ -17,7 +17,7 @@
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>
   --><resources>
     <string name="about_contributor_title">Beitragende</string>
-    <string name="about_description_text">"Verbesseren Sie Ihr WLAN-Netzwerk, indem Sie den Netzwerkstatus und die Signalstärke Ihres WLANs messen und erkennnen Sie überlastete Kanäle mithilfe einer freien Open-Source App für Android."</string>
+    <string name="about_description_text">Verbesseren Sie Ihr WLAN-Netzwerk, indem Sie den Netzwerkstatus und die Signalstärke Ihres WLANs messen und erkennnen Sie überlastete Kanäle mithilfe einer freien Open-Source App für Android.</string>
     <string name="about_description_title">Beschreibung:</string>
     <string name="about_documentation">Dokumentation:</string>
     <string name="about_faq">FAQ:</string>
@@ -57,7 +57,7 @@
     <string name="filter_close">Schließen</string>
     <string name="filter_reset">Zurücksetzen</string>
     <string name="filter_security_title">Sicherheit</string>
-    <string name="filter_ssid_title">"SSID (Groß-/Kleinschreibung beachten)"</string>
+    <string name="filter_ssid_title">SSID (Groß-/Kleinschreibung beachten)</string>
     <string name="filter_strength_title">Signalstärke</string>
     <string name="filter_title">Filter</string>
     <string name="filter_wifi_band_title">WLAN-Band</string>
