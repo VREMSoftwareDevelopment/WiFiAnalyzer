@@ -57,7 +57,7 @@
     <string name="filter_close">Fermer</string>
     <string name="filter_reset">Réinitialiser</string>
     <string name="filter_security_title">Sécurité</string>
-    <string name="filter_ssid_title">"SSID (sensible à la casse)"</string>
+    <string name="filter_ssid_title">SSID (sensible à la casse)</string>
     <string name="filter_strength_title">Force du signal</string>
     <string name="filter_title">Filtre</string>
     <string name="filter_wifi_band_title">Bande Wi-Fi</string>
