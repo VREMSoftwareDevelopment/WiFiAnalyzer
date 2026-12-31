@@ -19,12 +19,12 @@
     <string name="about_contributor_title">Авторы</string>
     <string name="about_description_text">Оптимизация сети Wi-Fi путем проверки состояния Wi-Fi, уровня сигнала и определения переполненных каналов используя WiFiAnalyzer для Android</string>
     <string name="about_description_title">Описание:</string>
-    <string name="about_documentation">"Документация:"</string>
-    <string name="about_faq">"FAQ:"</string>
-    <string name="about_how_to">"Инструкция:"</string>
+    <string name="about_documentation">Документация:</string>
+    <string name="about_faq">FAQ:</string>
+    <string name="about_how_to">Инструкция:</string>
     <string name="about_libraries_title">Использованные библиотеки:</string>
     <string name="about_license_title">Лицензия:</string>
-    <string name="about_privacy_policy">"Политика Конфиденциальности:"</string>
+    <string name="about_privacy_policy">Политика Конфиденциальности:</string>
     <string name="about_write_review">Написать отзыв</string>
     <string name="action_about">О Программе</string>
     <string name="action_access_points">Точки доступа</string>
