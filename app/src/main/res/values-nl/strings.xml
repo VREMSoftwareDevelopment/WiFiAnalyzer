@@ -76,7 +76,7 @@
     <string name="location_turn_on">Locatie inschakelen</string>
     <string name="navigation_drawer_open">Open navigatiepaneel</string>
     <string name="no_data">Geen gegevens</string>
-    <string name="no_data_msg">"Bezoek de rubriek veelgestelde vragen op onze website."</string>
+    <string name="no_data_msg">Bezoek de rubriek veelgestelde vragen op onze website.</string>
     <string name="permission_msg">Vanaf Android Marshmallow zijn locatiepermissies benodigd voor een wifi-scan. Er zal je worden gevraagd om locatie-diensten/-permissies in te schakelen. Aangezien deze app geen internettoegang vereist kun je er zeker van zijn dat deze app je locatie niet kan verzenden!</string>
     <string name="reset_confirmation_title">Alle instellingen resetten?</string>
     <string name="reset_title">Resetten</string>
