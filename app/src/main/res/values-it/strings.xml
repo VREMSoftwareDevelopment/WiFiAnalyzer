@@ -76,7 +76,7 @@
     <string name="location_turn_on">Attiva geolocalizzazione</string>
     <string name="navigation_drawer_open">Apri pannello laterale</string>
     <string name="no_data">Nessun Dato</string>
-    <string name="no_data_msg">"Visita la sezione di domande frequenti sul nostro sito web."</string>
+    <string name="no_data_msg">Visita la sezione di domande frequenti sul nostro sito web.</string>
     <string name="permission_msg">Da Android Marshmallow, sono necessari i permessi di geolocalizzazione per effettuare scansioni delle reti Wi-Fi. Ti sarà chiesto di abilitare questo permesso. Dal momento che quest\'app non richiede l\'accesso ad internet, puoi essere sicuro del fatto che non può trasmettere la tua posizione!</string>
     <string name="reset_confirmation_title">Ripristinare tutte le impostazioni?</string>
     <string name="reset_title">Resetta</string>
