@@ -76,7 +76,7 @@
     <string name="location_turn_on">Включване на местоположението</string>
     <string name="navigation_drawer_open">Отвори панела за навигация</string>
     <string name="no_data">Няма данни</string>
-    <string name="no_data_msg">"Моля, посетете секцията често задавани въпроси на нашия уебсайт."</string>
+    <string name="no_data_msg">Моля, посетете секцията често задавани въпроси на нашия уебсайт.</string>
     <string name="permission_msg">От Android Marshmallow, за извършване на Wi-Fi сканиране са необходими разрешения за местоположение. Ще бъдете подканени да активирате услугите / разрешенията за местоположение. Тъй като това приложение не изисква достъп до интернет, можете да сте сигурни, че това приложение не може да предаде местоположението ви!</string>
     <string name="reset_confirmation_title">Нулиране на всички настройки?</string>
     <string name="reset_title">Нулирай</string>
