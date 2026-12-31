@@ -76,7 +76,7 @@
     <string name="location_turn_on">位置情報をオンにする</string>
     <string name="navigation_drawer_open">ナビゲーションドロワーを開く</string>
     <string name="no_data">データなし</string>
-    <string name="no_data_msg">"以下のFAQページもご覧ください。"</string>
+    <string name="no_data_msg">以下のFAQページもご覧ください。</string>
     <string name="permission_msg">Android Marshmallow からは、 Wi-Fi をスキャンするために位置情報の権限が必要になりました。そのため、位置情報サービスや権限を有効にするように要求されます。このアプリはインターネットへの接続を必要としません。また、あなたの位置情報を送信することはできないためご安心ください!</string>
     <string name="reset_confirmation_title">すべての設定をリセットしますか？</string>
     <string name="reset_title">リセット</string>
