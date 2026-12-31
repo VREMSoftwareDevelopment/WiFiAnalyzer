@@ -76,7 +76,7 @@
     <string name="location_turn_on">Helyadatok bekapcsolása</string>
     <string name="navigation_drawer_open">Navigációs menü megnyitása</string>
     <string name="no_data">Nincs adat</string>
-    <string name="no_data_msg">"Kérjük, nézze meg a weboldalunk GYIK szekcióját."</string>
+    <string name="no_data_msg">Kérjük, nézze meg a weboldalunk GYIK szekcióját.</string>
     <string name="permission_msg">Android Marshmallow óta a helymeghatározási engedélyek szükségesek a Wi‑Fi vizsgálathoz. Arra kérik majd, hogy engedélyezze a helymeghatározást. Mivel ez az alkalmazás nem igényel internet-hozzáférést, biztos lehet benne, hogy az alkalmazás nem továbbítja a helyzetét!</string>
     <string name="reset_confirmation_title">Visszaállítja az összes beállítást?</string>
     <string name="reset_title">Visszaállítás</string>
