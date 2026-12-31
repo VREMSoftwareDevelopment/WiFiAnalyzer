@@ -76,7 +76,7 @@
     <string name="location_turn_on">Включить геолокацию</string>
     <string name="navigation_drawer_open">Открыть панель навигации</string>
     <string name="no_data">Нет данных</string>
-    <string name="no_data_msg">"Пожалуйста, посетите часто задаваемые вопросы на нашем сайте."</string>
+    <string name="no_data_msg">Пожалуйста, посетите часто задаваемые вопросы на нашем сайте.</string>
     <string name="permission_msg">Начиная с Android Marshmallow, разрешения на размещение необходимы для выполнения сканирования Wi-Fi. Вам будет предложено включить службы определения местоположения / разрешения. Поскольку это приложение не требует доступа в Интернет, вы можете быть уверены, что это приложение не сможет передать ваше местоположение!</string>
     <string name="reset_confirmation_title">Сбросить все настройки?</string>
     <string name="reset_title">Сброс</string>
