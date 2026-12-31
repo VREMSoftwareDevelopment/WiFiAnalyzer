@@ -44,7 +44,7 @@
     <string name="channel_rating_best_none">Nenhum</string>
     <string name="channel_rating_heading_count">Contagem de pontos de acesso</string>
     <string name="channel_rating_heading_number">Canal</string>
-    <string name="channel_rating_heading_rating">"Avaliação"</string>
+    <string name="channel_rating_heading_rating">Avaliação</string>
     <string name="channel_short_name">CN</string>
     <string name="connection_view_compact">Compacta</string>
     <string name="connection_view_complete">Completa</string>
@@ -76,7 +76,7 @@
     <string name="location_turn_on">Ligar a localização</string>
     <string name="navigation_drawer_open">Abrir gaveta de navegação</string>
     <string name="no_data">Não há dados</string>
-    <string name="no_data_msg">"Por favor visite a secção de perguntas frequentes no nosso site."</string>
+    <string name="no_data_msg">Por favor visite a secção de perguntas frequentes no nosso site.</string>
     <string name="permission_msg">Desde o Android Marshmallow, as permissões de localização são necessárias para executar uma procura de Wi-Fi. Receberá uma solicitação para ativar as permissões/serviços de localização. Como essa app não tem acesso à internet, pode ter certeza que não pode transmitir a sua localização!</string>
     <string name="reset_confirmation_title">Repor todas as definições?</string>
     <string name="reset_title">Redefinir</string>
