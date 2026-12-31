@@ -57,7 +57,7 @@
     <string name="filter_close">Затвори</string>
     <string name="filter_reset">Нулирай</string>
     <string name="filter_security_title">Сигурност</string>
-    <string name="filter_ssid_title">"SSID"</string>
+    <string name="filter_ssid_title">SSID</string>
     <string name="filter_strength_title">Сила на сигнала</string>
     <string name="filter_title">Филтър</string>
     <string name="filter_wifi_band_title">Wi-Fi обхват</string>
