@@ -1,0 +1,17 @@
+Optimaliser Wi-Fi-nettverket ditt, ved å sjekke Wi-Fi-nettverksstatus, signalstyrke og identifisere overfylte kanaler ved hjelp av WiFiAnalyzer
+
+Funksjoner:
+
+· Identifiser aksesspunkter i nærheten
+· Graf over kanalers signalstyrke
+· Graf over aksesspunkters signalstyrke over tid
+· Analyser Wi-Fi-nettverk for å vurdere kanaler
+· HT/VHT-deteksjon - 40/80/160/320 MHz (krever støtte i maskinvare/programvare)
+· 2,4 GHz-, 5 GHz- og 6 GHz-Wi-Fi-bånd (krever støtte i maskinvare/programvare)
+· Visning av aksesspunkter: fullstendig eller kompakt
+· Anslått avstand til aksesspunktene
+· Eksporter detaljer om aksesspunkter
+· Mørkt, lyst og systemtema tilgjengelig
+· Pause/gjenoppta skanning
+· Tilgjengelige filtre: Wi-Fi-bånd, signalstyrke, sikkerhet og SSID
+· Oppslag i leverandør-/OUI-database
