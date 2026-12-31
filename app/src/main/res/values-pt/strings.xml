@@ -57,7 +57,7 @@
     <string name="filter_close">Fechar</string>
     <string name="filter_reset">Redefinir</string>
     <string name="filter_security_title">Segurança</string>
-    <string name="filter_ssid_title">"SSID (sensível à letras maiúsculas)"</string>
+    <string name="filter_ssid_title">SSID (sensível à letras maiúsculas)</string>
     <string name="filter_strength_title">Intensidade do sinal</string>
     <string name="filter_title">Filtro</string>
     <string name="filter_wifi_band_title">Frequência do Wi-Fi</string>
