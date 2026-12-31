@@ -57,7 +57,7 @@
     <string name="filter_close">Κλείσιμο</string>
     <string name="filter_reset">Επαναφορά</string>
     <string name="filter_security_title">Ασφάλεια</string>
-    <string name="filter_ssid_title">"SSID (διάκριση πεζών-κεφαλαίων)"</string>
+    <string name="filter_ssid_title">SSID (διάκριση πεζών-κεφαλαίων)</string>
     <string name="filter_strength_title">Ισχύς σήματος</string>
     <string name="filter_title">Φίλτρο</string>
     <string name="filter_wifi_band_title">Ζώνη Wi-Fi</string>
@@ -76,7 +76,7 @@
     <string name="location_turn_on">Ενεργοποίηση τοποθεσίας</string>
     <string name="navigation_drawer_open">Άνοιγμα συρταριού πλοήγησης</string>
     <string name="no_data">Χωρίς δεδομένα</string>
-    <string name="no_data_msg">"Επισκεφτείτε τις συχνές ερωτήσεις στον ιστότοπό μας."</string>
+    <string name="no_data_msg">Επισκεφτείτε τις συχνές ερωτήσεις στον ιστότοπό μας.</string>
     <string name="permission_msg">Από το Android Marshmallow, απαιτούνται άδειες τοποθεσίας για να πραγματοποιηθεί σάρωση Wi-Fi. Θα σας ζητηθεί να ενεργοποιήσετε τις υπηρεσίες/άδειες τοποθεσίας. Δεδομένου ότι αυτή η εφαρμογή δεν απαιτεί πρόσβαση στο διαδίκτυο, μπορείτε να είστε σίγουροι ότι αυτή η εφαρμογή δεν μπορεί να μεταδώσει την τοποθεσία σας!</string>
     <string name="reset_confirmation_title">Επαναφορά όλων των ρυθμίσεων;</string>
     <string name="reset_title">Επαναφορά</string>
