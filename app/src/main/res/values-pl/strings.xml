@@ -19,12 +19,12 @@
     <string name="about_contributor_title">Współtwórcy</string>
     <string name="about_description_text">Zoptymalizuj twoją sieć Wi-Fi, poprzez sprawdzanie statusu sieci Wi-Fi, siłę sygnału i identyfikowanie zatłoczonych kanałów używając otwartej aplikacji WiFiAnalyzer dla Androida</string>
     <string name="about_description_title">Opis:</string>
-    <string name="about_documentation">"Dokumentacja:"</string>
-    <string name="about_faq">"Najczęściej zadawane pytania:"</string>
-    <string name="about_how_to">"Instrukcje:"</string>
+    <string name="about_documentation">Dokumentacja:</string>
+    <string name="about_faq">Najczęściej zadawane pytania:</string>
+    <string name="about_how_to">Instrukcje:</string>
     <string name="about_libraries_title">Użyte biblioteki:</string>
     <string name="about_license_title">Licencja:</string>
-    <string name="about_privacy_policy">"Polityka prywatności:"</string>
+    <string name="about_privacy_policy">Polityka prywatności:</string>
     <string name="about_write_review">Napisz recenzję</string>
     <string name="action_about">O aplikacji</string>
     <string name="action_access_points">Punkty dostępu</string>
@@ -90,7 +90,7 @@
     <string name="sort_by_channel">Kanał</string>
     <string name="sort_by_signal_strength">Siła sygnału</string>
     <string name="sort_by_title">Sortuj punkty dostępu po</string>
-    <string name="theme_black">"Czarny"</string>
+    <string name="theme_black">Czarny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_system">Systemowy</string>
