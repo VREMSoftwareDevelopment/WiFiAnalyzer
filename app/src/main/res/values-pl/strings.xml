@@ -76,7 +76,7 @@
     <string name="location_turn_on">Włącz lokalizację</string>
     <string name="navigation_drawer_open">Otwórz panel nawigacji</string>
     <string name="no_data">Brak danych</string>
-    <string name="no_data_msg">"Sprawdź FAQ na naszej stronie."</string>
+    <string name="no_data_msg">Sprawdź FAQ na naszej stronie.</string>
     <string name="permission_msg">Od wersji Android Marshmallow, uprawnienia lokalizacyjne są wymagane do przeprowadzenia skanu sieci Wi-Fi. Użytkownik będzie poproszony o włączenie uprawnienia do użycia usług lokalizacyjnych. Ponieważ aplikacja nie wymaga usług lokalizacyjnych, użytkownik może być pewien że aplikacja nie wykorzystuje ani nie przekazuje lokacji urządzenia!</string>
     <string name="reset_confirmation_title">Zresetować wszystkie ustawienia?</string>
     <string name="reset_title">Resetuj</string>
