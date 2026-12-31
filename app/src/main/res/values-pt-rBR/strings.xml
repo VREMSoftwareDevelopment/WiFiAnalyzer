@@ -16,15 +16,15 @@
   ~ You should have received a copy of the GNU General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>
   --><resources>
-    <string name="about_contributor_title">"Colaboradores"</string>
+    <string name="about_contributor_title">Colaboradores</string>
     <string name="about_description_text">Otimize sua rede Wi-Fi ao conferir o estado da rede, a força do sinal, e ao identificar canais congestionados usando o WiFiAnalyzer para Android que é de código aberto</string>
     <string name="about_description_title">Descrição:</string>
-    <string name="about_documentation">"Documentação:"</string>
-    <string name="about_faq">"Perguntas frequentes:"</string>
-    <string name="about_how_to">"Tutorial:"</string>
+    <string name="about_documentation">Documentação:</string>
+    <string name="about_faq">Perguntas frequentes:</string>
+    <string name="about_how_to">Tutorial:</string>
     <string name="about_libraries_title">Bibliotecas utilizadas:</string>
     <string name="about_license_title">Licença:</string>
-    <string name="about_privacy_policy">"Política de Privacidade:"</string>
+    <string name="about_privacy_policy">Política de Privacidade:</string>
     <string name="about_write_review">Escrever uma avaliação</string>
     <string name="action_about">Sobre</string>
     <string name="action_access_points">Redes</string>
@@ -44,7 +44,7 @@
     <string name="channel_rating_best_none">Nenhum</string>
     <string name="channel_rating_heading_count">Redes</string>
     <string name="channel_rating_heading_number">Canal</string>
-    <string name="channel_rating_heading_rating">"Avaliação"</string>
+    <string name="channel_rating_heading_rating">Avaliação</string>
     <string name="channel_short_name">CN</string>
     <string name="connection_view_compact">Compacta</string>
     <string name="connection_view_complete">Completa</string>
@@ -55,9 +55,9 @@
     <string name="export_not_available">O recurso de exportar não está disponível</string>
     <string name="filter_apply">Aplicar</string>
     <string name="filter_close">Fechar</string>
-    <string name="filter_reset">"Redefinir"</string>
+    <string name="filter_reset">Redefinir</string>
     <string name="filter_security_title">Segurança</string>
-    <string name="filter_ssid_title">"SSID (sensível à letras maiúsculas)"</string>
+    <string name="filter_ssid_title">SSID (sensível à letras maiúsculas)</string>
     <string name="filter_strength_title">Força do sinal</string>
     <string name="filter_title">Filtro</string>
     <string name="filter_wifi_band_title">Frequência do Wi-Fi</string>
@@ -76,10 +76,10 @@
     <string name="location_turn_on">Ativar a localização</string>
     <string name="navigation_drawer_open">Abrir gaveta de navegação</string>
     <string name="no_data">Não há dados</string>
-    <string name="no_data_msg">"Por favor visite a seção de perguntas frequentes no nosso site."</string>
+    <string name="no_data_msg">Por favor visite a seção de perguntas frequentes no nosso site.</string>
     <string name="permission_msg">Desde o Android Marshmallow, as permissões de localização são necessárias para executar uma busca por Wi-Fi. Você receberá uma solicitação para ativar as permissões/serviços de localização. Como esse app não tem acesso à internet, você pode ter certeza que esse app não pode transmitir a sua localização!</string>
     <string name="reset_confirmation_title">Redefinir todas as configurações?</string>
-    <string name="reset_title">"Redefinir"</string>
+    <string name="reset_title">Redefinir</string>
     <string name="scan_speed_summary">%s segundos para cada busca</string>
     <string name="scan_speed_title">Intervalo de busca</string>
     <string name="scanner_message">Buscando …</string>
@@ -90,12 +90,12 @@
     <string name="sort_by_channel">Canal</string>
     <string name="sort_by_signal_strength">Força do sinal</string>
     <string name="sort_by_title">Ordenar redes por</string>
-    <string name="theme_black">"Preto"</string>
+    <string name="theme_black">Preto</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_light">Claro</string>
     <string name="theme_system">O mesmo do sistema</string>
     <string name="theme_title">Tema</string>
-    <string name="throttling_msg">"O Android 9 introduziu uma limitação na busca por Wi-Fi. O Android 10 tem uma opção de desenvolvedor nova para habilitar a limitação em (Configurações - Opções de desenvolvedor - Limitar busca por Wi-Fi)."</string>
+    <string name="throttling_msg">O Android 9 introduziu uma limitação na busca por Wi-Fi. O Android 10 tem uma opção de desenvolvedor nova para habilitar a limitação em (Configurações - Opções de desenvolvedor - Limitar busca por Wi-Fi).</string>
     <string name="wifi_off_on_exit_title">Desativar o Wi-Fi ao sair</string>
     <string name="wifi_throttling_off">A limitação da busca por Wi-Fi está desativada</string>
     <string name="wifi_throttling_on">A limitação da busca por Wi-Fi está ativada</string>
